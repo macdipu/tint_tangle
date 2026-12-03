@@ -18,3 +18,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-03 23:45 · machine: chowdhury · branch: main@6f33d80
 - **Summary:** M2 art + audio pipeline done: generated pseudo-3D bottles, pedestal, lab background, candy buttons, icons, coin/stars, app icon + store graphics; synthesized SFX + music loop; goldens + audio tests; determinism verified.
 - **Next:** M3 prototype: bootstrap/app/router/theme, LevelBloc + tests, Flame game with bottle components, tap select, pour animation, win overlay + HUD.
+
+### 2026-12-04 00:20 · machine: chowdhury · branch: main@9b78855
+- **Summary:** M3 playable prototype: bloc, Flame board with pour animation, menu/game pages, HUD; verified on emulator
+- **Next:** M4 level tool and progress; polish top bar/win overlay checks

@@ -13,3 +13,6 @@ analyzer:
 linter:
   rules:
     public_member_api_docs: false
+    # Dart 3.14 offers `new(...)` constructors; classic constructors read
+    # better and stay compatible with older tooling.
+    unnecessary_type_name_in_constructor: false

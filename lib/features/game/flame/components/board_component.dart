@@ -1,0 +1,247 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'package:flame/components.dart';
+import 'package:flame_bloc/flame_bloc.dart';
+import 'package:tint_engine/tint_engine.dart';
+import 'package:tint_tangle/core/constants/palette.dart';
+import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/features/game/flame/components/bottle_component.dart';
+import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
+import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
+import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
+import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
+import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
+import 'package:tint_tangle/services/audio/audio_service.dart';
+
+/// Lays out the bottles, forwards taps to the bloc and animates the result.
+///
+/// The bloc decides everything; this component only draws. A pour is
+/// animated for [PourTimeline.total] seconds, then the visuals snap to the
+/// bloc board and [PourAnimationFinished] is sent.
+class BoardComponent extends PositionComponent
+    with
+        HasGameReference<TintTangleGame>,
+        FlameBlocListenable<LevelBloc, LevelPlayState> {
+  BoardComponent({required this.audio});
+
+  final AudioService audio;
+
+  /// Fraction of the screen kept free for the HUD (top, bottom).
+  static const topInset = 0.15;
+  static const bottomInset = 0.13;
+
+  final LiquidRenderer _renderer = LiquidRenderer();
+  final List<BottleComponent> _bottles = [];
+  final List<PedestalComponent> _pedestals = [];
+  final StreamComponent _stream = StreamComponent();
+
+  int _lastInvalidTick = 0;
+  int? _lastSelected;
+  LevelStatus _lastStatus = LevelStatus.idle;
+
+  // Active pour.
+  Move? _move;
+  double _t = 0;
+  BottleComponent? _src;
+  BottleComponent? _dst;
+  LiquidLayer? _srcTop;
+  LiquidLayer? _dstTop;
+  double _srcStart = 0;
+  double _dstStart = 0;
+  Offset _startPos = Offset.zero;
+  double _side = 1;
+
+  @override
+  Future<void> onLoad() async {
+    await add(_stream);
+  }
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    if (isMounted && _bottles.isNotEmpty) _layout();
+  }
+
+  @override
+  void onInitialState(LevelPlayState state) => _rebuild(state);
+
+  @override
+  void onNewState(LevelPlayState state) {
+    if (_move != null) return; // Pour in flight; snap when it ends.
+    if (state.status == LevelStatus.animating && state.pendingMove != null) {
+      _startPour(state);
+      return;
+    }
+    _sync(state);
+  }
+
+  List<LiquidLayer> _layersOf(Bottle b) => LiquidLayer.fromColors([
+    for (final c in b.layers) TintPalette.liquid[c % TintPalette.liquid.length],
+  ]);
+
+  void _rebuild(LevelPlayState state) {
+    _bottles
+      ..forEach((b) => b.removeFromParent())
+      ..clear();
+    _pedestals
+      ..forEach((p) => p.removeFromParent())
+      ..clear();
+
+    final back = Sprite(game.images.fromCache('bottles/bottle_back.png'));
+    final front = Sprite(game.images.fromCache('bottles/bottle_front.png'));
+    final pedestal = Sprite(game.images.fromCache('bottles/pedestal.png'));
+
+    for (var i = 0; i < state.board.bottleCount; i++) {
+      final ped = PedestalComponent(sprite: pedestal)..priority = -10;
+      final bottle = BottleComponent(
+        index: i,
+        back: back,
+        front: front,
+        renderer: _renderer,
+        onTap: (index) => bloc.add(BottleTapped(index)),
+        layers: _layersOf(state.board.bottles[i]),
+      );
+      _pedestals.add(ped);
+      _bottles.add(bottle);
+      unawaited(addAll([ped, bottle]));
+    }
+    _layout();
+    _sync(state);
+  }
+
+  void _layout() {
+    final w = game.size.x;
+    final h = game.size.y;
+    final area = Rect.fromLTRB(8, h * topInset, w - 8, h * (1 - bottomInset));
+    final slots = BoardLayout.compute(area: area, count: _bottles.length);
+    for (var i = 0; i < _bottles.length; i++) {
+      _bottles[i].place(slots[i]);
+      _pedestals[i].place(slots[i]);
+    }
+  }
+
+  void _sync(LevelPlayState state) {
+    if (state.board.bottleCount != _bottles.length) {
+      _rebuild(state);
+      return;
+    }
+    final hint = state.hint;
+    for (var i = 0; i < _bottles.length; i++) {
+      _bottles[i]
+        ..layers = _layersOf(state.board.bottles[i])
+        ..selected = state.selected == i
+        ..highlighted = hint != null && (hint.from == i || hint.to == i)
+        ..priority = 0;
+    }
+
+    if (state.selected != _lastSelected) {
+      audio.play(state.selected != null ? Sfx.select : Sfx.deselect);
+    }
+    _lastSelected = state.selected;
+
+    if (state.invalidTick != _lastInvalidTick) {
+      _lastInvalidTick = state.invalidTick;
+      final i = state.invalidIndex;
+      if (i != null && i < _bottles.length) _bottles[i].shake();
+      audio.play(Sfx.invalid);
+    }
+
+    if (state.status == LevelStatus.won && _lastStatus != LevelStatus.won) {
+      audio.play(Sfx.win);
+      var n = 0;
+      for (final b in _bottles) {
+        if (b.layers.isNotEmpty) b.hop(0.08 * n++);
+      }
+    }
+    _lastStatus = state.status;
+  }
+
+  void _startPour(LevelPlayState state) {
+    final move = state.pendingMove!;
+    final src = _bottles[move.from];
+    final dst = _bottles[move.to];
+
+    // Visuals still show the pre-move layers; the bloc board is post-move.
+    _srcTop = src.layers.isEmpty ? null : src.layers.last;
+    final color = TintPalette.liquid[move.color % TintPalette.liquid.length];
+    if (dst.layers.isNotEmpty && dst.layers.last.color == color) {
+      _dstTop = dst.layers.last;
+    } else {
+      _dstTop = LiquidLayer(color, 0);
+      dst.layers.add(_dstTop!);
+    }
+    _srcStart = _srcTop?.amount ?? 0;
+    _dstStart = _dstTop!.amount;
+
+    src.selected = false;
+    _startPos = Offset(src.position.x, src.position.y);
+    _side = dst.restMouth.dx >= src.restMouth.dx ? 1 : -1;
+    _move = move;
+    _src = src;
+    _dst = dst;
+    _t = 0;
+    src.priority = 20;
+    _stream.color = color;
+    audio.play(Sfx.pour);
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    final move = _move;
+    if (move == null) return;
+    _t += dt;
+    final tl = PourTimeline(_t);
+    final src = _src!;
+    final dst = _dst!;
+    final s = src.restScale;
+    final theta = PourTimeline.maxTilt * tl.pose;
+
+    // Neck half-width in design units: the lip is the pivot for the tilt.
+    const lipHalf = 44.0;
+    final lipDx = _side * lipHalf * math.cos(PourTimeline.maxTilt) * s;
+    final lipDy = lipHalf * math.sin(PourTimeline.maxTilt) * s;
+    final target = dst.restMouth;
+    final poseX = target.dx - lipDx;
+    final poseY = target.dy - 40 * s - lipDy;
+    final p = tl.pose;
+    src.pose(
+      Offset(
+        _startPos.dx + (poseX - _startPos.dx) * p,
+        _startPos.dy + (poseY - _startPos.dy) * p,
+      ),
+      _side * theta,
+    );
+
+    final moved = tl.flow * move.count;
+    _srcTop?.amount = math.max(0, _srcStart - moved);
+    _dstTop!.amount = _dstStart + moved;
+
+    final lipX = src.position.x + _side * lipHalf * math.cos(theta) * s;
+    final lipY = src.position.y + lipHalf * math.sin(theta) * s;
+    final surfaceY =
+        target.dy + (594 - dst.totalAmount * 90 - 44) * dst.restScale;
+    _stream
+      ..fromX = lipX
+      ..fromY = lipY
+      ..toY = surfaceY
+      ..width = 6 * s + 3
+      ..opacity = tl.streamOpacity;
+
+    if (tl.isDone) _finishPour();
+  }
+
+  void _finishPour() {
+    _stream.opacity = 0;
+    _src?.releasePose();
+    _move = null;
+    _src = null;
+    _dst = null;
+    _srcTop = null;
+    _dstTop = null;
+    bloc.add(const PourAnimationFinished());
+    _sync(bloc.state);
+  }
+}

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
+import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
+import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
 
 import '../art_kit.dart';
 
@@ -52,103 +54,11 @@ void paintBottleBack(Canvas canvas, Size size) {
   canvas.drawOval(base, Paint()..color = alpha(const Color(0xFF3B1B6B), 0.35));
 }
 
-/// Liquid layers bottom to top, with cylinder shading and 3D surfaces.
-///
-/// Used by previews and the app icon. The game renders its own animated
-/// liquid with the same geometry.
+final _liquid = LiquidRenderer();
+
+/// Liquid layers bottom to top, drawn by the same renderer the game uses.
 void paintLiquidLayers(Canvas canvas, List<Color> layers) {
-  if (layers.isEmpty) return;
-  final clip = G.glassPath();
-  canvas
-    ..save()
-    ..clipPath(clip);
-
-  const rx = (G.liquidRight - G.liquidLeft) / 2;
-  const cx = (G.liquidLeft + G.liquidRight) / 2;
-
-  for (var i = 0; i < layers.length; i++) {
-    final c = layers[i];
-    final yBottom = G.liquidBottom - i * G.layerHeight;
-    final yTop = yBottom - G.layerHeight;
-    final isTop = i == layers.length - 1;
-
-    final shape = Path()
-      ..addRect(Rect.fromLTRB(G.liquidLeft, yTop, G.liquidRight, yBottom))
-      ..addOval(
-        Rect.fromCenter(
-          center: Offset(cx, yBottom),
-          width: rx * 2,
-          height: G.surfaceRadiusY * 2,
-        ),
-      );
-
-    // Cylinder shading: dark edges, bright core.
-    canvas.drawPath(
-      shape,
-      Paint()
-        ..shader = Gradient.linear(
-          const Offset(G.liquidLeft, 0),
-          const Offset(G.liquidRight, 0),
-          [darken(c, 0.38), c, lighten(c, 0.22), c, darken(c, 0.42)],
-          const [0, 0.16, 0.45, 0.8, 1],
-        ),
-    );
-
-    // Slight vertical depth.
-    canvas.drawPath(
-      shape,
-      Paint()
-        ..shader = Gradient.linear(
-          Offset(0, yTop),
-          Offset(0, yBottom + G.surfaceRadiusY),
-          [alpha(white, 0.10), alpha(black, 0.0), alpha(black, 0.18)],
-          const [0, 0.5, 1],
-        ),
-    );
-
-    // Soft light line where this layer meets the next one up.
-    if (!isTop) {
-      canvas.drawArc(
-        Rect.fromCenter(
-          center: Offset(cx, yTop),
-          width: rx * 2,
-          height: G.surfaceRadiusY * 2,
-        ),
-        0,
-        math.pi,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = alpha(white, 0.18),
-      );
-    }
-
-    if (isTop) {
-      final surface = Rect.fromCenter(
-        center: Offset(cx, yTop),
-        width: rx * 2,
-        height: G.surfaceRadiusY * 2,
-      );
-      canvas
-        ..drawOval(
-          surface,
-          Paint()
-            ..shader = Gradient.radial(Offset(cx - 30, yTop - 2), rx, [
-              lighten(c, 0.55),
-              lighten(c, 0.15),
-            ]),
-        )
-        ..drawOval(
-          surface,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..color = alpha(white, 0.45),
-        );
-    }
-  }
-  canvas.restore();
+  _liquid.paint(canvas, LiquidLayer.fromColors(layers));
 }
 
 /// Glass seen in front of the liquid: edges, streaks, rim.

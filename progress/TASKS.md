@@ -32,11 +32,13 @@ One task in progress per machine. Update checkboxes as you go.
 - [ ] Follow-up: listen to the sounds on a device and tune; pour sound especially
 
 ## M3: Playable prototype
-**TODO**
-- [ ] bootstrap, app, router, theme
-- [ ] LevelBloc + tests
-- [ ] TintTangleGame, BottleComponent, LiquidComponent (shader + fallback)
-- [ ] Tap select, pour animation, win overlay, HUD (undo, restart)
+**DONE (chowdhury, 2026-12-04), verified on emulator**
+- [x] bootstrap, app, router (theme minimal)
+- [x] LevelBloc + tests (23)
+- [x] TintTangleGame, BoardComponent, BottleComponent, pedestal, stream (painter-based liquid; shader unused)
+- [x] Tap select, pour animation, win/stuck overlay, HUD (undo, restart, extra bottle, hint)
+- [ ] Follow-up: verify top-bar layout after Column fix, win overlay and 4+ bottle rows on device
+- [ ] Follow-up: pour visual polish (tilted liquid surface), bundled font, pause dialog
 
 ## M4: Level packs and progression
 **TODO**
