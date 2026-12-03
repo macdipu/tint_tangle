@@ -14,6 +14,35 @@ enum LevelStatus {
   stuck,
 }
 
+enum HelperKind { hint, extraBottle }
+
+enum HelperOutcome {
+  /// Applied and paid with coins.
+  paidCoins,
+
+  /// Applied for free (the player watched an ad first).
+  paidAd,
+
+  /// The solver found no move from here; nothing was charged.
+  noHint,
+
+  /// Not enough coins; nothing applied.
+  shortOfCoins,
+}
+
+/// What happened to the last helper request. [id] makes repeats distinct so
+/// the view can react to each one.
+class HelperResult extends Equatable {
+  const HelperResult(this.kind, this.outcome, this.id);
+
+  final HelperKind kind;
+  final HelperOutcome outcome;
+  final int id;
+
+  @override
+  List<Object?> get props => [kind, outcome, id];
+}
+
 /// Everything the game screen and the Flame components need to draw a level.
 class LevelPlayState extends Equatable {
   const LevelPlayState({
@@ -33,6 +62,7 @@ class LevelPlayState extends Equatable {
     this.invalidTick = 0,
     this.invalidIndex,
     this.stars = 0,
+    this.helperResult,
   });
 
   /// Fresh state for a level that has just been loaded.
@@ -78,6 +108,9 @@ class LevelPlayState extends Equatable {
   /// 1 to 3 once the level is won, otherwise 0.
   final int stars;
 
+  /// Outcome of the latest hint or extra-bottle request, if any.
+  final HelperResult? helperResult;
+
   int get moves => history.length;
   bool get isWon => status == LevelStatus.won;
   bool get canUndo => history.isNotEmpty && undosLeft > 0 && !isWon;
@@ -100,6 +133,7 @@ class LevelPlayState extends Equatable {
     int? invalidTick,
     int? Function()? invalidIndex,
     int? stars,
+    HelperResult? Function()? helperResult,
   }) {
     return LevelPlayState(
       levelNumber: levelNumber,
@@ -118,6 +152,7 @@ class LevelPlayState extends Equatable {
       invalidTick: invalidTick ?? this.invalidTick,
       invalidIndex: invalidIndex != null ? invalidIndex() : this.invalidIndex,
       stars: stars ?? this.stars,
+      helperResult: helperResult != null ? helperResult() : this.helperResult,
     );
   }
 
@@ -139,5 +174,6 @@ class LevelPlayState extends Equatable {
     invalidTick,
     invalidIndex,
     stars,
+    helperResult,
   ];
 }

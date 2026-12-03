@@ -30,12 +30,23 @@ final class RestartPressed extends LevelEvent {
   const RestartPressed();
 }
 
-/// Adds one empty bottle (a helper; later gated behind a rewarded ad or coins).
+/// Adds one empty bottle. Costs coins unless [free] (already paid by an ad).
 final class ExtraBottlePressed extends LevelEvent {
-  const ExtraBottlePressed();
+  const ExtraBottlePressed({this.free = false});
+
+  final bool free;
+
+  @override
+  List<Object?> get props => [free];
 }
 
-/// Asks the solver for the next best move.
+/// Asks the solver for the next best move. Costs coins only when a move is
+/// found, unless [free] (already paid by an ad).
 final class HintPressed extends LevelEvent {
-  const HintPressed();
+  const HintPressed({this.free = false});
+
+  final bool free;
+
+  @override
+  List<Object?> get props => [free];
 }

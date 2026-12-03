@@ -62,7 +62,10 @@ class _GamePageState extends State<GamePage> {
             return const Center(child: CircularProgressIndicator());
           }
           return BlocProvider(
-            create: (_) => LevelBloc(level: snap.data!),
+            create: (context) => LevelBloc(
+              level: snap.data!,
+              wallet: context.read<EconomyCubit>(),
+            ),
             child: _LevelView(audio: _audio),
           );
         },
@@ -102,9 +105,17 @@ class _LevelViewState extends State<_LevelView> {
   final ValueNotifier<int> _reward = ValueNotifier(0);
   final ValueNotifier<bool> _doubled = ValueNotifier(false);
 
+  /// Set once Next is tapped so a double tap cannot navigate twice.
+  bool _leaving = false;
+
+  /// Set while the x2 ad is showing so a double tap cannot pay twice.
+  bool _doubling = false;
+
   /// Moves on after a win. A between-levels interstitial may show first,
   /// but only when the policy allows it (never early, never mid-play).
   Future<void> _next(BuildContext context) async {
+    if (_leaving) return;
+    _leaving = true;
     final bloc = context.read<LevelBloc>();
     final level = bloc.state.levelNumber;
     final router = GoRouter.of(context);
@@ -126,16 +137,22 @@ class _LevelViewState extends State<_LevelView> {
     final ads = context.read<AdsService>();
     final analytics = context.read<AnalyticsService>();
     final economy = context.read<EconomyCubit>();
-    if (_doubled.value || _reward.value == 0) return;
-    if (await ads.showRewarded(AdPlacement.doubleReward)) {
-      unawaited(
-        analytics.log(AnalyticsEvents.rewardedAd, {
-          'placement': 'double_reward',
-        }),
-      );
-      await economy.earn(_reward.value);
-      _reward.value *= 2;
-      _doubled.value = true;
+    if (_doubled.value || _doubling || _reward.value == 0) return;
+    _doubling = true;
+    try {
+      if (await ads.showRewarded(AdPlacement.doubleReward)) {
+        unawaited(
+          analytics.log(AnalyticsEvents.rewardedAd, {
+            'placement': 'double_reward',
+          }),
+        );
+        final bonus = _reward.value;
+        _doubled.value = true;
+        await economy.earn(bonus);
+        if (mounted) _reward.value = bonus * 2;
+      }
+    } finally {
+      _doubling = false;
     }
   }
 
@@ -144,6 +161,55 @@ class _LevelViewState extends State<_LevelView> {
     _reward.dispose();
     _doubled.dispose();
     super.dispose();
+  }
+
+  /// Feedback for a hint or extra-bottle request decided by the bloc.
+  void _onHelper(BuildContext context, HelperResult result) {
+    final helper = result.kind == HelperKind.hint ? 'hint' : 'extra_bottle';
+    final analytics = context.read<AnalyticsService>();
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    switch (result.outcome) {
+      case HelperOutcome.paidCoins:
+      case HelperOutcome.paidAd:
+        unawaited(
+          analytics.log(AnalyticsEvents.helperUsed, {
+            'helper': helper,
+            'source': result.outcome == HelperOutcome.paidAd ? 'ad' : 'coins',
+          }),
+        );
+      case HelperOutcome.noHint:
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('No winning move from here. Try Undo or Restart.'),
+          ),
+        );
+      case HelperOutcome.shortOfCoins:
+        // Short on coins: the player may watch an ad instead. Never forced.
+        final ads = context.read<AdsService>();
+        final bloc = context.read<LevelBloc>();
+        messenger.showSnackBar(
+          SnackBar(
+            content: const Text('Not enough coins'),
+            action: ads.isReady(AdPlacement.freeHelper)
+                ? SnackBarAction(
+                    label: 'Watch ad',
+                    onPressed: () async {
+                      if (!await ads.showRewarded(AdPlacement.freeHelper)) {
+                        return;
+                      }
+                      // The player may have left the level during the ad.
+                      if (bloc.isClosed) return;
+                      bloc.add(
+                        result.kind == HelperKind.hint
+                            ? const HintPressed(free: true)
+                            : const ExtraBottlePressed(free: true),
+                      );
+                    },
+                  )
+                : null,
+          ),
+        );
+    }
   }
 
   Future<void> _onWon(BuildContext context, LevelPlayState s) async {
@@ -173,28 +239,39 @@ class _LevelViewState extends State<_LevelView> {
       previousStars: progress.state.stars[s.levelNumber] ?? 0,
     );
     _reward.value = reward;
-    await progress.levelCompleted(s.levelNumber, s.stars);
+    // Coins first: if the app dies between the two writes, the stars are not
+    // saved either and a replay pays again, so nothing is lost.
     await economy.earn(reward);
+    await progress.levelCompleted(s.levelNumber, s.stars);
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<LevelBloc, LevelPlayState>(
-      listenWhen: (a, b) =>
-          (!a.isWon && b.isWon) ||
-          (a.status != LevelStatus.stuck && b.status == LevelStatus.stuck),
-      listener: (context, s) {
-        if (s.isWon) {
-          unawaited(_onWon(context, s));
-        } else {
-          unawaited(
-            context.read<AnalyticsService>().log(AnalyticsEvents.levelStuck, {
-              'level': s.levelNumber,
-              'moves': s.moves,
-            }),
-          );
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<LevelBloc, LevelPlayState>(
+          listenWhen: (a, b) =>
+              b.helperResult != null && a.helperResult != b.helperResult,
+          listener: (context, s) => _onHelper(context, s.helperResult!),
+        ),
+        BlocListener<LevelBloc, LevelPlayState>(
+          listenWhen: (a, b) =>
+              (!a.isWon && b.isWon) ||
+              (a.status != LevelStatus.stuck && b.status == LevelStatus.stuck),
+          listener: (context, s) {
+            if (s.isWon) {
+              unawaited(_onWon(context, s));
+            } else {
+              unawaited(
+                context.read<AnalyticsService>().log(
+                  AnalyticsEvents.levelStuck,
+                  {'level': s.levelNumber, 'moves': s.moves},
+                ),
+              );
+            }
+          },
+        ),
+      ],
       child: Stack(
         children: [
           GameWidget(game: _game),
@@ -262,54 +339,6 @@ class _TopBar extends StatelessWidget {
 class _BottomBar extends StatelessWidget {
   const _BottomBar();
 
-  /// Pays [price] and then runs [action]; otherwise tells the player why not.
-  Future<void> _buy(
-    BuildContext context,
-    String helper,
-    int price,
-    VoidCallback action,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final ads = context.read<AdsService>();
-    final analytics = context.read<AnalyticsService>();
-    final paid = await context.read<EconomyCubit>().trySpend(price);
-    if (paid) {
-      unawaited(
-        analytics.log(AnalyticsEvents.helperUsed, {
-          'helper': helper,
-          'source': 'coins',
-        }),
-      );
-      action();
-      return;
-    }
-    // Short on coins: the player may watch an ad instead. Never forced.
-    final canWatch = ads.isReady(AdPlacement.freeHelper);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: const Text('Not enough coins'),
-          action: canWatch
-              ? SnackBarAction(
-                  label: 'Watch ad',
-                  onPressed: () async {
-                    if (await ads.showRewarded(AdPlacement.freeHelper)) {
-                      unawaited(
-                        analytics.log(AnalyticsEvents.helperUsed, {
-                          'helper': helper,
-                          'source': 'ad',
-                        }),
-                      );
-                      action();
-                    }
-                  },
-                )
-              : null,
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<LevelBloc>();
@@ -351,12 +380,7 @@ class _BottomBar extends StatelessWidget {
                     base: 'round_green',
                     badge: '${CoinRules.extraBottlePrice}',
                     onPressed: s.canAddBottle
-                        ? () => _buy(
-                            context,
-                            'extra_bottle',
-                            CoinRules.extraBottlePrice,
-                            () => bloc.add(const ExtraBottlePressed()),
-                          )
+                        ? () => bloc.add(const ExtraBottlePressed())
                         : null,
                   ),
                   RoundIconButton(
@@ -368,12 +392,7 @@ class _BottomBar extends StatelessWidget {
                             s.isWon ||
                             s.hint != null
                         ? null
-                        : () => _buy(
-                            context,
-                            'hint',
-                            CoinRules.hintPrice,
-                            () => bloc.add(const HintPressed()),
-                          ),
+                        : () => bloc.add(const HintPressed()),
                   ),
                 ],
               ),

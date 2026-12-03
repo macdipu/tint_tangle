@@ -1,10 +1,17 @@
+import 'dart:isolate';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
+import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/features/economy/helper_wallet.dart';
 
 part 'level_event.dart';
 part 'level_state.dart';
+
+/// Finds the next move for a hint, or null when there is none.
+typedef HintFinder = Future<Move?> Function(LevelState board);
 
 /// Rules of one level in play. Pure orchestration: all game rules come from
 /// `tint_engine`; the Flame view only animates what this bloc decides.
@@ -12,7 +19,14 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
   LevelBloc({
     required LevelData level,
     this.solver = const Solver(maxNodes: 30000),
+    this.wallet = const FreeWallet(),
+    HintFinder? findHint,
   }) : super(LevelPlayState.start(level)) {
+    // The solver can take a while on big boards: keep it off the UI thread.
+    // Copy to a local so the isolate closure does not capture the bloc.
+    final hintSolver = solver;
+    _findHint =
+        findHint ?? (board) => Isolate.run(() => hintSolver.hint(board));
     on<BottleTapped>(_onBottleTapped);
     on<PourAnimationFinished>(_onPourFinished);
     on<UndoPressed>(_onUndo);
@@ -29,6 +43,19 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
 
   /// Used for hints.
   final Solver solver;
+
+  /// Pays for helpers.
+  final HelperWallet wallet;
+
+  late final HintFinder _findHint;
+
+  /// True while a helper request is being solved or paid, so a double tap
+  /// cannot pay twice.
+  bool _helperBusy = false;
+  int _helperId = 0;
+
+  HelperResult _result(HelperKind kind, HelperOutcome outcome) =>
+      HelperResult(kind, outcome, ++_helperId);
 
   void _onBottleTapped(BottleTapped event, Emitter<LevelPlayState> emit) {
     if (state.status != LevelStatus.idle && state.status != LevelStatus.stuck) {
@@ -112,41 +139,114 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
   }
 
   void _onRestart(RestartPressed event, Emitter<LevelPlayState> emit) {
+    if (state.status == LevelStatus.animating) return;
+    // Bought bottles stay (they were paid for), and helpers already used still
+    // count toward stars, so restarting cannot launder a hint into 3 stars.
+    var board = state.initial;
+    for (var i = 0; i < state.extraBottlesUsed; i++) {
+      board = board.withExtraBottle();
+    }
     emit(
       LevelPlayState(
         levelNumber: state.levelNumber,
         initial: state.initial,
-        board: state.initial,
+        board: board,
         par: state.par,
         restarts: state.restarts + 1,
+        extraBottlesUsed: state.extraBottlesUsed,
+        hintsUsed: state.hintsUsed,
       ),
     );
   }
 
-  void _onExtraBottle(ExtraBottlePressed event, Emitter<LevelPlayState> emit) {
-    if (!state.canAddBottle) return;
-    emit(
-      state.copyWith(
-        board: state.board.withExtraBottle(),
-        extraBottlesUsed: state.extraBottlesUsed + 1,
-        selected: () => null,
-        hint: () => null,
-        status: LevelStatus.idle,
-      ),
-    );
+  Future<void> _onExtraBottle(
+    ExtraBottlePressed event,
+    Emitter<LevelPlayState> emit,
+  ) async {
+    if (!state.canAddBottle || _helperBusy) return;
+    _helperBusy = true;
+    try {
+      const kind = HelperKind.extraBottle;
+      const price = CoinRules.extraBottlePrice;
+      if (!event.free && !await wallet.trySpend(price)) {
+        emit(
+          state.copyWith(
+            helperResult: () => _result(kind, HelperOutcome.shortOfCoins),
+          ),
+        );
+        return;
+      }
+      // A pour may have started while paying: give the coins back.
+      if (!state.canAddBottle) {
+        if (!event.free) await wallet.refund(price);
+        return;
+      }
+      emit(
+        state.copyWith(
+          board: state.board.withExtraBottle(),
+          extraBottlesUsed: state.extraBottlesUsed + 1,
+          selected: () => null,
+          hint: () => null,
+          status: LevelStatus.idle,
+          helperResult: () => _result(
+            kind,
+            event.free ? HelperOutcome.paidAd : HelperOutcome.paidCoins,
+          ),
+        ),
+      );
+    } finally {
+      _helperBusy = false;
+    }
   }
 
-  void _onHint(HintPressed event, Emitter<LevelPlayState> emit) {
-    if (state.status == LevelStatus.animating || state.isWon) return;
-    final move = solver.hint(state.board);
-    if (move == null) return;
-    emit(
-      state.copyWith(
-        hint: () => move,
-        hintsUsed: state.hintsUsed + 1,
-        selected: () => null,
-      ),
-    );
+  Future<void> _onHint(HintPressed event, Emitter<LevelPlayState> emit) async {
+    if (state.status == LevelStatus.animating ||
+        state.isWon ||
+        state.hint != null ||
+        _helperBusy) {
+      return;
+    }
+    _helperBusy = true;
+    try {
+      const kind = HelperKind.hint;
+      final board = state.board;
+      final move = await _findHint(board);
+      // The player kept playing while the solver ran: that answer is stale.
+      if (state.board != board || state.isWon) return;
+      if (move == null) {
+        emit(
+          state.copyWith(
+            helperResult: () => _result(kind, HelperOutcome.noHint),
+          ),
+        );
+        return;
+      }
+      if (!event.free && !await wallet.trySpend(CoinRules.hintPrice)) {
+        emit(
+          state.copyWith(
+            helperResult: () => _result(kind, HelperOutcome.shortOfCoins),
+          ),
+        );
+        return;
+      }
+      if (state.board != board || state.isWon) {
+        if (!event.free) await wallet.refund(CoinRules.hintPrice);
+        return;
+      }
+      emit(
+        state.copyWith(
+          hint: () => move,
+          hintsUsed: state.hintsUsed + 1,
+          selected: () => null,
+          helperResult: () => _result(
+            kind,
+            event.free ? HelperOutcome.paidAd : HelperOutcome.paidCoins,
+          ),
+        ),
+      );
+    } finally {
+      _helperBusy = false;
+    }
   }
 
   /// Decides won / stuck / idle for [next] and fills in the star rating.
