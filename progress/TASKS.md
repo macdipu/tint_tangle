@@ -10,13 +10,14 @@ One task in progress per machine. Update checkboxes as you go.
 - [x] Technical architecture, ADR-0001, ADR-0002, CLAUDE.md harness, progress tracking
 
 ## M1: Engine (packages/tint_engine)
-**TODO**
-- [ ] Models: ColorId, Bottle, LevelState, Move (immutable, Equatable)
-- [ ] Rules: canPour, pour, undo, isWin, stuck detection
-- [ ] Seeded RNG + reverse-move generator with level params
-- [ ] Solver (BFS/A*), hint, dead-end analysis
-- [ ] Difficulty scoring + stars
-- [ ] Tests: rules edge cases, 1000 seeded levels solvable, two-path rule
+**DONE (2026-12-03), follow-ups listed below**
+- [x] Models: Bottle, LevelState, Move (immutable, Equatable; colors are int ids)
+- [x] Rules: canPour, pour, undo, legalMoves, isWon, isStuck
+- [x] Seeded RNG (mulberry32, verified vs JS) + seeded-fill generator with solver validation + LevelCurve (level number -> params)
+- [x] Weighted A* solver (solved/unsolvable/unknown), hint, dead-end rate
+- [x] Difficulty score (LevelAnalyzer) + Stars
+- [x] Tests: 57 passing (rules, 1000 seeded levels, levels 1-300, two-path rule on average)
+- [ ] Follow-up (M4 level tool): per-slot difficulty targets, extra-bottle 0.3-0.6x ratio check, no-forced-guess and first-3-moves trap checks, measure coverage
 
 ## M2: Asset generators
 **TODO**

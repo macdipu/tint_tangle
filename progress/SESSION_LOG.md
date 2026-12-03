@@ -10,3 +10,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-03 23:14 · machine: chowdhury · branch: main@0a92a3e
 - **Summary:** Harness: CLAUDE.md, progress tracking, scripts, CI, engine package, architecture docs and ADRs. Decisions: Android first, agents commit+push without AI attribution, Play account from 2020.
 - **Next:** M1 engine models and rules with tests.
+
+### 2026-12-03 23:33 · machine: chowdhury · branch: main@fd35b3c
+- **Summary:** M1 engine done: Bottle/LevelState/Move, PourRules, SeededRng (verified vs JS), LevelGenerator + LevelCurve, weighted A* Solver, LevelAnalyzer, Stars; 57 tests pass. Portrait-up lock added (manifest, plist, main). Found 1-empty levels need offline generation.
+- **Next:** M2: tool/asset_gen painters (bottle glass, pedestal, background, buttons) with golden tests; then M3 prototype.

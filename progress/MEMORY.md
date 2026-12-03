@@ -12,6 +12,8 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - 2026-12-03: No gambling-like features (no spin wheel, slots, scratch cards).
 - 2026-12-03: Target audience 13+ (avoid Families program in v1).
 - 2026-12-03: targetSdk 36, minSdk 24.
+- 2026-12-03: **Portrait up only.** Locked in AndroidManifest (`screenOrientation=portrait`), iOS Info.plist, and `SystemChrome.setPreferredOrientations([portraitUp])` in bootstrap. Never add landscape layouts.
+- 2026-12-03: Generator finding: random layouts with 1 empty bottle are solvable only 0.05-26% of the time (fewer as colors grow); reverse-move scrambling yields too-easy levels (11-17 moves vs 22-35). So: >=2 empties use random fill (100% solvable); 1-empty levels use random fill + solver retry (up to ~3 s/level at 10-12 colors), so levels 1-300 are pre-generated offline.
 
 - 2026-12-03: Agents **commit only, never push**. Owner pushes manually (remote: `git@github.com:macdipu/tint_tangle.git`, branch `main`). On a new machine, `git pull` first.
 - 2026-12-03: Commits must have **no AI attribution**: no `Co-Authored-By: Claude`, no "Generated with Claude", no session links.

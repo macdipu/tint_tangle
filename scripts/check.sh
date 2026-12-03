@@ -13,7 +13,7 @@ echo "== analyze engine =="
 bash scripts/dart.sh analyze packages/tint_engine
 
 echo "== engine tests =="
-if ls packages/tint_engine/test/*_test.dart packages/tint_engine/test/**/*_test.dart >/dev/null 2>&1; then
+if find packages/tint_engine/test -name '*_test.dart' | grep -q .; then
   (cd packages/tint_engine && bash ../../scripts/dart.sh test)
 else
   echo "(no engine tests yet)"

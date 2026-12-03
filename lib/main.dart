@@ -1,7 +1,13 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Temporary entry point until M3 (bootstrap + app + game).
-void main() => runApp(const _Placeholder());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Portrait only, upright (matches AndroidManifest and iOS Info.plist).
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  runApp(const _Placeholder());
+}
 
 class _Placeholder extends StatelessWidget {
   const new();

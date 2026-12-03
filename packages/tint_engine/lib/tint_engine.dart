@@ -3,3 +3,14 @@
 /// Models, pour rules, level generator, solver and difficulty scoring.
 /// Must never import Flutter or Flame.
 library;
+
+export 'src/generator/level_generator.dart';
+export 'src/generator/level_params.dart';
+export 'src/generator/seeded_rng.dart';
+export 'src/model/bottle.dart';
+export 'src/model/level_state.dart';
+export 'src/model/move.dart';
+export 'src/rules/pour_rules.dart';
+export 'src/scoring/level_analyzer.dart';
+export 'src/scoring/stars.dart';
+export 'src/solver/solver.dart';

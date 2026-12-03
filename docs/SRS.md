@@ -36,7 +36,7 @@ Casual players (primary). Color-blind players (accessibility mode).
 - Flutter stable, Dart 3.x, Flame 1.x
 
 ### 2.4 Constraints
-- 60 fps target, portrait orientation locked on mobile
+- 60 fps target, **portrait-up orientation only** (locked in manifest, plist and code; no landscape layouts)
 - APK/AAB size under 40 MB
 - No mandatory network connection
 
@@ -100,8 +100,8 @@ test/
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-15 | Levels generated deterministically from level number (seeded RNG) | Must |
-| FR-16 | Generator builds solved state, then applies random legal reverse-pours, guaranteeing solvability | Must |
-| FR-17 | Difficulty curve: colors 3 to 12, empty bottles 2 to 1, more shuffle depth with level | Must |
+| FR-16 | Generator shuffles layers into full bottles plus empty bottles from a seed, and keeps only layouts the solver proves solvable (see 5.4) | Must |
+| FR-17 | Difficulty curve: colors 3 to 12, empty bottles 2 to 1, more hidden layers and mechanics with level | Must |
 | FR-18 | Solver validates generated levels in tests; no level without a solution | Must |
 | FR-19 | Reject already-solved or trivially solved starts (regenerate) | Must |
 | FR-20 | Level select screen shows completed, current, locked levels | Should |
@@ -202,10 +202,12 @@ pour(src, dst):
 `isWin = bottles.every((b) => b.isEmpty || b.isSolvedBottle)`
 
 ### 5.4 Generator
-1. Create `colors` full bottles, each one color, plus `empty` empty bottles.
-2. Repeat `depth` times: pick random reverse-legal move (take top layer(s) from bottle A, place on bottle B with free space, B top color may differ).
-3. Verify not already solved and passes solver; otherwise reseed.
-4. Seed = hash(levelNumber) for reproducibility.
+1. Seeded RNG (mulberry32, identical on every platform) shuffles `colors x capacity` layers into `colors` full bottles, then adds `empty` empty bottles.
+2. Reject layouts where any bottle already starts solved.
+3. Keep the layout only if the solver finds a solution; otherwise draw the next layout from the same RNG.
+4. Seed = level number, so levels are reproducible.
+
+Measured (2026-12-03): with 2+ empty bottles ~100% of layouts are solvable. With **1 empty bottle** only 26% (5 colors), 5.8% (7), 0.8% (9), 0.3% (10), ~0.1% (12) are solvable, so those levels need many attempts (up to ~3 s each) and are produced by the **offline level tool**, never at runtime. Reverse-move scrambling was tried and rejected: it yields solutions of only 11-17 moves (vs 22-35), i.e. too easy.
 
 ## 6. Non-Functional Requirements
 | ID | Category | Requirement |
