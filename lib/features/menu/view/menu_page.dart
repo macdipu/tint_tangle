@@ -28,40 +28,61 @@ class MenuPage extends StatelessWidget {
         ),
         child: SizedBox.expand(
           child: SafeArea(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Stack(
               children: [
-                const Text(
-                  'Tint Tangle',
-                  style: TextStyle(
-                    fontSize: 44,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    shadows: [Shadow(color: Colors.black87, blurRadius: 8)],
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: RoundIconButton(
+                      icon: 'icon_settings',
+                      size: 48,
+                      onPressed: () => context.go('/settings'),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 48),
-                BlocBuilder<ProgressCubit, ProgressState>(
-                  builder: (context, p) => CandyButton(
-                    label: p.nextLevel == 1 ? 'Play' : 'Level ${p.nextLevel}',
-                    width: 240,
-                    onPressed: () => context.go('/play/${p.nextLevel}'),
+                Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Tint Tangle',
+                        style: TextStyle(
+                          fontSize: 44,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(color: Colors.black87, blurRadius: 8),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 48),
+                      BlocBuilder<ProgressCubit, ProgressState>(
+                        builder: (context, p) => CandyButton(
+                          label: p.nextLevel == 1
+                              ? 'Play'
+                              : 'Level ${p.nextLevel}',
+                          width: 240,
+                          onPressed: () => context.go('/play/${p.nextLevel}'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const _DailyButtons(),
+                      CandyButton(
+                        label: 'Shop',
+                        base: 'button_gold',
+                        width: 240,
+                        onPressed: () => context.go('/shop'),
+                      ),
+                      const SizedBox(height: 16),
+                      CandyButton(
+                        label: 'Levels',
+                        base: 'button_purple',
+                        width: 240,
+                        onPressed: () => context.go('/levels'),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 16),
-                const _DailyButtons(),
-                CandyButton(
-                  label: 'Shop',
-                  base: 'button_gold',
-                  width: 240,
-                  onPressed: () => context.go('/shop'),
-                ),
-                const SizedBox(height: 16),
-                CandyButton(
-                  label: 'Levels',
-                  base: 'button_purple',
-                  width: 240,
-                  onPressed: () => context.go('/levels'),
                 ),
               ],
             ),

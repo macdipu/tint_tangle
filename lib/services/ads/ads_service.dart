@@ -22,6 +22,12 @@ abstract interface class AdsService {
   /// Whether a rewarded ad can be shown right now.
   bool isReady(AdPlacement placement);
 
+  /// Whether the player must be able to reopen the consent form (EEA/UK).
+  Future<bool> privacyOptionsRequired();
+
+  /// Reopens the consent form so the player can change their choice.
+  Future<void> showPrivacyOptions();
+
   /// Whether an interstitial is loaded. Callers must also pass
   /// `InterstitialPolicy`; this only says the SDK has one ready.
   bool get interstitialReady;
@@ -43,6 +49,12 @@ class NoAdsService implements AdsService {
 
   @override
   bool isReady(AdPlacement placement) => false;
+
+  @override
+  Future<bool> privacyOptionsRequired() async => false;
+
+  @override
+  Future<void> showPrivacyOptions() async {}
 
   @override
   bool get interstitialReady => false;
@@ -67,6 +79,12 @@ class FakeAdsService implements AdsService {
 
   @override
   bool isReady(AdPlacement placement) => ready;
+
+  @override
+  Future<bool> privacyOptionsRequired() async => false;
+
+  @override
+  Future<void> showPrivacyOptions() async {}
 
   @override
   bool get interstitialReady => ready;

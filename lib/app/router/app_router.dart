@@ -3,11 +3,16 @@ import 'package:go_router/go_router.dart';
 import 'package:tint_tangle/features/game/view/game_page.dart';
 import 'package:tint_tangle/features/level_select/view/level_select_page.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
+import 'package:tint_tangle/features/settings/view/settings_page.dart';
 import 'package:tint_tangle/features/shop/view/shop_page.dart';
 
 final appRouter = GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const MenuPage()),
+    GoRoute(
+      path: '/settings',
+      builder: (context, state) => const SettingsPage(),
+    ),
     GoRoute(path: '/shop', builder: (context, state) => const ShopPage()),
     GoRoute(
       path: '/levels',

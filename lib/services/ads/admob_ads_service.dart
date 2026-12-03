@@ -102,6 +102,29 @@ class AdMobAdsService implements AdsService {
   }
 
   @override
+  Future<bool> privacyOptionsRequired() async {
+    try {
+      return await ConsentInformation.instance
+              .getPrivacyOptionsRequirementStatus() ==
+          PrivacyOptionsRequirementStatus.required;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> showPrivacyOptions() {
+    final done = Completer<void>();
+    unawaited(
+      ConsentForm.showPrivacyOptionsForm((error) {
+        if (error != null) debugPrint('Privacy options: ${error.message}');
+        if (!done.isCompleted) done.complete();
+      }),
+    );
+    return done.future;
+  }
+
+  @override
   bool get interstitialReady => _interstitial != null;
 
   @override
