@@ -24,6 +24,10 @@ abstract final class DailyRules {
   /// Local calendar day as yyyymmdd.
   static int dateKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 
+  /// Inverse of [dateKey].
+  static DateTime dateOf(int key) =>
+      DateTime(key ~/ 10000, key ~/ 100 % 100, key % 100);
+
   static int yesterdayKey(DateTime d) =>
       dateKey(DateTime(d.year, d.month, d.day - 1));
 

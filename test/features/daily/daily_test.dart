@@ -76,5 +76,37 @@ void main() {
       await cubit.completeChallenge();
       expect(cubit.state.save.challengeStreak, 1);
     });
+    test('moving the clock back unlocks nothing', () async {
+      now = DateTime(2026, 12, 5);
+      await cubit.claimReward();
+      await cubit.completeChallenge();
+      await cubit.claimBonusAd();
+      now = DateTime(2026, 12, 4);
+      expect(await cubit.claimReward(), 0);
+      expect(await cubit.completeChallenge(), 0);
+      expect(await cubit.claimBonusAd(), 0);
+      expect(cubit.state.clockMovedBack, isTrue);
+      // Back to the real day: still nothing new today.
+      now = DateTime(2026, 12, 5);
+      expect(await cubit.claimReward(), 0);
+      expect(cubit.state.challengeDone, isTrue);
+      // The next real day works again.
+      now = DateTime(2026, 12, 6);
+      expect(await cubit.claimReward(), 30);
+    });
+
+    test('a challenge started before midnight credits its own day', () async {
+      now = DateTime(2026, 12, 5);
+      expect(await cubit.completeChallenge(dayKey: 20261204), 100);
+      expect(cubit.state.save.lastChallengeKey, 20261204);
+      // Today's challenge is still open.
+      expect(cubit.state.challengeDone, isFalse);
+      expect(await cubit.completeChallenge(), 100);
+      expect(cubit.state.save.challengeStreak, 2);
+    });
+
+    test('a challenge for a future day pays nothing', () async {
+      expect(await cubit.completeChallenge(dayKey: 20261205), 0);
+    });
   });
 }

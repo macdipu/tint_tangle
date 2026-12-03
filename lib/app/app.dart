@@ -99,8 +99,41 @@ class TintTangleApp extends StatelessWidget {
             ),
           ),
           routerConfig: appRouter,
+          builder: (context, child) => _DailyRefresh(child: child!),
         ),
       ),
     );
   }
+}
+
+/// Reloads the daily state when the app comes back to the foreground, so a
+/// session that crosses midnight shows the new day's rewards.
+class _DailyRefresh extends StatefulWidget {
+  const _DailyRefresh({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DailyRefresh> createState() => _DailyRefreshState();
+}
+
+class _DailyRefreshState extends State<_DailyRefresh> {
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(
+      onResume: () => unawaited(context.read<DailyCubit>().load()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

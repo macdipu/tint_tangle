@@ -34,6 +34,7 @@ class GamePage extends StatefulWidget {
 class _GamePageState extends State<GamePage> {
   late final Future<LevelData> _data;
   final AudioService _audio = FlameAudioService();
+  int? _challengeDay;
 
   @override
   void initState() {
@@ -44,8 +45,13 @@ class _GamePageState extends State<GamePage> {
 
   Future<LevelData> _load(LevelRepository repo) async {
     await _audio.init();
-    // Level 0 is the Daily Challenge.
-    if (widget.level == 0) return DailyRules.challengeLevel(DateTime.now());
+    // Level 0 is the Daily Challenge. Remember its day: finishing after
+    // midnight still credits the puzzle that was played.
+    if (widget.level == 0) {
+      final now = DateTime.now();
+      _challengeDay = DailyRules.dateKey(now);
+      return DailyRules.challengeLevel(now);
+    }
     return await repo.load(widget.level);
   }
 
@@ -66,7 +72,7 @@ class _GamePageState extends State<GamePage> {
               level: snap.data!,
               wallet: context.read<EconomyCubit>(),
             ),
-            child: _LevelView(audio: _audio),
+            child: _LevelView(audio: _audio, challengeDay: _challengeDay),
           );
         },
       ),
@@ -75,9 +81,12 @@ class _GamePageState extends State<GamePage> {
 }
 
 class _LevelView extends StatefulWidget {
-  const _LevelView({required this.audio});
+  const _LevelView({required this.audio, this.challengeDay});
 
   final AudioService audio;
+
+  /// yyyymmdd of the Daily Challenge being played, when this is one.
+  final int? challengeDay;
 
   @override
   State<_LevelView> createState() => _LevelViewState();
@@ -228,7 +237,9 @@ class _LevelViewState extends State<_LevelView> {
     final progress = context.read<ProgressCubit>();
     final economy = context.read<EconomyCubit>();
     if (s.levelNumber == 0) {
-      final coins = await context.read<DailyCubit>().completeChallenge();
+      final coins = await context.read<DailyCubit>().completeChallenge(
+        dayKey: widget.challengeDay,
+      );
       _reward.value = coins;
       await economy.earn(coins);
       return;

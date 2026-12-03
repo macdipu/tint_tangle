@@ -9,16 +9,29 @@ class DailyState extends Equatable {
   final DailySave save;
   final int todayKey;
 
-  bool get rewardAvailable => save.lastClaimKey != todayKey;
-  bool get challengeDone => save.lastChallengeKey == todayKey;
+  /// The device date is earlier than a day already played: the clock was
+  /// moved back. Nothing daily unlocks until the real date catches up, so
+  /// switching dates back and forth cannot farm coins.
+  bool get clockMovedBack =>
+      todayKey <
+      [
+        save.lastClaimKey,
+        save.lastChallengeKey,
+        save.lastBonusKey,
+      ].reduce((a, b) => a > b ? a : b);
+
+  bool get rewardAvailable => !clockMovedBack && todayKey > save.lastClaimKey;
+  bool get challengeDone => clockMovedBack || save.lastChallengeKey >= todayKey;
 
   /// Rewarded-ad coin bonuses still available today.
-  int get bonusAdsLeft => save.lastBonusKey == todayKey
-      ? (DailyRules.bonusAdsPerDay - save.bonusCount).clamp(
-          0,
-          DailyRules.bonusAdsPerDay,
-        )
-      : DailyRules.bonusAdsPerDay;
+  int get bonusAdsLeft {
+    if (clockMovedBack) return 0;
+    if (save.lastBonusKey < todayKey) return DailyRules.bonusAdsPerDay;
+    return (DailyRules.bonusAdsPerDay - save.bonusCount).clamp(
+      0,
+      DailyRules.bonusAdsPerDay,
+    );
+  }
 
   /// Coins the next calendar stamp pays.
   int get nextReward => DailyRules.calendarReward(save.claimCount);
@@ -81,16 +94,22 @@ class DailyCubit extends Cubit<DailyState> {
     return DailyRules.bonusAdCoins;
   }
 
-  /// Records a solved Daily Challenge. Returns the coins to pay, or 0 if
-  /// today's was already done.
-  Future<int> completeChallenge() async {
+  /// Records a solved Daily Challenge. [dayKey] is the day of the puzzle
+  /// that was played (it may have started before midnight); defaults to
+  /// today. Returns the coins to pay, or 0 if that day was already done.
+  Future<int> completeChallenge({int? dayKey}) async {
     await load();
-    if (state.challengeDone) return 0;
-    final now = _clock();
+    final day = dayKey ?? state.todayKey;
+    if (state.clockMovedBack ||
+        day > state.todayKey ||
+        state.save.lastChallengeKey >= day) {
+      return 0;
+    }
     final continues =
-        state.save.lastChallengeKey == DailyRules.yesterdayKey(now);
+        state.save.lastChallengeKey ==
+        DailyRules.yesterdayKey(DailyRules.dateOf(day));
     final next = state.save.copyWith(
-      lastChallengeKey: state.todayKey,
+      lastChallengeKey: day,
       challengeStreak: continues ? state.save.challengeStreak + 1 : 1,
     );
     await _repo.save(next);
