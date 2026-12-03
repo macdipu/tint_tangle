@@ -58,3 +58,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 05:14 · machine: chowdhury · branch: main@fa6a13d
 - **Summary:** M6: analytics interface and events (no Firebase yet)
 - **Next:** M7 release prep, polish, Zen mode
+
+### 2026-12-04 05:26 · machine: chowdhury · branch: main@be6251b
+- **Summary:** Release build fixed, settings committed, UI audit done, back-nav bug fixed
+- **Next:** M8: pause sheet, menu counters, color-blind symbols, tutorial
