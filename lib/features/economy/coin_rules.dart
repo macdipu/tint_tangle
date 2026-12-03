@@ -8,6 +8,7 @@ abstract final class CoinRules {
   static const hintPrice = 60;
   static const extraBottlePrice = 120;
   static const undoPackPrice = 40;
+  static const calmHourPrice = 300;
 
   static const baseLevelReward = 10;
   static const maxLevelReward = 30;

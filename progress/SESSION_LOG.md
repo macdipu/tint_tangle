@@ -50,3 +50,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 05:05 · machine: chowdhury · branch: main@159b272
 - **Summary:** M6: rewarded free helper when short of coins
 - **Next:** Interstitial caps, analytics/crash
+
+### 2026-12-04 05:10 · machine: chowdhury · branch: main@b10649d
+- **Summary:** M6: interstitial policy with caps, Calm Hour
+- **Next:** Analytics/crash (needs Firebase project), Ad break pass, polish

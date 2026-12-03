@@ -17,6 +17,7 @@ import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
+import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 
 class GamePage extends StatefulWidget {
@@ -88,6 +89,25 @@ class _LevelViewState extends State<_LevelView> {
   final ValueNotifier<int> _reward = ValueNotifier(0);
   final ValueNotifier<bool> _doubled = ValueNotifier(false);
 
+  /// Moves on after a win. A between-levels interstitial may show first,
+  /// but only when the policy allows it (never early, never mid-play).
+  Future<void> _next(BuildContext context) async {
+    final bloc = context.read<LevelBloc>();
+    final level = bloc.state.levelNumber;
+    final router = GoRouter.of(context);
+    if (level == 0) {
+      router.go('/'); // Daily Challenge: never any interstitial.
+      return;
+    }
+    final ads = context.read<AdsService>();
+    final policy = context.read<InterstitialPolicy>()..levelCompleted();
+    if (policy.canShow(nextLevel: level + 1) && ads.interstitialReady) {
+      await ads.showInterstitial();
+      policy.shown();
+    }
+    router.go('/play/${level + 1}');
+  }
+
   /// Optional rewarded ad: pays the level's coins a second time.
   Future<void> _watchDouble(BuildContext context) async {
     final ads = context.read<AdsService>();
@@ -142,6 +162,7 @@ class _LevelViewState extends State<_LevelView> {
             reward: _reward,
             doubled: _doubled,
             onDouble: () => _watchDouble(context),
+            onNext: () => unawaited(_next(context)),
           ),
         ],
       ),
@@ -309,11 +330,13 @@ class _Overlay extends StatelessWidget {
     required this.reward,
     required this.doubled,
     required this.onDouble,
+    required this.onNext,
   });
 
   final ValueListenable<int> reward;
   final ValueListenable<bool> doubled;
   final VoidCallback onDouble;
+  final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -402,9 +425,7 @@ class _Overlay extends StatelessWidget {
                 if (won)
                   CandyButton(
                     label: s.levelNumber == 0 ? 'Done' : 'Next',
-                    onPressed: () => context.go(
-                      s.levelNumber == 0 ? '/' : '/play/${s.levelNumber + 1}',
-                    ),
+                    onPressed: onNext,
                   )
                 else ...[
                   CandyButton(

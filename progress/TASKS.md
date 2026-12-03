@@ -63,7 +63,8 @@ One task in progress per machine. Update checkboxes as you go.
 - [x] AdsService (AdMob rewarded + NoAds + Fake), UMP consent flow, test unit ids by default; verified on emulator (test ad played, +50 coins granted)
 - [x] Rewarded placements: shop +50 coins (5/day), win screen x2 coins
 - [x] Rewarded: free hint/extra bottle via snackbar when short of coins (verified); hint button disabled while a hint is showing
-- [ ] Ad break pass; interstitials with caps (never L1-20, Zen, Daily, mid-play); Calm Hour
+- [x] Interstitials between levels via InterstitialPolicy (>=L21, >=3 levels and 90 s apart, never Daily/Zen/mid-play) + Calm Hour (300 coins, 60 min) in shop; policy unit-tested, interstitial not yet seen on device (needs level 21+)
+- [ ] Ad break pass (rewarded); interstitials with caps (never L1-20, Zen, Daily, mid-play); Calm Hour
 - [ ] Manifest uses gradle placeholder admobAppId (default = Google sample id). Release: pass -PadmobAppId and ADMOB_REWARDED_ANDROID via config/prod.json (never commit)
 - [ ] Firebase Analytics, Crashlytics, Remote Config
 

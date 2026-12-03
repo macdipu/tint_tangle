@@ -13,6 +13,7 @@ import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
+import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +38,7 @@ Future<void> main() async {
       daily: PrefsDailyRepository(prefs),
       cosmetics: PrefsCosmeticsRepository(prefs),
       ads: ads,
+      interstitials: InterstitialPolicy(store: PrefsCalmStore(prefs)),
     ),
   );
 }

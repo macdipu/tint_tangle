@@ -22,6 +22,13 @@ abstract interface class AdsService {
   /// Whether a rewarded ad can be shown right now.
   bool isReady(AdPlacement placement);
 
+  /// Whether an interstitial is loaded. Callers must also pass
+  /// `InterstitialPolicy`; this only says the SDK has one ready.
+  bool get interstitialReady;
+
+  /// Shows an interstitial between levels and completes when it closes.
+  Future<void> showInterstitial();
+
   /// Shows a rewarded ad. Completes true only if the player earned the
   /// reward (watched to the end); false if closed early or unavailable.
   Future<bool> showRewarded(AdPlacement placement);
@@ -36,6 +43,12 @@ class NoAdsService implements AdsService {
 
   @override
   bool isReady(AdPlacement placement) => false;
+
+  @override
+  bool get interstitialReady => false;
+
+  @override
+  Future<void> showInterstitial() async {}
 
   @override
   Future<bool> showRewarded(AdPlacement placement) async => false;
@@ -54,6 +67,16 @@ class FakeAdsService implements AdsService {
 
   @override
   bool isReady(AdPlacement placement) => ready;
+
+  @override
+  bool get interstitialReady => ready;
+
+  int interstitialsShown = 0;
+
+  @override
+  Future<void> showInterstitial() async {
+    if (ready) interstitialsShown++;
+  }
 
   @override
   Future<bool> showRewarded(AdPlacement placement) async {

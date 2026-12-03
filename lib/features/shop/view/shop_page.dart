@@ -5,10 +5,12 @@ import 'package:tint_tangle/core/constants/palette.dart';
 import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
+import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
+import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 
 /// Spend coins on backgrounds. More item types arrive with later updates.
 class ShopPage extends StatelessWidget {
@@ -35,6 +37,7 @@ class ShopPage extends StatelessWidget {
       body: Column(
         children: [
           const _BonusCoinsBar(),
+          const _CalmHourBar(),
           Expanded(child: _backgrounds(coins)),
         ],
       ),
@@ -61,6 +64,49 @@ class ShopPage extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Calm Hour: no between-level ads for 60 minutes, paid with coins.
+class _CalmHourBar extends StatefulWidget {
+  const _CalmHourBar();
+
+  @override
+  State<_CalmHourBar> createState() => _CalmHourBarState();
+}
+
+class _CalmHourBarState extends State<_CalmHourBar> {
+  Future<void> _buy() async {
+    final policy = context.read<InterstitialPolicy>();
+    final economy = context.read<EconomyCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (await economy.trySpend(CoinRules.calmHourPrice)) {
+      await policy.startCalm();
+      if (mounted) setState(() {});
+    } else {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Not enough coins')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final policy = context.read<InterstitialPolicy>();
+    final active = policy.calmActive;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: FilledButton.tonalIcon(
+        onPressed: active ? null : _buy,
+        icon: const Icon(Icons.spa),
+        label: Text(
+          active
+              ? 'Calm Hour on: ${policy.calmMinutesLeft} min left'
+              : 'Calm Hour: no ad breaks, 60 min '
+                    '(${CoinRules.calmHourPrice})',
+        ),
+      ),
     );
   }
 }

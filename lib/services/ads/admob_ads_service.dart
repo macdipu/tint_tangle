@@ -15,6 +15,13 @@ class AdMobAdsService implements AdsService {
     defaultValue: 'ca-app-pub-3940256099942544/5224354917',
   );
 
+  static const _interstitialUnitId = String.fromEnvironment(
+    'ADMOB_INTERSTITIAL_ANDROID',
+    defaultValue: 'ca-app-pub-3940256099942544/1033173712',
+  );
+
+  InterstitialAd? _interstitial;
+  bool _loadingInterstitial = false;
   RewardedAd? _ad;
   bool _loading = false;
   bool _started = false;
@@ -27,6 +34,7 @@ class AdMobAdsService implements AdsService {
       await MobileAds.instance.initialize();
       _started = true;
       _load();
+      _loadInterstitial();
     } on Object catch (e) {
       debugPrint('Ads init failed: $e');
     }
@@ -70,6 +78,55 @@ class AdMobAdsService implements AdsService {
         ),
       ),
     );
+  }
+
+  void _loadInterstitial() {
+    if (_loadingInterstitial || _interstitial != null || !_started) return;
+    _loadingInterstitial = true;
+    unawaited(
+      InterstitialAd.load(
+        adUnitId: _interstitialUnitId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(
+          onAdLoaded: (ad) {
+            _interstitial = ad;
+            _loadingInterstitial = false;
+          },
+          onAdFailedToLoad: (error) {
+            debugPrint('Interstitial load failed: ${error.message}');
+            _loadingInterstitial = false;
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool get interstitialReady => _interstitial != null;
+
+  @override
+  Future<void> showInterstitial() async {
+    final ad = _interstitial;
+    if (ad == null) {
+      _loadInterstitial();
+      return;
+    }
+    _interstitial = null;
+    final closed = Completer<void>();
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) {
+        unawaited(ad.dispose());
+        _loadInterstitial();
+        if (!closed.isCompleted) closed.complete();
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        unawaited(ad.dispose());
+        _loadInterstitial();
+        if (!closed.isCompleted) closed.complete();
+      },
+    );
+    await ad.show();
+    await closed.future;
   }
 
   @override

@@ -14,6 +14,7 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
+import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 
 class TintTangleApp extends StatelessWidget {
   const TintTangleApp({
@@ -23,6 +24,7 @@ class TintTangleApp extends StatelessWidget {
     required this.daily,
     required this.cosmetics,
     required this.ads,
+    required this.interstitials,
     super.key,
   });
 
@@ -32,6 +34,7 @@ class TintTangleApp extends StatelessWidget {
   final DailyRepository daily;
   final CosmeticsRepository cosmetics;
   final AdsService ads;
+  final InterstitialPolicy interstitials;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +42,7 @@ class TintTangleApp extends StatelessWidget {
       providers: [
         RepositoryProvider<LevelRepository>.value(value: levels),
         RepositoryProvider<AdsService>.value(value: ads),
+        RepositoryProvider<InterstitialPolicy>.value(value: interstitials),
       ],
       child: MultiBlocProvider(
         providers: [
