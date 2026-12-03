@@ -16,6 +16,7 @@ import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
+import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 
 class GamePage extends StatefulWidget {
@@ -85,10 +86,24 @@ class _LevelViewState extends State<_LevelView> {
   );
 
   final ValueNotifier<int> _reward = ValueNotifier(0);
+  final ValueNotifier<bool> _doubled = ValueNotifier(false);
+
+  /// Optional rewarded ad: pays the level's coins a second time.
+  Future<void> _watchDouble(BuildContext context) async {
+    final ads = context.read<AdsService>();
+    final economy = context.read<EconomyCubit>();
+    if (_doubled.value || _reward.value == 0) return;
+    if (await ads.showRewarded(AdPlacement.doubleReward)) {
+      await economy.earn(_reward.value);
+      _reward.value *= 2;
+      _doubled.value = true;
+    }
+  }
 
   @override
   void dispose() {
     _reward.dispose();
+    _doubled.dispose();
     super.dispose();
   }
 
@@ -123,7 +138,11 @@ class _LevelViewState extends State<_LevelView> {
             child: Align(alignment: Alignment.topCenter, child: _TopBar()),
           ),
           const Align(alignment: Alignment.bottomCenter, child: _BottomBar()),
-          _Overlay(reward: _reward),
+          _Overlay(
+            reward: _reward,
+            doubled: _doubled,
+            onDouble: () => _watchDouble(context),
+          ),
         ],
       ),
     );
@@ -266,9 +285,15 @@ class _BottomBar extends StatelessWidget {
 }
 
 class _Overlay extends StatelessWidget {
-  const _Overlay({required this.reward});
+  const _Overlay({
+    required this.reward,
+    required this.doubled,
+    required this.onDouble,
+  });
 
   final ValueListenable<int> reward;
+  final ValueListenable<bool> doubled;
+  final VoidCallback onDouble;
 
   @override
   Widget build(BuildContext context) {
@@ -330,6 +355,28 @@ class _Overlay extends StatelessWidget {
                               ],
                             ),
                           ),
+                  ),
+                if (won)
+                  ValueListenableBuilder<bool>(
+                    valueListenable: doubled,
+                    builder: (context, done, _) {
+                      final ready =
+                          !done &&
+                          reward.value > 0 &&
+                          context.read<AdsService>().isReady(
+                            AdPlacement.doubleReward,
+                          );
+                      if (!ready) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: CandyButton(
+                          label: 'x2 coins (watch ad)',
+                          base: 'button_gold',
+                          width: 280,
+                          onPressed: onDouble,
+                        ),
+                      );
+                    },
                   ),
                 const SizedBox(height: 24),
                 if (won)

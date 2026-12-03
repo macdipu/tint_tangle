@@ -59,8 +59,11 @@ One task in progress per machine. Update checkboxes as you go.
 - [ ] Shop: bottle skins, liquid effects, undo pack; Familiar, Zen Mode
 
 ## M6: Ads, consent, analytics
-**TODO**
-- [ ] AdsService (AdMob + Fake), UMP consent, caps, Calm Hour, Ad break pass
+**IN PROGRESS (chowdhury, 2026-12-04)**
+- [x] AdsService (AdMob rewarded + NoAds + Fake), UMP consent flow, test unit ids by default; verified on emulator (test ad played, +50 coins granted)
+- [x] Rewarded placements: shop +50 coins (5/day), win screen x2 coins
+- [ ] Rewarded: free hint/extra bottle when short of coins, Ad break pass; interstitials with caps (never L1-20, Zen, Daily, mid-play); Calm Hour
+- [ ] Manifest uses gradle placeholder admobAppId (default = Google sample id). Release: pass -PadmobAppId and ADMOB_REWARDED_ANDROID via config/prod.json (never commit)
 - [ ] Firebase Analytics, Crashlytics, Remote Config
 
 ## M7: Release

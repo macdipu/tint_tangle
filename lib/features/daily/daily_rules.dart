@@ -10,6 +10,10 @@ abstract final class DailyRules {
 
   static const challengeReward = 100;
 
+  /// Rewarded-ad coin bonus in the shop, per day (coin economy doc D.1).
+  static const bonusAdCoins = 50;
+  static const bonusAdsPerDay = 5;
+
   /// Coins for each calendar stamp; the 7th also gives a hint and bottle
   /// once those exist as inventory items.
   static const calendarRewards = [20, 30, 40, 60, 80, 100, 150];

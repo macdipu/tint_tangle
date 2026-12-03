@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +11,8 @@ import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
+import 'package:tint_tangle/services/ads/admob_ads_service.dart';
+import 'package:tint_tangle/services/ads/ads_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +23,12 @@ Future<void> main() async {
     // Crash reporting is wired in M6.
   };
   final prefs = await SharedPreferences.getInstance();
+  // Rewarded ads only exist on Android for now. Starting them must never
+  // block or break launch, so init runs in the background.
+  final ads = !kIsWeb && Platform.isAndroid
+      ? AdMobAdsService()
+      : const NoAdsService();
+  unawaited(ads.init());
   runApp(
     TintTangleApp(
       levels: PackLevelRepository(),
@@ -24,6 +36,7 @@ Future<void> main() async {
       economy: PrefsEconomyRepository(prefs),
       daily: PrefsDailyRepository(prefs),
       cosmetics: PrefsCosmeticsRepository(prefs),
+      ads: ads,
     ),
   );
 }

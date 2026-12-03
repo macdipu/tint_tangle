@@ -1,0 +1,60 @@
+/// Where a rewarded ad is offered. Every one is opt-in; the player always
+/// has a no-ad way forward (Play policy, LEVEL_PLAN section 5).
+enum AdPlacement {
+  /// Win screen: doubles the level's coins.
+  doubleReward,
+
+  /// Shop: a small coin bonus, capped per day.
+  bonusCoins,
+}
+
+/// Rewarded ads behind an interface so tests and platforms without ads need
+/// no SDK. Interstitials arrive later and never in levels 1-20, Zen Mode,
+/// the Daily Challenge or mid-play.
+abstract interface class AdsService {
+  /// Collects consent (UMP) and starts the SDK. Safe to call once at launch.
+  Future<void> init();
+
+  /// Whether a rewarded ad can be shown right now.
+  bool isReady(AdPlacement placement);
+
+  /// Shows a rewarded ad. Completes true only if the player earned the
+  /// reward (watched to the end); false if closed early or unavailable.
+  Future<bool> showRewarded(AdPlacement placement);
+}
+
+/// No ads: used on platforms without the SDK and when ads fail to start.
+class NoAdsService implements AdsService {
+  const NoAdsService();
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  bool isReady(AdPlacement placement) => false;
+
+  @override
+  Future<bool> showRewarded(AdPlacement placement) async => false;
+}
+
+/// Test double: pretends every ad is watched (or not, via [grantsReward]).
+class FakeAdsService implements AdsService {
+  FakeAdsService({this.ready = true, this.grantsReward = true});
+
+  bool ready;
+  bool grantsReward;
+  final List<AdPlacement> shown = [];
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  bool isReady(AdPlacement placement) => ready;
+
+  @override
+  Future<bool> showRewarded(AdPlacement placement) async {
+    if (!ready) return false;
+    shown.add(placement);
+    return grantsReward;
+  }
+}

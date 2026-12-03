@@ -12,6 +12,14 @@ class DailyState extends Equatable {
   bool get rewardAvailable => save.lastClaimKey != todayKey;
   bool get challengeDone => save.lastChallengeKey == todayKey;
 
+  /// Rewarded-ad coin bonuses still available today.
+  int get bonusAdsLeft => save.lastBonusKey == todayKey
+      ? (DailyRules.bonusAdsPerDay - save.bonusCount).clamp(
+          0,
+          DailyRules.bonusAdsPerDay,
+        )
+      : DailyRules.bonusAdsPerDay;
+
   /// Coins the next calendar stamp pays.
   int get nextReward => DailyRules.calendarReward(save.claimCount);
 
@@ -55,6 +63,22 @@ class DailyCubit extends Cubit<DailyState> {
     await _repo.save(next);
     emit(DailyState(save: next, todayKey: state.todayKey));
     return coins;
+  }
+
+  /// Records one rewarded-ad bonus. Call only after the ad was watched.
+  /// Returns the coins to pay, or 0 when today's cap is used up.
+  Future<int> claimBonusAd() async {
+    await load();
+    if (state.bonusAdsLeft == 0) return 0;
+    final next = state.save.copyWith(
+      lastBonusKey: state.todayKey,
+      bonusCount: state.save.lastBonusKey == state.todayKey
+          ? state.save.bonusCount + 1
+          : 1,
+    );
+    await _repo.save(next);
+    emit(DailyState(save: next, todayKey: state.todayKey));
+    return DailyRules.bonusAdCoins;
   }
 
   /// Records a solved Daily Challenge. Returns the coins to pay, or 0 if

@@ -51,6 +51,20 @@ void main() {
       expect(await cubit.claimReward(), 30);
     });
 
+    test('ad bonus is capped at 5 per day and resets next day', () async {
+      await cubit.load();
+      expect(cubit.state.bonusAdsLeft, 5);
+      for (var i = 0; i < 5; i++) {
+        expect(await cubit.claimBonusAd(), 50);
+      }
+      expect(cubit.state.bonusAdsLeft, 0);
+      expect(await cubit.claimBonusAd(), 0);
+      now = DateTime(2026, 12, 5);
+      await cubit.load();
+      expect(cubit.state.bonusAdsLeft, 5);
+      expect(await cubit.claimBonusAd(), 50);
+    });
+
     test('challenge pays once a day and builds a streak', () async {
       expect(await cubit.completeChallenge(), 100);
       expect(await cubit.completeChallenge(), 0);

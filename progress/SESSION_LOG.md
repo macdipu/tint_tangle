@@ -42,3 +42,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 01:25 · machine: chowdhury · branch: main@9abfaf6
 - **Summary:** M5: shop with purchasable backgrounds
 - **Next:** More shop items, chest/streak, then M6 ads
+
+### 2026-12-04 02:09 · machine: chowdhury · branch: main@8e1b2b7
+- **Summary:** M6 part 1: AdMob rewarded ads + UMP consent, shop bonus coins, win x2
+- **Next:** Rewarded helpers when short of coins, interstitial caps, then analytics

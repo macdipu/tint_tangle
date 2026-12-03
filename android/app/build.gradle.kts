@@ -25,6 +25,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // AdMob app id for the manifest. Defaults to the public Google SAMPLE id
+        // so dev builds never use a real account. Release builds pass
+        // -PadmobAppId=... from the owner local gradle.properties or CI secrets.
+        manifestPlaceholders["admobAppId"] =
+            (project.findProperty("admobAppId") as String?)
+                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     buildTypes {

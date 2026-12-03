@@ -3,9 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/core/constants/palette.dart';
 import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
+import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
+import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
+import 'package:tint_tangle/services/ads/ads_service.dart';
 
 /// Spend coins on backgrounds. More item types arrive with later updates.
 class ShopPage extends StatelessWidget {
@@ -29,26 +32,71 @@ class ShopPage extends StatelessWidget {
           const SizedBox(width: 16),
         ],
       ),
-      body: BlocBuilder<CosmeticsCubit, CosmeticsSave>(
-        builder: (context, save) {
-          return GridView.count(
-            padding: const EdgeInsets.all(16),
-            crossAxisCount: 2,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            childAspectRatio: 0.62,
-            children: [
-              for (final item in Cosmetics.backgrounds)
-                _BackgroundCard(
-                  item: item,
-                  owned: save.ownedBackgrounds.contains(item.id),
-                  equipped: save.background == item.id,
-                  coins: coins,
-                ),
-            ],
-          );
-        },
+      body: Column(
+        children: [
+          const _BonusCoinsBar(),
+          Expanded(child: _backgrounds(coins)),
+        ],
       ),
+    );
+  }
+
+  Widget _backgrounds(int coins) {
+    return BlocBuilder<CosmeticsCubit, CosmeticsSave>(
+      builder: (context, save) {
+        return GridView.count(
+          padding: const EdgeInsets.all(16),
+          crossAxisCount: 2,
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
+          childAspectRatio: 0.62,
+          children: [
+            for (final item in Cosmetics.backgrounds)
+              _BackgroundCard(
+                item: item,
+                owned: save.ownedBackgrounds.contains(item.id),
+                equipped: save.background == item.id,
+                coins: coins,
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Optional rewarded ad for a few coins, capped per day. Hidden when no ad
+/// is ready; the shop works fine without it.
+class _BonusCoinsBar extends StatelessWidget {
+  const _BonusCoinsBar();
+
+  Future<void> _watch(BuildContext context) async {
+    final ads = context.read<AdsService>();
+    final daily = context.read<DailyCubit>();
+    final economy = context.read<EconomyCubit>();
+    if (!await ads.showRewarded(AdPlacement.bonusCoins)) return;
+    await economy.earn(await daily.claimBonusAd());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ads = context.read<AdsService>();
+    return BlocBuilder<DailyCubit, DailyState>(
+      builder: (context, daily) {
+        final left = daily.bonusAdsLeft;
+        final ready = left > 0 && ads.isReady(AdPlacement.bonusCoins);
+        if (!ready) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: FilledButton.icon(
+            onPressed: () => _watch(context),
+            icon: Image.asset('assets/images/icons/icon_coin.png', width: 20),
+            label: Text(
+              'Watch ad: +${DailyRules.bonusAdCoins} coins  ($left left today)',
+            ),
+          ),
+        );
+      },
     );
   }
 }
