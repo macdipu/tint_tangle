@@ -26,3 +26,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 00:31 · machine: chowdhury · branch: main@7711875
 - **Summary:** M4 part 1: level packs 1-300, progress persistence, level select, menu continue; verified on emulator
 - **Next:** M4 level tool difficulty targets, then M5 economy
+
+### 2026-12-04 00:44 · machine: chowdhury · branch: main@71ae339
+- **Summary:** M4: level packs now pick candidates by sawtooth slot difficulty
+- **Next:** M4 ratio/trap checks, then M5 economy
