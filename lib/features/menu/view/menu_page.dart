@@ -6,6 +6,8 @@ import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/shop/cosmetics.dart';
+import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 
 /// Home: continue at the next level or open the level grid.
 class MenuPage extends StatelessWidget {
@@ -13,11 +15,14 @@ class MenuPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final background = context.select<CosmeticsCubit, String>(
+      (c) => Cosmetics.backgroundById(c.state.background).asset,
+    );
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/backgrounds/bg_lab.png'),
+            image: AssetImage(background),
             fit: BoxFit.cover,
           ),
         ),
@@ -45,6 +50,13 @@ class MenuPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 const _DailyButtons(),
+                CandyButton(
+                  label: 'Shop',
+                  base: 'button_gold',
+                  width: 240,
+                  onPressed: () => context.go('/shop'),
+                ),
+                const SizedBox(height: 16),
                 CandyButton(
                   label: 'Levels',
                   base: 'button_purple',

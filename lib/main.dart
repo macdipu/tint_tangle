@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tint_tangle/app/app.dart';
+import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
       progress: PrefsProgressRepository(prefs),
       economy: PrefsEconomyRepository(prefs),
       daily: PrefsDailyRepository(prefs),
+      cosmetics: PrefsCosmeticsRepository(prefs),
     ),
   );
 }

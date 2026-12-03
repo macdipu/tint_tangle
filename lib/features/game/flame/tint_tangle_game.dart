@@ -9,7 +9,14 @@ import 'package:tint_tangle/services/audio/audio_service.dart';
 
 /// The Flame view of one level. Rules live in [LevelBloc].
 class TintTangleGame extends FlameGame {
-  TintTangleGame({required this.bloc, required this.audio});
+  TintTangleGame({
+    required this.bloc,
+    required this.audio,
+    this.backgroundKey = 'backgrounds/bg_lab.png',
+  });
+
+  /// Flame image-cache key of the equipped background.
+  final String backgroundKey;
 
   final LevelBloc bloc;
   final AudioService audio;
@@ -17,14 +24,12 @@ class TintTangleGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     await images.loadAll([
-      'backgrounds/bg_lab.png',
+      backgroundKey,
       'bottles/bottle_back.png',
       'bottles/bottle_front.png',
       'bottles/pedestal.png',
     ]);
-    await add(
-      BackgroundComponent(image: images.fromCache('backgrounds/bg_lab.png')),
-    );
+    await add(BackgroundComponent(image: images.fromCache(backgroundKey)));
     await add(
       FlameBlocProvider<LevelBloc, LevelPlayState>.value(
         value: bloc,

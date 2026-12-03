@@ -38,3 +38,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 01:14 · machine: chowdhury · branch: main@ceb9cba
 - **Summary:** M5: daily challenge + calendar, completed-bottle cork
 - **Next:** Shop (skins, backgrounds), chest, win streak; M6 ads
+
+### 2026-12-04 01:25 · machine: chowdhury · branch: main@9abfaf6
+- **Summary:** M5: shop with purchasable backgrounds
+- **Next:** More shop items, chest/streak, then M6 ads

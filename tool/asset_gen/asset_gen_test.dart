@@ -41,12 +41,14 @@ void main() {
     );
   });
 
-  test('background', () async {
-    await writePng(
-      '$_images/backgrounds/bg_lab.png',
-      design: backgroundDesignSize,
-      paint: paintBackground,
-    );
+  test('backgrounds', () async {
+    for (final theme in backgroundThemes) {
+      await writePng(
+        '$_images/backgrounds/bg_${theme.id}.png',
+        design: backgroundDesignSize,
+        paint: (canvas, size) => paintBackground(canvas, size, theme: theme),
+      );
+    }
   });
 
   test('ui buttons', () async {

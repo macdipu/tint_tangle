@@ -14,6 +14,8 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/shop/cosmetics.dart';
+import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 
 class GamePage extends StatefulWidget {
@@ -77,6 +79,9 @@ class _LevelViewState extends State<_LevelView> {
   late final TintTangleGame _game = TintTangleGame(
     bloc: context.read<LevelBloc>(),
     audio: widget.audio,
+    backgroundKey: Cosmetics.backgroundById(
+      context.read<CosmeticsCubit>().state.background,
+    ).flameKey,
   );
 
   final ValueNotifier<int> _reward = ValueNotifier(0);

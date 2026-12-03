@@ -8,8 +8,63 @@ import '../art_kit.dart';
 
 const backgroundDesignSize = Size(1080, 1920);
 
-/// Deep purple alchemy-lab backdrop: glow, bokeh, stars, moon, vignette.
-void paintBackground(Canvas canvas, Size size) {
+/// Colors of one shop background. The shapes stay the same, only the palette
+/// changes, so every theme keeps the same readable layout behind the bottles.
+class BackgroundTheme {
+  const BackgroundTheme({
+    required this.id,
+    required this.top,
+    required this.bottom,
+    required this.glow,
+    required this.bokeh,
+  });
+
+  final String id;
+  final Color top;
+  final Color bottom;
+  final Color glow;
+  final List<Color> bokeh;
+}
+
+const labTheme = BackgroundTheme(
+  id: 'lab',
+  top: TintPalette.backgroundTop,
+  bottom: TintPalette.backgroundBottom,
+  glow: TintPalette.backgroundGlow,
+  bokeh: [Color(0xFFB57BFF), Color(0xFFFF8FD8), Color(0xFF7BB8FF)],
+);
+
+const backgroundThemes = <BackgroundTheme>[
+  labTheme,
+  BackgroundTheme(
+    id: 'forest',
+    top: Color(0xFF0F3B2E),
+    bottom: Color(0xFF06170F),
+    glow: Color(0xFF2FBF71),
+    bokeh: [Color(0xFF7BFFB0), Color(0xFFD4FF7B), Color(0xFF7BE0FF)],
+  ),
+  BackgroundTheme(
+    id: 'ocean',
+    top: Color(0xFF0B3A66),
+    bottom: Color(0xFF041225),
+    glow: Color(0xFF2E8FE0),
+    bokeh: [Color(0xFF7BD0FF), Color(0xFF7BFFE9), Color(0xFFB57BFF)],
+  ),
+  BackgroundTheme(
+    id: 'sunset',
+    top: Color(0xFF6A1F4E),
+    bottom: Color(0xFF21081F),
+    glow: Color(0xFFFF7A4D),
+    bokeh: [Color(0xFFFFB07B), Color(0xFFFF7BB5), Color(0xFFFFE07B)],
+  ),
+];
+
+/// Alchemy-lab backdrop: glow, bokeh, stars, moon, vignette.
+void paintBackground(
+  Canvas canvas,
+  Size size, {
+  BackgroundTheme theme = labTheme,
+}) {
   final w = size.width;
   final h = size.height;
   final rng = SeededRng(2026);
@@ -19,8 +74,8 @@ void paintBackground(Canvas canvas, Size size) {
     Rect.fromLTWH(0, 0, w, h),
     Paint()
       ..shader = Gradient.linear(Offset.zero, Offset(0, h), [
-        TintPalette.backgroundTop,
-        TintPalette.backgroundBottom,
+        theme.top,
+        theme.bottom,
       ]),
   );
 
@@ -32,20 +87,16 @@ void paintBackground(Canvas canvas, Size size) {
         Offset(w * 0.5, h * 0.52),
         w * 0.95,
         [
-          alpha(TintPalette.backgroundGlow, 0.55),
-          alpha(TintPalette.backgroundGlow, 0.12),
-          alpha(TintPalette.backgroundGlow, 0),
+          alpha(theme.glow, 0.55),
+          alpha(theme.glow, 0.12),
+          alpha(theme.glow, 0),
         ],
         const [0, 0.55, 1],
       ),
   );
 
   // Soft bokeh discs.
-  const bokehColors = <Color>[
-    Color(0xFFB57BFF),
-    Color(0xFFFF8FD8),
-    Color(0xFF7BB8FF),
-  ];
+  final bokehColors = theme.bokeh;
   for (var i = 0; i < 22; i++) {
     final r = 24 + rng.nextDouble() * 90;
     final c = Offset(rng.nextDouble() * w, rng.nextDouble() * h);
