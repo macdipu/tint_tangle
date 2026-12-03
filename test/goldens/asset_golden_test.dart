@@ -1,0 +1,137 @@
+@Tags(['golden'])
+library;
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tint_tangle/core/constants/palette.dart';
+import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
+
+import '../../tool/asset_gen/painters/background_painter.dart';
+import '../../tool/asset_gen/painters/bottle_painters.dart';
+import '../../tool/asset_gen/painters/button_painters.dart';
+import '../../tool/asset_gen/painters/icon_painters.dart';
+import '../../tool/asset_gen/painters/pedestal_painter.dart';
+
+/// Visual regression tests for the generated art.
+///
+/// Pixel output can differ slightly between operating systems, so these are
+/// tagged `golden` and skipped by CI and the default check. Run on the machine
+/// that created them: `bash scripts/golden.sh` (add `--update` to accept
+/// intentional changes).
+class _Painter extends CustomPainter {
+  const new(this.paintFn, this.design);
+
+  final void Function(Canvas, Size) paintFn;
+  final Size design;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / design.width, size.height / design.height);
+    paintFn(canvas, design);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+Future<void> _golden(
+  WidgetTester tester,
+  String name,
+  void Function(Canvas, Size) paint,
+  Size design,
+  Size out,
+) async {
+  await tester.binding.setSurfaceSize(out);
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: RepaintBoundary(
+        child: SizedBox.fromSize(
+          size: out,
+          child: CustomPaint(painter: _Painter(paint, design)),
+        ),
+      ),
+    ),
+  );
+  await expectLater(
+    find.byType(RepaintBoundary).first,
+    matchesGoldenFile('$name.png'),
+  );
+}
+
+void main() {
+  const colors = TintPalette.liquid;
+
+  testWidgets('bottle composite', (tester) async {
+    await _golden(
+      tester,
+      'bottle_composite',
+      (c, s) => paintBottleComposite(c, s, [
+        colors[0],
+        colors[1],
+        colors[2],
+        colors[3],
+      ]),
+      BottleGeometry.designSize,
+      const Size(128, 320),
+    );
+  });
+
+  testWidgets('bottle empty', (tester) async {
+    await _golden(
+      tester,
+      'bottle_empty',
+      (c, s) => paintBottleComposite(c, s, const []),
+      BottleGeometry.designSize,
+      const Size(128, 320),
+    );
+  });
+
+  testWidgets('pedestal', (tester) async {
+    await _golden(
+      tester,
+      'pedestal',
+      paintPedestal,
+      pedestalDesignSize,
+      const Size(150, 70),
+    );
+  });
+
+  testWidgets('background', (tester) async {
+    await _golden(
+      tester,
+      'background',
+      paintBackground,
+      backgroundDesignSize,
+      const Size(270, 480),
+    );
+  });
+
+  testWidgets('button green', (tester) async {
+    await _golden(
+      tester,
+      'button_green',
+      buttonVariants['button_green']!,
+      buttonDesignSize,
+      const Size(240, 84),
+    );
+  });
+
+  testWidgets('coin and stars', (tester) async {
+    await _golden(
+      tester,
+      'coin',
+      paintCoin,
+      iconDesignSize,
+      const Size(64, 64),
+    );
+    await _golden(
+      tester,
+      'star',
+      paintStarFilled,
+      iconDesignSize,
+      const Size(64, 64),
+    );
+  });
+}

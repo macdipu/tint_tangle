@@ -19,6 +19,9 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - 2026-12-03: Commits must have **no AI attribution**: no `Co-Authored-By: Claude`, no "Generated with Claude", no session links.
 - 2026-12-03: Play developer account created in 2020 → **12-tester / 14-day closed test rule does not apply**.
 
+- 2026-12-03: Art pipeline: painters in tool/asset_gen/painters, shared geometry in lib/features/game/flame/render/bottle_geometry.dart (bottle design space 256x640, liquid column x38-218, y234-594, 4 layers of 90) and palette in lib/core/constants/palette.dart. Pedestal anchor (bottle base center) is pedestalBottleAnchor (150,46); place the bottle base ~14px above its design bottom on it.
+- 2026-12-03: Sounds are 22.05 kHz mono WAV synthesized in tool/sfx_gen (not yet judged by ear). Goldens only run locally via scripts/golden.sh.
+
 ## Open questions
 - Bottle capacity: fixed 4, or 5-layer tall bottles from level 50? (recommended: 4 for MVP)
 

@@ -21,7 +21,7 @@ fi
 
 echo "== app tests =="
 if find test -name '*_test.dart' | grep -q .; then
-  flutter test
+  flutter test --exclude-tags golden
 else
   echo "(no app tests yet)"
 fi

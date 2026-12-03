@@ -148,10 +148,10 @@ Static parts (pedestal, glass front/back, rim) are **pre-rendered PNGs** at 3 re
 | Tool | Command | Output |
 |---|---|---|
 | `tool/asset_gen/` | `flutter test tool/asset_gen` | PNGs: glass bottle parts, pedestals, backgrounds, UI buttons, icons, familiar sprites, app icon (512 + adaptive layers), Play feature graphic (1024x500) |
-| `tool/sfx_gen/` | `dart run tool/sfx_gen/sfx_gen.dart` | WAV SFX: select, pour (filtered noise + pitch sweep), bubble, invalid, win arpeggio, coin, button; ambient music loop |
+| `tool/sfx_gen/` | `bash scripts/dart.sh run tool/sfx_gen/sfx_gen.dart` | WAV SFX: select, pour (filtered noise + pitch sweep), bubble, invalid, win arpeggio, coin, button; ambient music loop |
 | `tool/level_gen/` | `dart run tool/level_gen/level_gen.dart` | `assets/levels/pack_001.json` (levels 1-300 with scores) |
 
-How `asset_gen` works: each asset is a Dart painter function (`void paintBottleGlass(Canvas c, Size s)`); the tool draws it into a `PictureRecorder`, converts to image, encodes PNG and writes it. It runs inside `flutter test` so `dart:ui` is available headless. Golden tests compare outputs to catch accidental visual changes.
+How `asset_gen` works: each asset is a Dart painter function (`void paintBottleGlass(Canvas c, Size s)`); the tool draws it into a `PictureRecorder`, converts to image, encodes PNG and writes it. It runs inside `flutter test` so `dart:ui` is available headless. Golden tests (`test/goldens`, tag `golden`, run by `scripts/golden.sh`) catch accidental visual changes. They are skipped by CI and the default check because rendering differs slightly between operating systems.
 
 Rules:
 - Every generated file has a generator; never edit a generated PNG/WAV by hand.

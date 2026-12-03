@@ -20,11 +20,16 @@ One task in progress per machine. Update checkboxes as you go.
 - [ ] Follow-up (M4 level tool): per-slot difficulty targets, extra-bottle 0.3-0.6x ratio check, no-forced-guess and first-3-moves trap checks, measure coverage
 
 ## M2: Asset generators
-**TODO**
-- [ ] tool/asset_gen: glass bottle front/back, rim, pedestal, background, UI buttons
-- [ ] Golden tests for generated assets
-- [ ] tool/sfx_gen: select, pour, bubble, invalid, win, coin, button
-- [ ] App icon + adaptive icon + feature graphic
+**DONE (2026-12-03), follow-ups listed below**
+- [x] tool/asset_gen: glass bottle back/front, brass pedestal, lab background, 4 candy buttons + 5 round buttons, 9 icons (coin, stars, play, undo, restart, hint, add bottle, settings)
+- [x] Golden tests (test/goldens, tag golden, run with scripts/golden.sh; excluded from check/CI because pixels differ by OS)
+- [x] tool/sfx_gen: select, deselect, pour, bubble, invalid, button, coin, star, win + 24 s seamless music loop; structural audio tests
+- [x] App icon (legacy mipmaps all densities), Play icon 512, feature graphic 1024x500
+- [x] Verified: regeneration is byte-identical (deterministic); asset bundle + liquid shader build
+- [ ] Follow-up: bundle an OFL font, then add title text to the feature graphic and in-game text
+- [ ] Follow-up: adaptive icon (foreground/background layers) and monochrome icon
+- [ ] Follow-up (M5): familiar sprites, color-blind symbol sprites, skins
+- [ ] Follow-up: listen to the sounds on a device and tune; pour sound especially
 
 ## M3: Playable prototype
 **TODO**

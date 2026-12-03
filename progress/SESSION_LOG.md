@@ -14,3 +14,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-03 23:33 · machine: chowdhury · branch: main@fd35b3c
 - **Summary:** M1 engine done: Bottle/LevelState/Move, PourRules, SeededRng (verified vs JS), LevelGenerator + LevelCurve, weighted A* Solver, LevelAnalyzer, Stars; 57 tests pass. Portrait-up lock added (manifest, plist, main). Found 1-empty levels need offline generation.
 - **Next:** M2: tool/asset_gen painters (bottle glass, pedestal, background, buttons) with golden tests; then M3 prototype.
+
+### 2026-12-03 23:45 · machine: chowdhury · branch: main@6f33d80
+- **Summary:** M2 art + audio pipeline done: generated pseudo-3D bottles, pedestal, lab background, candy buttons, icons, coin/stars, app icon + store graphics; synthesized SFX + music loop; goldens + audio tests; determinism verified.
+- **Next:** M3 prototype: bootstrap/app/router/theme, LevelBloc + tests, Flame game with bottle components, tap select, pour animation, win overlay + HUD.

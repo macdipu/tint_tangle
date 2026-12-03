@@ -1,0 +1,127 @@
+import 'dart:ui';
+
+import 'package:tint_tangle/core/constants/palette.dart';
+
+import '../art_kit.dart';
+
+const pedestalDesignSize = Size(300, 140);
+
+/// Where the bottle base center sits on the pedestal image (design space).
+const pedestalBottleAnchor = Offset(150, 46);
+
+/// Two-tier brass pedestal with a soft contact shadow.
+void paintPedestal(Canvas canvas, Size size) {
+  const cx = 150.0;
+
+  // Contact shadow on the floor.
+  canvas.drawOval(
+    const Rect.fromLTWH(10, 98, 280, 38),
+    Paint()
+      ..color = alpha(black, 0.45)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+  );
+
+  // Lower tier (wide base).
+  _tier(
+    canvas,
+    center: const Offset(cx, 74),
+    rx: 140,
+    ry: 28,
+    height: 30,
+    top: TintPalette.brassLight,
+    mid: TintPalette.brassMid,
+    dark: TintPalette.brassDark,
+  );
+
+  // Upper tier (where the bottle stands).
+  _tier(
+    canvas,
+    center: const Offset(cx, 46),
+    rx: 104,
+    ry: 22,
+    height: 22,
+    top: lighten(TintPalette.brassLight, 0.12),
+    mid: TintPalette.brassLight,
+    dark: TintPalette.brassMid,
+  );
+}
+
+void _tier(
+  Canvas canvas, {
+  required Offset center,
+  required double rx,
+  required double ry,
+  required double height,
+  required Color top,
+  required Color mid,
+  required Color dark,
+}) {
+  final topRect = Rect.fromCenter(
+    center: center,
+    width: rx * 2,
+    height: ry * 2,
+  );
+  final bottomRect = topRect.shift(Offset(0, height));
+
+  // Side wall: top ellipse edge down to bottom ellipse edge.
+  final side = Path()
+    ..moveTo(topRect.left, center.dy)
+    ..arcTo(bottomRect, 3.14159265, -3.14159265, false)
+    ..lineTo(topRect.right, center.dy)
+    ..close();
+
+  canvas
+    ..drawPath(
+      side,
+      Paint()
+        ..shader = Gradient.linear(
+          Offset(topRect.left, 0),
+          Offset(topRect.right, 0),
+          [
+            darken(dark, 0.35),
+            dark,
+            mid,
+            lighten(mid, 0.18),
+            mid,
+            darken(dark, 0.25),
+          ],
+          const [0, 0.12, 0.4, 0.55, 0.78, 1],
+        ),
+    )
+    // Dark lip under the top surface.
+    ..drawPath(
+      side,
+      Paint()
+        ..shader = Gradient.linear(
+          Offset(0, center.dy),
+          Offset(0, bottomRect.bottom),
+          [alpha(black, 0.0), alpha(black, 0.28)],
+        ),
+    )
+    // Top surface.
+    ..drawOval(
+      topRect,
+      Paint()
+        ..shader = Gradient.radial(
+          Offset(center.dx - rx * 0.25, center.dy - ry * 0.35),
+          rx * 1.1,
+          [lighten(top, 0.35), top, mid],
+          const [0, 0.5, 1],
+        ),
+    )
+    // Bright rim line and soft inner dish.
+    ..drawOval(
+      topRect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = alpha(white, 0.55),
+    )
+    ..drawOval(
+      topRect.deflate(rx * 0.18),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = alpha(darken(mid, 0.4), 0.30),
+    );
+}

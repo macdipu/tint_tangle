@@ -29,6 +29,6 @@ jobs:
           cd packages/tint_engine
           if find test -name '*_test.dart' | grep -q .; then dart test --coverage=coverage; fi
       - name: App tests
-        run: if find test -name '*_test.dart' | grep -q .; then flutter test --coverage; fi
+        run: if find test -name '*_test.dart' | grep -q .; then flutter test --coverage --exclude-tags golden; fi
       - name: Build debug APK
         run: flutter build apk --debug --dart-define-from-file=config/dev.json

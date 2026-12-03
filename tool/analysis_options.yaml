@@ -1,0 +1,13 @@
+# Offline generators (painters, synths): drawing code reads best as plain
+# statements, so the purely stylistic rules below are relaxed here only.
+include: ../analysis_options.yaml
+
+linter:
+  rules:
+    cascade_invocations: false
+    avoid_single_cascade_in_expression_statements: false
+    prefer_int_literals: false
+    specify_nonobvious_property_types: false
+    curly_braces_in_flow_control_structures: false
+    unnecessary_type_name_in_constructor: false
+    lines_longer_than_80_chars: false
