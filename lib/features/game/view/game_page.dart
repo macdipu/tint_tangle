@@ -204,14 +204,31 @@ class _BottomBar extends StatelessWidget {
     VoidCallback action,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final ads = context.read<AdsService>();
     final paid = await context.read<EconomyCubit>().trySpend(price);
     if (paid) {
       action();
-    } else {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Not enough coins')));
+      return;
     }
+    // Short on coins: the player may watch an ad instead. Never forced.
+    final canWatch = ads.isReady(AdPlacement.freeHelper);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Not enough coins'),
+          action: canWatch
+              ? SnackBarAction(
+                  label: 'Watch ad',
+                  onPressed: () async {
+                    if (await ads.showRewarded(AdPlacement.freeHelper)) {
+                      action();
+                    }
+                  },
+                )
+              : null,
+        ),
+      );
   }
 
   @override
@@ -266,7 +283,10 @@ class _BottomBar extends StatelessWidget {
                     icon: 'icon_hint',
                     base: 'round_gold',
                     badge: '${CoinRules.hintPrice}',
-                    onPressed: s.status == LevelStatus.animating || s.isWon
+                    onPressed:
+                        s.status == LevelStatus.animating ||
+                            s.isWon ||
+                            s.hint != null
                         ? null
                         : () => _buy(
                             context,

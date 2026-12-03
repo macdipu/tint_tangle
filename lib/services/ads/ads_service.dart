@@ -6,6 +6,10 @@ enum AdPlacement {
 
   /// Shop: a small coin bonus, capped per day.
   bonusCoins,
+
+  /// In a level when short of coins: the helper (hint or extra bottle)
+  /// for free. The coin price stays the no-ad way.
+  freeHelper,
 }
 
 /// Rewarded ads behind an interface so tests and platforms without ads need

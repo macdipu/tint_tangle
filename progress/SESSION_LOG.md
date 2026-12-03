@@ -46,3 +46,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 02:09 · machine: chowdhury · branch: main@8e1b2b7
 - **Summary:** M6 part 1: AdMob rewarded ads + UMP consent, shop bonus coins, win x2
 - **Next:** Rewarded helpers when short of coins, interstitial caps, then analytics
+
+### 2026-12-04 05:05 · machine: chowdhury · branch: main@159b272
+- **Summary:** M6: rewarded free helper when short of coins
+- **Next:** Interstitial caps, analytics/crash
