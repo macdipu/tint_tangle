@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Dependencies
+        run: |
+          flutter pub get
+          (cd packages/tint_engine && dart pub get)
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test packages/tint_engine tool
+      - name: Analyze
+        run: |
+          flutter analyze
+          dart analyze packages/tint_engine
+      - name: Engine tests
+        run: |
+          cd packages/tint_engine
+          if find test -name '*_test.dart' | grep -q .; then dart test --coverage=coverage; fi
+      - name: App tests
+        run: if find test -name '*_test.dart' | grep -q .; then flutter test --coverage; fi
+      - name: Build debug APK
+        run: flutter build apk --debug --dart-define-from-file=config/dev.json
