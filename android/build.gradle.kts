@@ -18,6 +18,11 @@ subprojects {
 subprojects {
     project.evaluationDependsOn(":app")
 }
+// Plugin modules (webview_flutter_android) crash lintVital with a JDK API mismatch
+// (List.removeLast). Lint is not part of our quality gate; skip it for release builds.
+subprojects {
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
+}
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)

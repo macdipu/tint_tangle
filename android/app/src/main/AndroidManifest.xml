@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="tint_tangle"
+        android:label="Tint Tangle"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
