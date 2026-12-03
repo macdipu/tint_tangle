@@ -49,8 +49,9 @@ One task in progress per machine. Update checkboxes as you go.
 - [ ] Level select: scroll to current level, pack chapters
 
 ## M5: Economy and hooks
-**TODO**
-- [ ] EconomyCubit, coins, helper inventory
+**IN PROGRESS (chowdhury, 2026-12-04)**
+- [x] EconomyCubit + CoinRules (level reward, stars, boss; replays pay only new stars), 150 starter coins, hint 60 / extra bottle 120 paid in-level, coin counter in HUD, +coins on win screen
+- [ ] Helper inventory (undo pack 40), hint refund when solver has no move
 - [ ] Daily challenge, daily calendar, chest, win streak
 - [ ] Potion Shop, Familiar, Zen Mode
 

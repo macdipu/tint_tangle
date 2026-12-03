@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/widgets/image_button.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
+import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
@@ -70,12 +75,32 @@ class _LevelViewState extends State<_LevelView> {
     audio: widget.audio,
   );
 
+  final ValueNotifier<int> _reward = ValueNotifier(0);
+
+  @override
+  void dispose() {
+    _reward.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onWon(BuildContext context, LevelPlayState s) async {
+    final progress = context.read<ProgressCubit>();
+    final economy = context.read<EconomyCubit>();
+    final reward = CoinRules.levelReward(
+      s.levelNumber,
+      s.stars,
+      previousStars: progress.state.stars[s.levelNumber] ?? 0,
+    );
+    _reward.value = reward;
+    await progress.levelCompleted(s.levelNumber, s.stars);
+    await economy.earn(reward);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<LevelBloc, LevelPlayState>(
       listenWhen: (a, b) => !a.isWon && b.isWon,
-      listener: (context, s) =>
-          context.read<ProgressCubit>().levelCompleted(s.levelNumber, s.stars),
+      listener: (context, s) => unawaited(_onWon(context, s)),
       child: Stack(
         children: [
           GameWidget(game: _game),
@@ -83,7 +108,7 @@ class _LevelViewState extends State<_LevelView> {
             child: Align(alignment: Alignment.topCenter, child: _TopBar()),
           ),
           const Align(alignment: Alignment.bottomCenter, child: _BottomBar()),
-          const _Overlay(),
+          _Overlay(reward: _reward),
         ],
       ),
     );
@@ -136,34 +161,84 @@ class _TopBar extends StatelessWidget {
 class _BottomBar extends StatelessWidget {
   const _BottomBar();
 
+  /// Pays [price] and then runs [action]; otherwise tells the player why not.
+  Future<void> _buy(
+    BuildContext context,
+    int price,
+    VoidCallback action,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final paid = await context.read<EconomyCubit>().trySpend(price);
+    if (paid) {
+      action();
+    } else {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Not enough coins')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<LevelBloc>();
+    final coins = context.select<EconomyCubit, int>((c) => c.state);
     return BlocBuilder<LevelBloc, LevelPlayState>(
       builder: (context, s) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              RoundIconButton(
-                icon: 'icon_undo',
-                badge: '${s.undosLeft}',
-                onPressed: s.canUndo
-                    ? () => bloc.add(const UndoPressed())
-                    : null,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset('assets/images/icons/icon_coin.png', width: 28),
+                  const SizedBox(width: 6),
+                  Text(
+                    '$coins',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ),
-              RoundIconButton(
-                icon: 'icon_add_bottle',
-                base: 'round_green',
-                onPressed: s.canAddBottle
-                    ? () => bloc.add(const ExtraBottlePressed())
-                    : null,
-              ),
-              RoundIconButton(
-                icon: 'icon_hint',
-                base: 'round_gold',
-                onPressed: () => bloc.add(const HintPressed()),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  RoundIconButton(
+                    icon: 'icon_undo',
+                    badge: '${s.undosLeft}',
+                    onPressed: s.canUndo
+                        ? () => bloc.add(const UndoPressed())
+                        : null,
+                  ),
+                  RoundIconButton(
+                    icon: 'icon_add_bottle',
+                    base: 'round_green',
+                    badge: '${CoinRules.extraBottlePrice}',
+                    onPressed: s.canAddBottle
+                        ? () => _buy(
+                            context,
+                            CoinRules.extraBottlePrice,
+                            () => bloc.add(const ExtraBottlePressed()),
+                          )
+                        : null,
+                  ),
+                  RoundIconButton(
+                    icon: 'icon_hint',
+                    base: 'round_gold',
+                    badge: '${CoinRules.hintPrice}',
+                    onPressed: s.status == LevelStatus.animating || s.isWon
+                        ? null
+                        : () => _buy(
+                            context,
+                            CoinRules.hintPrice,
+                            () => bloc.add(const HintPressed()),
+                          ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -174,7 +249,9 @@ class _BottomBar extends StatelessWidget {
 }
 
 class _Overlay extends StatelessWidget {
-  const _Overlay();
+  const _Overlay({required this.reward});
+
+  final ValueListenable<int> reward;
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +287,32 @@ class _Overlay extends StatelessWidget {
                           width: 64,
                         ),
                     ],
+                  ),
+                if (won)
+                  ValueListenableBuilder<int>(
+                    valueListenable: reward,
+                    builder: (context, coins, _) => coins == 0
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Image.asset(
+                                  'assets/images/icons/icon_coin.png',
+                                  width: 32,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '+$coins',
+                                  style: const TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                   ),
                 const SizedBox(height: 24),
                 if (won)

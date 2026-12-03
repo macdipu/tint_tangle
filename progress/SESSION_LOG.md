@@ -30,3 +30,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 00:44 · machine: chowdhury · branch: main@71ae339
 - **Summary:** M4: level packs now pick candidates by sawtooth slot difficulty
 - **Next:** M4 ratio/trap checks, then M5 economy
+
+### 2026-12-04 00:55 · machine: chowdhury · branch: main@f5b8137
+- **Summary:** M5 slice 1: coin economy, paid helpers, win rewards
+- **Next:** M5: daily challenge, calendar, chest, shop; or M6 ads
