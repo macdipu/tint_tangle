@@ -388,12 +388,8 @@ void main() {
 
       test('hint with no winning move charges nothing', () async {
         final wallet = FakeWallet(500);
-        final bloc = make(
-          puzzle(),
-          wallet: wallet,
-          findHint: (_) async => null,
-        );
-        bloc.add(const HintPressed());
+        final bloc = make(puzzle(), wallet: wallet, findHint: (_) async => null)
+          ..add(const HintPressed());
         await Future<void>.delayed(Duration.zero);
         expect(wallet.coins, 500);
         expect(bloc.state.hint, isNull);
@@ -404,8 +400,7 @@ void main() {
 
       test('hint charges once when a move is found', () async {
         final wallet = FakeWallet(500);
-        final bloc = make(puzzle(), wallet: wallet);
-        bloc.add(const HintPressed());
+        final bloc = make(puzzle(), wallet: wallet)..add(const HintPressed());
         await Future<void>.delayed(Duration.zero);
         expect(wallet.coins, 500 - CoinRules.hintPrice);
         expect(bloc.state.hint, isNotNull);
