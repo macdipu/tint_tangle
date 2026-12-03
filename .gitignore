@@ -59,3 +59,4 @@ GoogleService-Info.plist
 build/symbols/
 coverage/
 packages/tint_engine/coverage/
+.claude/settings.local.json

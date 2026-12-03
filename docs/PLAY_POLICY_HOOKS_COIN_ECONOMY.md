@@ -19,7 +19,7 @@ Policies change. Re-check every item in Play Console and the Policy Center befor
 | Rule | What we do |
 |---|---|
 | **New personal developer accounts** must run a **closed test with at least 12 testers opted in for 14 days in a row** before applying for production | Recruit 20+ testers (friends, family, communities) to cover dropouts. Plan 3 weeks for this in the schedule |
-| **Status:** owner already has a personal Play developer account and an AdMob account. 12-tester rule applies only if the account was created after Nov 13, 2023 (to confirm) | If before that date, skip the closed-test wait |
+| **Status:** owner has a personal Play developer account (created 2020) and an AdMob account | Account predates Nov 13, 2023 → **12-tester closed test not required**; a short closed test is still recommended for quality |
 | Organization accounts are exempt from the 12-tester rule but need a D-U-N-S number | Optional: register Chowdhury E Lab as organization if a D-U-N-S number is available |
 | Developer identity verification | Complete verification in Play Console early |
 | App Bundle (AAB) required, Play App Signing | `flutter build appbundle`, enroll in Play App Signing |

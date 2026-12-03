@@ -16,7 +16,9 @@ Work happens on several machines. Git is the shared memory. Never rely on local-
 **End (even if unfinished):**
 1. Update `progress/TASKS.md` (status, checkboxes, blockers).
 2. `bash scripts/session.sh end "short summary" "next step"` appends a log entry with machine, date, branch, commit.
-3. Run `bash scripts/check.sh`. Commit with a clear message and push (only when the user has asked for commits/pushes in this session or in MEMORY.md).
+3. Run `bash scripts/check.sh`, then commit and push to `origin main` (owner approved).
+
+**Commit rules:** Conventional Commits (`feat(engine): ...`, `fix(game): ...`, `docs: ...`, `chore: ...`). **No AI attribution of any kind**: no `Co-Authored-By: Claude`, no "Generated with Claude Code", no session links. Never commit secrets (see §5).
 
 ## 1. Project
 Potion-themed water sort puzzle. Flutter + Flame. Android first (iOS later, folder kept). Package `com.chowdhuryelab.tint_tangle`.

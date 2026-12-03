@@ -13,10 +13,12 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - 2026-12-03: Target audience 13+ (avoid Families program in v1).
 - 2026-12-03: targetSdk 36, minSdk 24.
 
+- 2026-12-03: Agents **may commit and push** at session end (remote: `git@github.com:macdipu/tint_tangle.git`, branch `main`).
+- 2026-12-03: Commits must have **no AI attribution**: no `Co-Authored-By: Claude`, no "Generated with Claude", no session links.
+- 2026-12-03: Play developer account created in 2020 → **12-tester / 14-day closed test rule does not apply**.
+
 ## Open questions
 - Bottle capacity: fixed 4, or 5-layer tall bottles from level 50? (recommended: 4 for MVP)
-- Play developer account creation date (before/after 2023-11-13 decides the 12-tester closed test rule).
-- Commit/push policy: may agents commit and push at session end? (ask owner)
 
 ## Accounts and environment
 - Owner has a personal Google Play developer account and an AdMob account. Real IDs are never committed.

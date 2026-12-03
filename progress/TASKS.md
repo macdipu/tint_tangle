@@ -51,4 +51,4 @@ One task in progress per machine. Update checkboxes as you go.
 ## M7: Release
 **TODO**
 - [ ] Signing, prod config, privacy policy, Data safety, store listing assets
-- [ ] Closed testing (if required), staged rollout
+- [ ] Short closed test for quality (12-tester rule not required: account from 2020), staged rollout
