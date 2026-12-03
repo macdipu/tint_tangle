@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tint_tangle/app/app.dart';
+import 'package:tint_tangle/data/repositories/level_repository.dart';
+import 'package:tint_tangle/data/repositories/progress_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -10,5 +13,11 @@ Future<void> main() async {
     FlutterError.presentError(details);
     // Crash reporting is wired in M6.
   };
-  runApp(const TintTangleApp());
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    TintTangleApp(
+      levels: PackLevelRepository(),
+      progress: PrefsProgressRepository(prefs),
+    ),
+  );
 }

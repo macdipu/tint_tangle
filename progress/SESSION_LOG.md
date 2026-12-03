@@ -22,3 +22,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 00:20 · machine: chowdhury · branch: main@9b78855
 - **Summary:** M3 playable prototype: bloc, Flame board with pour animation, menu/game pages, HUD; verified on emulator
 - **Next:** M4 level tool and progress; polish top bar/win overlay checks
+
+### 2026-12-04 00:31 · machine: chowdhury · branch: main@7711875
+- **Summary:** M4 part 1: level packs 1-300, progress persistence, level select, menu continue; verified on emulator
+- **Next:** M4 level tool difficulty targets, then M5 economy

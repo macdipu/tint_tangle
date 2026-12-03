@@ -6,6 +6,7 @@ import 'package:tint_tangle/app/widgets/image_button.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
+import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 
 class GamePage extends StatefulWidget {
@@ -24,12 +25,12 @@ class _GamePageState extends State<GamePage> {
   @override
   void initState() {
     super.initState();
-    _data = _load();
+    _data = _load(context.read<LevelRepository>());
   }
 
-  Future<LevelData> _load() async {
+  Future<LevelData> _load(LevelRepository repo) async {
     await _audio.init();
-    return await const RuntimeLevelRepository().load(widget.level);
+    return await repo.load(widget.level);
   }
 
   @override
@@ -71,15 +72,20 @@ class _LevelViewState extends State<_LevelView> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        GameWidget(game: _game),
-        const SafeArea(
-          child: Align(alignment: Alignment.topCenter, child: _TopBar()),
-        ),
-        const Align(alignment: Alignment.bottomCenter, child: _BottomBar()),
-        const _Overlay(),
-      ],
+    return BlocListener<LevelBloc, LevelPlayState>(
+      listenWhen: (a, b) => !a.isWon && b.isWon,
+      listener: (context, s) =>
+          context.read<ProgressCubit>().levelCompleted(s.levelNumber, s.stars),
+      child: Stack(
+        children: [
+          GameWidget(game: _game),
+          const SafeArea(
+            child: Align(alignment: Alignment.topCenter, child: _TopBar()),
+          ),
+          const Align(alignment: Alignment.bottomCenter, child: _BottomBar()),
+          const _Overlay(),
+        ],
+      ),
     );
   }
 }

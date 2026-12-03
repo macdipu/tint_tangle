@@ -1,8 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/widgets/image_button.dart';
+import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 
-/// Placeholder home until M4 adds level select and progress.
+/// Home: continue at the next level or open the level grid.
 class MenuPage extends StatelessWidget {
   const MenuPage({super.key});
 
@@ -31,10 +33,19 @@ class MenuPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 48),
+                BlocBuilder<ProgressCubit, ProgressState>(
+                  builder: (context, p) => CandyButton(
+                    label: p.nextLevel == 1 ? 'Play' : 'Level ${p.nextLevel}',
+                    width: 240,
+                    onPressed: () => context.go('/play/${p.nextLevel}'),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 CandyButton(
-                  label: 'Play',
+                  label: 'Levels',
+                  base: 'button_purple',
                   width: 240,
-                  onPressed: () => context.go('/play/1'),
+                  onPressed: () => context.go('/levels'),
                 ),
               ],
             ),

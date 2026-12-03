@@ -1,0 +1,78 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tint_engine/tint_engine.dart';
+import 'package:tint_tangle/data/repositories/level_repository.dart';
+import 'package:tint_tangle/data/repositories/progress_repository.dart';
+import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+
+class _FileBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async {
+    final bytes = await File(key).readAsBytes();
+    return ByteData.sublistView(bytes);
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('ProgressCubit', () {
+    test('starts at level 1 and unlocks one level at a time', () async {
+      final cubit = ProgressCubit(FakeProgressRepository());
+      await cubit.load();
+      expect(cubit.state.nextLevel, 1);
+      expect(cubit.state.isUnlocked(1), isTrue);
+      expect(cubit.state.isUnlocked(2), isFalse);
+
+      await cubit.levelCompleted(1, 3);
+      expect(cubit.state.nextLevel, 2);
+      expect(cubit.state.isUnlocked(2), isTrue);
+      expect(cubit.state.totalStars, 3);
+    });
+
+    test('keeps the best star count', () async {
+      final cubit = ProgressCubit(FakeProgressRepository());
+      await cubit.levelCompleted(1, 3);
+      await cubit.levelCompleted(1, 1);
+      expect(cubit.state.stars[1], 3);
+    });
+  });
+
+  group('PrefsProgressRepository', () {
+    test('round-trips stars and never lowers them', () async {
+      SharedPreferences.setMockInitialValues({});
+      final repo = PrefsProgressRepository(
+        await SharedPreferences.getInstance(),
+      );
+      await repo.saveStars(1, 2);
+      await repo.saveStars(2, 3);
+      await repo.saveStars(1, 1);
+      expect(await repo.loadStars(), {1: 2, 2: 3});
+    });
+  });
+
+  group('PackLevelRepository', () {
+    final repo = PackLevelRepository(bundle: _FileBundle());
+
+    test('bundles 300 valid, unsolved, solvable-looking levels', () async {
+      for (var n = 1; n <= 300; n++) {
+        final level = await repo.load(n);
+        expect(level.number, n);
+        expect(level.par, greaterThan(0));
+        expect(level.board.isWon, isFalse, reason: 'level $n starts solved');
+        final params = LevelCurve.paramsFor(n);
+        expect(level.board.bottleCount, params.bottleCount, reason: 'level $n');
+      }
+      expect(repo.bundledCount, 300);
+    });
+
+    test('is deterministic for a given level', () async {
+      final a = await repo.load(42);
+      final b = await PackLevelRepository(bundle: _FileBundle()).load(42);
+      expect(a.board, b.board);
+    });
+  });
+}

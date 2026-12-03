@@ -41,9 +41,11 @@ One task in progress per machine. Update checkboxes as you go.
 - [ ] Follow-up: pour visual polish (tilted liquid surface), bundled font, pause dialog
 
 ## M4: Level packs and progression
-**TODO**
-- [ ] tool/level_gen: levels 1-300 JSON with sawtooth targets
-- [ ] ProgressCubit, level select, stars, persistence
+**IN PROGRESS (chowdhury, 2026-12-04)**
+- [x] tool/level_gen: levels 1-300 JSON (assets/levels/levels.json, ~80s, deterministic; seed = level number)
+- [x] PackLevelRepository (runtime fallback past 300), ProgressCubit + PrefsProgressRepository, level select grid, menu continue button, win saves stars; verified on emulator
+- [ ] Level tool: per-slot difficulty targets (sawtooth by score), extra-bottle ratio, trap checks (see M1 follow-up)
+- [ ] Level select: scroll to current level, pack chapters
 
 ## M5: Economy and hooks
 **TODO**

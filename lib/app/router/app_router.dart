@@ -1,13 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tint_tangle/features/game/view/game_page.dart';
+import 'package:tint_tangle/features/level_select/view/level_select_page.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
 
 final appRouter = GoRouter(
   routes: [
     GoRoute(path: '/', builder: (context, state) => const MenuPage()),
     GoRoute(
+      path: '/levels',
+      builder: (context, state) => const LevelSelectPage(),
+    ),
+    GoRoute(
       path: '/play/:level',
       builder: (context, state) => GamePage(
+        // Key forces a fresh bloc and game when moving to the next level.
+        key: ValueKey(state.pathParameters['level']),
         level: int.tryParse(state.pathParameters['level'] ?? '') ?? 1,
       ),
     ),
