@@ -490,11 +490,15 @@ class _Overlay extends StatelessWidget {
                           ),
                   ),
                 if (won)
-                  ValueListenableBuilder<bool>(
-                    valueListenable: doubled,
-                    builder: (context, done, _) {
+                  ListenableBuilder(
+                    // Rebuild when the x2 is used or an ad finishes loading.
+                    listenable: Listenable.merge([
+                      doubled,
+                      context.read<AdsService>().readiness,
+                    ]),
+                    builder: (context, _) {
                       final ready =
-                          !done &&
+                          !doubled.value &&
                           reward.value > 0 &&
                           context.read<AdsService>().isReady(
                             AdPlacement.doubleReward,

@@ -134,22 +134,26 @@ class _BonusCoinsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ads = context.read<AdsService>();
-    return BlocBuilder<DailyCubit, DailyState>(
-      builder: (context, daily) {
-        final left = daily.bonusAdsLeft;
-        final ready = left > 0 && ads.isReady(AdPlacement.bonusCoins);
-        if (!ready) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-          child: FilledButton.icon(
-            onPressed: () => _watch(context),
-            icon: Image.asset('assets/images/icons/icon_coin.png', width: 20),
-            label: Text(
-              'Watch ad: +${DailyRules.bonusAdCoins} coins  ($left left today)',
+    return ListenableBuilder(
+      listenable: ads.readiness,
+      builder: (context, _) => BlocBuilder<DailyCubit, DailyState>(
+        builder: (context, daily) {
+          final left = daily.bonusAdsLeft;
+          final ready = left > 0 && ads.isReady(AdPlacement.bonusCoins);
+          if (!ready) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: FilledButton.icon(
+              onPressed: () => _watch(context),
+              icon: Image.asset('assets/images/icons/icon_coin.png', width: 20),
+              label: Text(
+                'Watch ad: +${DailyRules.bonusAdCoins} coins  '
+                '($left left today)',
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

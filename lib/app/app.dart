@@ -106,8 +106,8 @@ class TintTangleApp extends StatelessWidget {
   }
 }
 
-/// Reloads the daily state when the app comes back to the foreground, so a
-/// session that crosses midnight shows the new day's rewards.
+/// When the app comes back to the foreground: reloads the daily state (a
+/// session that crosses midnight shows the new day) and lets ads retry.
 class _DailyRefresh extends StatefulWidget {
   const _DailyRefresh({required this.child});
 
@@ -124,7 +124,10 @@ class _DailyRefreshState extends State<_DailyRefresh> {
   void initState() {
     super.initState();
     _listener = AppLifecycleListener(
-      onResume: () => unawaited(context.read<DailyCubit>().load()),
+      onResume: () {
+        unawaited(context.read<DailyCubit>().load());
+        context.read<AdsService>().onResume();
+      },
     );
   }
 

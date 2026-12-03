@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Where a rewarded ad is offered. Every one is opt-in; the player always
 /// has a no-ad way forward (Play policy, LEVEL_PLAN section 5).
 enum AdPlacement {
@@ -22,6 +24,14 @@ abstract interface class AdsService {
   /// Whether a rewarded ad can be shown right now.
   bool isReady(AdPlacement placement);
 
+  /// Notifies when ad availability may have changed, so offers can appear
+  /// as soon as an ad loads.
+  Listenable get readiness;
+
+  /// Call when the app returns to the foreground: retries a failed start
+  /// and reloads missing or stale ads.
+  void onResume();
+
   /// Whether the player must be able to reopen the consent form (EEA/UK).
   Future<bool> privacyOptionsRequired();
 
@@ -44,8 +54,16 @@ abstract interface class AdsService {
 class NoAdsService implements AdsService {
   const NoAdsService();
 
+  static final _never = ValueNotifier<int>(0);
+
   @override
   Future<void> init() async {}
+
+  @override
+  Listenable get readiness => _never;
+
+  @override
+  void onResume() {}
 
   @override
   bool isReady(AdPlacement placement) => false;
@@ -73,6 +91,17 @@ class FakeAdsService implements AdsService {
   bool ready;
   bool grantsReward;
   final List<AdPlacement> shown = [];
+  final ValueNotifier<int> _readiness = ValueNotifier(0);
+  int resumes = 0;
+
+  /// Tells listeners that [ready] changed, like an ad finishing loading.
+  void announce() => _readiness.value++;
+
+  @override
+  Listenable get readiness => _readiness;
+
+  @override
+  void onResume() => resumes++;
 
   @override
   Future<void> init() async {}
