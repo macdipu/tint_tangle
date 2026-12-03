@@ -34,3 +34,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 00:55 · machine: chowdhury · branch: main@f5b8137
 - **Summary:** M5 slice 1: coin economy, paid helpers, win rewards
 - **Next:** M5: daily challenge, calendar, chest, shop; or M6 ads
+
+### 2026-12-04 01:14 · machine: chowdhury · branch: main@ceb9cba
+- **Summary:** M5: daily challenge + calendar, completed-bottle cork
+- **Next:** Shop (skins, backgrounds), chest, win streak; M6 ads

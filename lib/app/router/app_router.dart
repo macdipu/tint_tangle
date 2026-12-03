@@ -12,6 +12,10 @@ final appRouter = GoRouter(
       builder: (context, state) => const LevelSelectPage(),
     ),
     GoRoute(
+      path: '/daily',
+      builder: (context, state) => const GamePage(level: 0),
+    ),
+    GoRoute(
       path: '/play/:level',
       builder: (context, state) => GamePage(
         // Key forces a fresh bloc and game when moving to the next level.

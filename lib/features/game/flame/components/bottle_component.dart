@@ -40,6 +40,9 @@ class BottleComponent extends PositionComponent with TapCallbacks {
   /// Hinted bottles pulse a soft glow.
   bool highlighted = false;
 
+  /// Full of one color: shown corked with a soft glow.
+  bool completed = false;
+
   /// Set by the board when this bottle is picked up.
   bool selected = false;
 
@@ -61,6 +64,26 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     ..strokeWidth = 26
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16);
   static final Path _glass = BottleGeometry.glassPath();
+  static final _corkRect = RRect.fromLTRBR(
+    80,
+    20,
+    176,
+    62,
+    const Radius.circular(12),
+  );
+  static final Paint _cork = Paint()
+    ..shader = Gradient.linear(
+      const Offset(0, 20),
+      const Offset(0, 62),
+      const [Color(0xFFE3B779), Color(0xFFB4824A), Color(0xFF8A5E32)],
+      const [0, 0.5, 1],
+    );
+  static final Paint _corkShine = Paint()..color = const Color(0x40FFFFFF);
+  static final Paint _doneGlow = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 18
+    ..color = const Color(0x40FFE9A3)
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
 
   /// Mouth position when resting on its pedestal.
   Offset get restMouth => _rest;
@@ -145,9 +168,18 @@ class BottleComponent extends PositionComponent with TapCallbacks {
       );
       canvas.drawPath(_glass, _glow);
     }
+    if (completed) canvas.drawPath(_glass, _doneGlow);
     back.render(canvas, size: size, overridePaint: _spritePaint);
     renderer.paint(canvas, layers, counterRotation: -angle);
     front.render(canvas, size: size, overridePaint: _spritePaint);
+    if (completed) {
+      canvas
+        ..drawRRect(_corkRect, _cork)
+        ..drawRRect(
+          RRect.fromLTRBR(88, 26, 168, 34, const Radius.circular(4)),
+          _corkShine,
+        );
+    }
   }
 
   @override

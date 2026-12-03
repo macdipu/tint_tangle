@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/widgets/image_button.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
+import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
+import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
@@ -35,6 +37,8 @@ class _GamePageState extends State<GamePage> {
 
   Future<LevelData> _load(LevelRepository repo) async {
     await _audio.init();
+    // Level 0 is the Daily Challenge.
+    if (widget.level == 0) return DailyRules.challengeLevel(DateTime.now());
     return await repo.load(widget.level);
   }
 
@@ -86,6 +90,12 @@ class _LevelViewState extends State<_LevelView> {
   Future<void> _onWon(BuildContext context, LevelPlayState s) async {
     final progress = context.read<ProgressCubit>();
     final economy = context.read<EconomyCubit>();
+    if (s.levelNumber == 0) {
+      final coins = await context.read<DailyCubit>().completeChallenge();
+      _reward.value = coins;
+      await economy.earn(coins);
+      return;
+    }
     final reward = CoinRules.levelReward(
       s.levelNumber,
       s.stars,
@@ -135,7 +145,9 @@ class _TopBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Level ${s.levelNumber}',
+                    s.levelNumber == 0
+                        ? 'Daily Challenge'
+                        : 'Level ${s.levelNumber}',
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
@@ -317,8 +329,10 @@ class _Overlay extends StatelessWidget {
                 const SizedBox(height: 24),
                 if (won)
                   CandyButton(
-                    label: 'Next',
-                    onPressed: () => context.go('/play/${s.levelNumber + 1}'),
+                    label: s.levelNumber == 0 ? 'Done' : 'Next',
+                    onPressed: () => context.go(
+                      s.levelNumber == 0 ? '/' : '/play/${s.levelNumber + 1}',
+                    ),
                   )
                 else ...[
                   CandyButton(

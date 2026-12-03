@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/router/app_router.dart';
 import 'package:tint_tangle/core/constants/palette.dart';
+import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
+import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 
@@ -15,12 +17,14 @@ class TintTangleApp extends StatelessWidget {
     required this.levels,
     required this.progress,
     required this.economy,
+    required this.daily,
     super.key,
   });
 
   final LevelRepository levels;
   final ProgressRepository progress;
   final EconomyRepository economy;
+  final DailyRepository daily;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +35,13 @@ class TintTangleApp extends StatelessWidget {
           BlocProvider(
             create: (_) {
               final cubit = ProgressCubit(progress);
+              unawaited(cubit.load());
+              return cubit;
+            },
+          ),
+          BlocProvider(
+            create: (_) {
+              final cubit = DailyCubit(daily);
               unawaited(cubit.load());
               return cubit;
             },

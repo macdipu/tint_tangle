@@ -2,6 +2,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/widgets/image_button.dart';
+import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
+import 'package:tint_tangle/features/daily/daily_rules.dart';
+import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 
 /// Home: continue at the next level or open the level grid.
@@ -41,6 +44,7 @@ class MenuPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                const _DailyButtons(),
                 CandyButton(
                   label: 'Levels',
                   base: 'button_purple',
@@ -52,6 +56,54 @@ class MenuPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Daily reward stamp and Daily Challenge, shown once they unlock.
+class _DailyButtons extends StatelessWidget {
+  const _DailyButtons();
+
+  @override
+  Widget build(BuildContext context) {
+    final cleared = context.select<ProgressCubit, int>(
+      (c) => c.state.nextLevel - 1,
+    );
+    return BlocBuilder<DailyCubit, DailyState>(
+      builder: (context, daily) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (cleared >= DailyRules.calendarUnlockLevel &&
+                daily.rewardAvailable) ...[
+              CandyButton(
+                label: 'Daily +${daily.nextReward}',
+                base: 'button_gold',
+                width: 240,
+                onPressed: () async {
+                  final coins = await context.read<DailyCubit>().claimReward();
+                  if (!context.mounted) return;
+                  await context.read<EconomyCubit>().earn(coins);
+                },
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (cleared >= DailyRules.challengeUnlockLevel) ...[
+              CandyButton(
+                label: daily.challengeDone
+                    ? 'Challenge done'
+                    : 'Daily Challenge',
+                base: 'button_blue',
+                width: 240,
+                onPressed: daily.challengeDone
+                    ? null
+                    : () => context.go('/daily'),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ],
+        );
+      },
     );
   }
 }

@@ -131,6 +131,8 @@ class BoardComponent extends PositionComponent
     for (var i = 0; i < _bottles.length; i++) {
       _bottles[i]
         ..layers = _layersOf(state.board.bottles[i])
+        ..completed =
+            state.board.bottles[i].isFull && state.board.bottles[i].isUniform
         ..selected = state.selected == i
         ..highlighted = hint != null && (hint.from == i || hint.to == i)
         ..priority = 0;
