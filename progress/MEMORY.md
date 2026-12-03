@@ -13,7 +13,7 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - 2026-12-03: Target audience 13+ (avoid Families program in v1).
 - 2026-12-03: targetSdk 36, minSdk 24.
 
-- 2026-12-03: Agents **may commit and push** at session end (remote: `git@github.com:macdipu/tint_tangle.git`, branch `main`).
+- 2026-12-03: Agents **commit only, never push**. Owner pushes manually (remote: `git@github.com:macdipu/tint_tangle.git`, branch `main`). On a new machine, `git pull` first.
 - 2026-12-03: Commits must have **no AI attribution**: no `Co-Authored-By: Claude`, no "Generated with Claude", no session links.
 - 2026-12-03: Play developer account created in 2020 → **12-tester / 14-day closed test rule does not apply**.
 

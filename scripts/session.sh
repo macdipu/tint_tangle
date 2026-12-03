@@ -39,7 +39,7 @@ case "${1:-}" in
       echo "- **Summary:** $summary"
       echo "- **Next:** $next"
     } >> progress/SESSION_LOG.md
-    echo "Logged to progress/SESSION_LOG.md. Update progress/TASKS.md, run scripts/check.sh, then commit + push."
+    echo "Logged to progress/SESSION_LOG.md. Update progress/TASKS.md, run scripts/check.sh, then commit (owner pushes)."
     ;;
   *)
     echo "usage: session.sh start | end \"summary\" \"next\"" >&2

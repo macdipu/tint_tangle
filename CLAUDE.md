@@ -16,7 +16,7 @@ Work happens on several machines. Git is the shared memory. Never rely on local-
 **End (even if unfinished):**
 1. Update `progress/TASKS.md` (status, checkboxes, blockers).
 2. `bash scripts/session.sh end "short summary" "next step"` appends a log entry with machine, date, branch, commit.
-3. Run `bash scripts/check.sh`, then commit and push to `origin main` (owner approved).
+3. Run `bash scripts/check.sh`, then **commit only. Never push**; the owner pushes manually.
 
 **Commit rules:** Conventional Commits (`feat(engine): ...`, `fix(game): ...`, `docs: ...`, `chore: ...`). **No AI attribution of any kind**: no `Co-Authored-By: Claude`, no "Generated with Claude Code", no session links. Never commit secrets (see §5).
 
