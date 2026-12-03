@@ -73,3 +73,22 @@ One task in progress per machine. Update checkboxes as you go.
 **TODO**
 - [ ] Signing, prod config, privacy policy, Data safety, store listing assets
 - [ ] Short closed test for quality (12-tester rule not required: account from 2020), staged rollout
+  - [x] Release signing config (key.properties, gitignored), app label, release docs in docs/release
+  - [x] Release APK builds (lintVital skipped: plugin lint crash)
+  - [ ] Owner: real AdMob ids, keystore, host privacy policy, screenshots
+
+## M8: UI audit fixes and player helpers (audit 2026-12-04)
+**TODO**
+- [x] Android back from settings/shop/levels/game closed the app: routes nested under `/`
+- [ ] Menu: coin and total-star counter, streak, logo art instead of plain text
+- [ ] Game: top-left gear exits to menu; replace with pause sheet (resume, restart, sound, menu)
+- [ ] Game: confirm before leaving a level mid-play (back button / menu)
+- [ ] Settings: music, vibration, color-blind symbols, privacy policy link, version
+- [ ] Level select: lab background, star total, chapter headers (every 20), boss marker, scroll to current
+- [ ] Color-blind mode: symbol per color (red/orange/yellow levels hard to tell apart)
+- [ ] Tutorial: hand pointer on level 1, one-time tips when hint/extra bottle unlock
+- [ ] Auto-suggest a hint after N moves with no progress (free first time per day)
+- [ ] Undo pack (40 coins, +5 undos) and helper inventory
+- [ ] Missions: 3 daily missions (clear 3 levels, get 3 stars, use no hint) paying coins
+- [ ] Win streak bonus, 4-hour free chest, Zen Mode, bottle skins
+- [ ] APK is 57 MB: compress wav to ogg, split per ABI (AAB does this)
