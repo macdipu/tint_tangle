@@ -18,6 +18,7 @@ import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
+import 'package:tint_tangle/services/analytics/analytics_service.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 
 class GamePage extends StatefulWidget {
@@ -86,6 +87,16 @@ class _LevelViewState extends State<_LevelView> {
     ).flameKey,
   );
 
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      context.read<AnalyticsService>().log(AnalyticsEvents.levelStart, {
+        'level': context.read<LevelBloc>().state.levelNumber,
+      }),
+    );
+  }
+
   final ValueNotifier<int> _reward = ValueNotifier(0);
   final ValueNotifier<bool> _doubled = ValueNotifier(false);
 
@@ -111,9 +122,15 @@ class _LevelViewState extends State<_LevelView> {
   /// Optional rewarded ad: pays the level's coins a second time.
   Future<void> _watchDouble(BuildContext context) async {
     final ads = context.read<AdsService>();
+    final analytics = context.read<AnalyticsService>();
     final economy = context.read<EconomyCubit>();
     if (_doubled.value || _reward.value == 0) return;
     if (await ads.showRewarded(AdPlacement.doubleReward)) {
+      unawaited(
+        analytics.log(AnalyticsEvents.rewardedAd, {
+          'placement': 'double_reward',
+        }),
+      );
       await economy.earn(_reward.value);
       _reward.value *= 2;
       _doubled.value = true;
@@ -128,6 +145,18 @@ class _LevelViewState extends State<_LevelView> {
   }
 
   Future<void> _onWon(BuildContext context, LevelPlayState s) async {
+    unawaited(
+      context.read<AnalyticsService>().log(AnalyticsEvents.levelComplete, {
+        'level': s.levelNumber,
+        'stars': s.stars,
+        'moves': s.moves,
+        'par': s.par,
+        'hints': s.hintsUsed,
+        'extra_bottles': s.extraBottlesUsed,
+        'undos': LevelBloc.maxUndos - s.undosLeft,
+        'restarts': s.restarts,
+      }),
+    );
     final progress = context.read<ProgressCubit>();
     final economy = context.read<EconomyCubit>();
     if (s.levelNumber == 0) {
@@ -149,8 +178,21 @@ class _LevelViewState extends State<_LevelView> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<LevelBloc, LevelPlayState>(
-      listenWhen: (a, b) => !a.isWon && b.isWon,
-      listener: (context, s) => unawaited(_onWon(context, s)),
+      listenWhen: (a, b) =>
+          (!a.isWon && b.isWon) ||
+          (a.status != LevelStatus.stuck && b.status == LevelStatus.stuck),
+      listener: (context, s) {
+        if (s.isWon) {
+          unawaited(_onWon(context, s));
+        } else {
+          unawaited(
+            context.read<AnalyticsService>().log(AnalyticsEvents.levelStuck, {
+              'level': s.levelNumber,
+              'moves': s.moves,
+            }),
+          );
+        }
+      },
       child: Stack(
         children: [
           GameWidget(game: _game),
@@ -221,13 +263,21 @@ class _BottomBar extends StatelessWidget {
   /// Pays [price] and then runs [action]; otherwise tells the player why not.
   Future<void> _buy(
     BuildContext context,
+    String helper,
     int price,
     VoidCallback action,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final ads = context.read<AdsService>();
+    final analytics = context.read<AnalyticsService>();
     final paid = await context.read<EconomyCubit>().trySpend(price);
     if (paid) {
+      unawaited(
+        analytics.log(AnalyticsEvents.helperUsed, {
+          'helper': helper,
+          'source': 'coins',
+        }),
+      );
       action();
       return;
     }
@@ -243,6 +293,12 @@ class _BottomBar extends StatelessWidget {
                   label: 'Watch ad',
                   onPressed: () async {
                     if (await ads.showRewarded(AdPlacement.freeHelper)) {
+                      unawaited(
+                        analytics.log(AnalyticsEvents.helperUsed, {
+                          'helper': helper,
+                          'source': 'ad',
+                        }),
+                      );
                       action();
                     }
                   },
@@ -295,6 +351,7 @@ class _BottomBar extends StatelessWidget {
                     onPressed: s.canAddBottle
                         ? () => _buy(
                             context,
+                            'extra_bottle',
                             CoinRules.extraBottlePrice,
                             () => bloc.add(const ExtraBottlePressed()),
                           )
@@ -311,6 +368,7 @@ class _BottomBar extends StatelessWidget {
                         ? null
                         : () => _buy(
                             context,
+                            'hint',
                             CoinRules.hintPrice,
                             () => bloc.add(const HintPressed()),
                           ),

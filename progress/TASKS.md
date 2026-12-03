@@ -66,7 +66,8 @@ One task in progress per machine. Update checkboxes as you go.
 - [x] Interstitials between levels via InterstitialPolicy (>=L21, >=3 levels and 90 s apart, never Daily/Zen/mid-play) + Calm Hour (300 coins, 60 min) in shop; policy unit-tested, interstitial not yet seen on device (needs level 21+)
 - [ ] Ad break pass (rewarded); interstitials with caps (never L1-20, Zen, Daily, mid-play); Calm Hour
 - [ ] Manifest uses gradle placeholder admobAppId (default = Google sample id). Release: pass -PadmobAppId and ADMOB_REWARDED_ANDROID via config/prod.json (never commit)
-- [ ] Firebase Analytics, Crashlytics, Remote Config
+- [x] AnalyticsService interface + events (level_start/complete/stuck, helper_used, rewarded_ad); off by default, debug logger with --dart-define=ANALYTICS_ENABLED=true
+- [ ] Firebase Analytics, Crashlytics, Remote Config (blocked: owner google-services.json; plug into AnalyticsService)
 
 ## M7: Release
 **TODO**

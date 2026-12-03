@@ -14,6 +14,7 @@ import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
+import 'package:tint_tangle/services/analytics/analytics_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +31,12 @@ Future<void> main() async {
       ? AdMobAdsService()
       : const NoAdsService();
   unawaited(ads.init());
+  // Off unless built with --dart-define=ANALYTICS_ENABLED=true. Firebase
+  // replaces the debug logger when google-services.json is added.
+  const analyticsOn = bool.fromEnvironment('ANALYTICS_ENABLED');
+  const analytics = analyticsOn
+      ? DebugAnalyticsService()
+      : NoAnalyticsService();
   runApp(
     TintTangleApp(
       levels: PackLevelRepository(),
@@ -39,6 +46,7 @@ Future<void> main() async {
       cosmetics: PrefsCosmeticsRepository(prefs),
       ads: ads,
       interstitials: InterstitialPolicy(store: PrefsCalmStore(prefs)),
+      analytics: analytics,
     ),
   );
 }

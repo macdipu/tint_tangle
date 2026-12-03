@@ -54,3 +54,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 05:10 · machine: chowdhury · branch: main@b10649d
 - **Summary:** M6: interstitial policy with caps, Calm Hour
 - **Next:** Analytics/crash (needs Firebase project), Ad break pass, polish
+
+### 2026-12-04 05:14 · machine: chowdhury · branch: main@fa6a13d
+- **Summary:** M6: analytics interface and events (no Firebase yet)
+- **Next:** M7 release prep, polish, Zen mode

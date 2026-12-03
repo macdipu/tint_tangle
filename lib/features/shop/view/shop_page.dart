@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
+import 'package:tint_tangle/services/analytics/analytics_service.dart';
 
 /// Spend coins on backgrounds. More item types arrive with later updates.
 class ShopPage extends StatelessWidget {
@@ -120,7 +123,11 @@ class _BonusCoinsBar extends StatelessWidget {
     final ads = context.read<AdsService>();
     final daily = context.read<DailyCubit>();
     final economy = context.read<EconomyCubit>();
+    final analytics = context.read<AnalyticsService>();
     if (!await ads.showRewarded(AdPlacement.bonusCoins)) return;
+    unawaited(
+      analytics.log(AnalyticsEvents.rewardedAd, {'placement': 'bonus_coins'}),
+    );
     await economy.earn(await daily.claimBonusAd());
   }
 
