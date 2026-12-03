@@ -8,6 +8,22 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Google's public sample AdMob app id: fine for dev, never for Play.
+val sampleAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val admobAppId = (project.findProperty("admobAppId") as String?) ?: sampleAdmobAppId
+
+// scripts/build_release.sh sets storeBuild=true. A build for the store must
+// carry the real AdMob app id and the upload key, or it fails here instead of
+// shipping an app that serves no ads or is signed with the debug key.
+if ((project.findProperty("storeBuild") as String?) == "true") {
+    if (admobAppId == sampleAdmobAppId || !admobAppId.startsWith("ca-app-pub-")) {
+        throw GradleException("Store build needs a real admobAppId (ADMOB_APP_ID in config/prod.json).")
+    }
+    if (keystoreProperties.isEmpty) {
+        throw GradleException("Store build needs android/key.properties (upload key).")
+    }
+}
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -36,11 +52,9 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // AdMob app id for the manifest. Defaults to the public Google SAMPLE id
-        // so dev builds never use a real account. Release builds pass
-        // -PadmobAppId=... from the owner local gradle.properties or CI secrets.
-        manifestPlaceholders["admobAppId"] =
-            (project.findProperty("admobAppId") as String?)
-                ?: "ca-app-pub-3940256099942544~3347511713"
+        // so dev builds never use a real account. build_release.sh passes the
+        // real one from config/prod.json (--android-project-arg).
+        manifestPlaceholders["admobAppId"] = admobAppId
     }
 
     signingConfigs {

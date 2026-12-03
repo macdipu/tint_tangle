@@ -6,6 +6,15 @@ cd "$(dirname "$0")/.."
 [ -f config/prod.json ] || { echo "Missing config/prod.json (copy config/dev.json, put real IDs)" >&2; exit 1; }
 [ -f android/key.properties ] || { echo "Missing android/key.properties (release signing)" >&2; exit 1; }
 
+# The real AdMob app id comes from config/prod.json. With storeBuild=true,
+# Gradle also refuses the sample id and a missing upload key.
+ADMOB_APP_ID=$(sed -n 's/.*"ADMOB_APP_ID"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' config/prod.json)
+[ -n "$ADMOB_APP_ID" ] || { echo "config/prod.json needs ADMOB_APP_ID (ca-app-pub-...~...)" >&2; exit 1; }
+if grep -q "3940256099942544" config/prod.json; then
+  echo "config/prod.json still contains Google test ad ids" >&2
+  exit 1
+fi
+
 bash scripts/check.sh
-flutter build appbundle --release --dart-define-from-file=config/prod.json --obfuscate --split-debug-info=build/symbols
+flutter build appbundle --release --dart-define-from-file=config/prod.json   --obfuscate --split-debug-info=build/symbols   --android-project-arg=storeBuild=true   --android-project-arg="admobAppId=$ADMOB_APP_ID"
 echo "AAB: build/app/outputs/bundle/release/app-release.aab"

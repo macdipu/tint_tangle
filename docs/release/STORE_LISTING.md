@@ -50,7 +50,7 @@ First release: 300 levels, Daily Challenge, daily rewards, shop and Calm Hour.
 ## Pre-launch checklist
 - [ ] Privacy policy hosted at a public URL and added in Play Console
 - [ ] Data safety and content rating forms filled (PLAY_DATA_SAFETY.md)
-- [ ] Real AdMob app id and unit ids in config/prod.json and gradle `-PadmobAppId`
+- [ ] Real AdMob ids in config/prod.json: ADMOB_APP_ID, ADMOB_REWARDED_ANDROID, ADMOB_INTERSTITIAL_ANDROID (build_release.sh refuses sample ids)
 - [ ] Upload keystore created, android/key.properties filled, backup kept safe
 - [ ] Play App Signing enabled
 - [ ] `bash scripts/build_release.sh` produces a signed AAB
