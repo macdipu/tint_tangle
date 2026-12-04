@@ -102,3 +102,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 15:18 · machine: chowdhury · branch: main@20d60ef
 - **Summary:** M9 device pass: symbols + tutorial hand verified; hand follows any good pick-up
 - **Next:** daily popup + music on device; milestone bar on replay
+
+### 2026-12-04 15:39 · machine: chowdhury · branch: main@c0008a4
+- **Summary:** M9 device pass: daily popup, replay milestone bar, toast position
+- **Next:** music by ear on a real phone; then M10
