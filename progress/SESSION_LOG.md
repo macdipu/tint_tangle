@@ -106,3 +106,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 15:39 · machine: chowdhury · branch: main@c0008a4
 - **Summary:** M9 device pass: daily popup, replay milestone bar, toast position
 - **Next:** music by ear on a real phone; then M10
+
+### 2026-12-04 16:27 · machine: chowdhury · branch: main@a245336
+- **Summary:** M10: hint arrow, confetti, volume-true tilted pour, splash droplets
+- **Next:** M10: background scenes or GamePage session cubit; store decision pending
