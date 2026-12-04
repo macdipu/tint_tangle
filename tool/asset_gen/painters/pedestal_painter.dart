@@ -9,8 +9,45 @@ const pedestalDesignSize = Size(300, 140);
 /// Where the bottle base center sits on the pedestal image (design space).
 const pedestalBottleAnchor = Offset(150, 46);
 
-/// Two-tier brass pedestal with a soft contact shadow.
-void paintPedestal(Canvas canvas, Size size) {
+/// Light, mid and dark tones of one shelf material.
+class ShelfFinish {
+  const ShelfFinish({
+    required this.id,
+    required this.light,
+    required this.mid,
+    required this.dark,
+  });
+
+  /// File name suffix: `pedestal.png` for brass, `pedestal_<id>.png` otherwise.
+  final String id;
+  final Color light;
+  final Color mid;
+  final Color dark;
+}
+
+const brassFinish = ShelfFinish(
+  id: 'brass',
+  light: TintPalette.brassLight,
+  mid: TintPalette.brassMid,
+  dark: TintPalette.brassDark,
+);
+
+/// Cool carved stone (shelf.stone).
+const stoneFinish = ShelfFinish(
+  id: 'stone',
+  light: Color(0xFFB9B4C9),
+  mid: Color(0xFF7C7691),
+  dark: Color(0xFF45405A),
+);
+
+const shelfFinishes = [brassFinish, stoneFinish];
+
+/// Two-tier pedestal with a soft contact shadow.
+void paintPedestal(
+  Canvas canvas,
+  Size size, [
+  ShelfFinish finish = brassFinish,
+]) {
   const cx = 150.0;
 
   // Contact shadow on the floor.
@@ -28,9 +65,9 @@ void paintPedestal(Canvas canvas, Size size) {
     rx: 140,
     ry: 28,
     height: 30,
-    top: TintPalette.brassLight,
-    mid: TintPalette.brassMid,
-    dark: TintPalette.brassDark,
+    top: finish.light,
+    mid: finish.mid,
+    dark: finish.dark,
   );
 
   // Upper tier (where the bottle stands).
@@ -40,9 +77,9 @@ void paintPedestal(Canvas canvas, Size size) {
     rx: 104,
     ry: 22,
     height: 22,
-    top: lighten(TintPalette.brassLight, 0.12),
-    mid: TintPalette.brassLight,
-    dark: TintPalette.brassMid,
+    top: lighten(finish.light, 0.12),
+    mid: finish.light,
+    dark: finish.mid,
   );
 }
 

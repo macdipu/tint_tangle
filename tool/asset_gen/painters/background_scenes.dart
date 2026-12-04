@@ -534,3 +534,240 @@ void _arch(Canvas canvas, double w, double h) {
     canvas.drawLine(centre + dir * r1, centre + dir * (r1 + ring), mortar);
   }
 }
+
+/// Moonlit Library: tall bookcases on both walls, an arched window with the
+/// moon, candles on the shelves, a wooden floor and drifting dust motes.
+void paintLibraryScene(Canvas canvas, Size size, Color glow) {
+  final w = size.width;
+  final h = size.height;
+  final rng = SeededRng(4242);
+
+  _libraryWindow(canvas, w, h);
+
+  // Wooden floor and a round rug in front of the view.
+  final floorTop = h - 200;
+  canvas.drawRect(
+    Rect.fromLTWH(0, floorTop, w, 200),
+    Paint()
+      ..shader = Gradient.linear(Offset(0, floorTop), Offset(0, h), const [
+        Color(0xFF3A2416),
+        Color(0xFF1A0F09),
+      ]),
+  );
+  final board = Paint()
+    ..strokeWidth = 3
+    ..color = alpha(const Color(0xFF120A05), 0.6);
+  for (var x = -40.0; x < w + 40; x += 120) {
+    canvas.drawLine(Offset(x, floorTop), Offset(x - 60, h), board);
+  }
+  final rug = Rect.fromCenter(
+    center: Offset(w / 2, h - 70),
+    width: w * 0.7,
+    height: 120,
+  );
+  canvas
+    ..drawOval(rug, Paint()..color = alpha(const Color(0xFF5B1F3A), 0.85))
+    ..drawOval(
+      rug.deflate(16),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..color = alpha(const Color(0xFFE0B25C), 0.55),
+    );
+
+  _bookcase(
+    canvas,
+    Rect.fromLTWH(-20, h * 0.04, 270, floorTop - h * 0.04 + 10),
+    rng,
+  );
+  _bookcase(
+    canvas,
+    Rect.fromLTWH(w - 250, h * 0.04, 270, floorTop - h * 0.04 + 10),
+    rng,
+  );
+
+  // Warm dust motes in the candle light.
+  for (var i = 0; i < 60; i++) {
+    final c = Offset(
+      120 + rng.nextDouble() * (w - 240),
+      h * (0.05 + rng.nextDouble() * 0.8),
+    );
+    canvas.drawCircle(
+      c,
+      1.5 + rng.nextDouble() * 2.5,
+      Paint()
+        ..color = alpha(const Color(0xFFFFE2A0), 0.2 + rng.nextDouble() * 0.4),
+    );
+  }
+}
+
+void _libraryWindow(Canvas canvas, double w, double h) {
+  final cx = w / 2;
+  const width = 360.0;
+  final top = h * 0.05;
+  final bottom = h * 0.31;
+  final left = cx - width / 2;
+  final right = cx + width / 2;
+  final springY = top + width / 2;
+  final opening = Path()
+    ..moveTo(left, bottom)
+    ..lineTo(left, springY)
+    ..arcToPoint(
+      Offset(right, springY),
+      radius: const Radius.circular(width / 2),
+    )
+    ..lineTo(right, bottom)
+    ..close();
+
+  // Moonlight spilling into the room.
+  canvas.drawPath(
+    opening,
+    Paint()
+      ..color = alpha(const Color(0xFF9FC3FF), 0.25)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 60),
+  );
+  canvas.drawPath(
+    opening,
+    Paint()
+      ..shader = Gradient.linear(Offset(0, top), Offset(0, bottom), const [
+        Color(0xFF2B3D78),
+        Color(0xFF16204A),
+      ]),
+  );
+  // Full moon in the upper pane.
+  final moon = Offset(cx + 60, top + 120);
+  canvas
+    ..drawCircle(
+      moon,
+      70,
+      Paint()
+        ..color = alpha(const Color(0xFFEAF2FF), 0.25)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24),
+    )
+    ..drawCircle(moon, 46, Paint()..color = const Color(0xFFEFF4FF))
+    ..drawCircle(
+      moon + const Offset(-12, -8),
+      9,
+      Paint()..color = alpha(const Color(0xFFB9C6E6), 0.6),
+    )
+    ..drawCircle(
+      moon + const Offset(14, 12),
+      6,
+      Paint()..color = alpha(const Color(0xFFB9C6E6), 0.5),
+    );
+
+  // Wooden frame and mullions.
+  final frame = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 22
+    ..color = const Color(0xFF3A2416);
+  final mullion = Paint()
+    ..strokeWidth = 10
+    ..color = const Color(0xFF3A2416);
+  canvas
+    ..drawLine(Offset(cx, top), Offset(cx, bottom), mullion)
+    ..drawLine(Offset(left, springY + 40), Offset(right, springY + 40), mullion)
+    ..drawLine(
+      Offset(left, (springY + bottom) / 2 + 40),
+      Offset(right, (springY + bottom) / 2 + 40),
+      mullion,
+    )
+    ..drawPath(opening, frame)
+    // Sill.
+    ..drawRRect(
+      RRect.fromLTRBR(
+        left - 40,
+        bottom,
+        right + 40,
+        bottom + 26,
+        const Radius.circular(6),
+      ),
+      Paint()..color = const Color(0xFF4A2E1C),
+    );
+}
+
+const _bookColors = [
+  Color(0xFF7A2E3A),
+  Color(0xFF2E4F7A),
+  Color(0xFF2F6B4F),
+  Color(0xFF7A5A2E),
+  Color(0xFF55306E),
+  Color(0xFF8A6E3A),
+  Color(0xFF3A3A5C),
+];
+
+void _bookcase(Canvas canvas, Rect r, SeededRng rng) {
+  final wood = Paint()
+    ..shader = Gradient.linear(
+      r.topLeft,
+      r.topRight,
+      const [Color(0xFF2A190E), Color(0xFF3F2716), Color(0xFF2A190E)],
+      const [0, 0.5, 1],
+    );
+  canvas
+    ..drawRect(r, wood)
+    ..drawRect(r.deflate(18), Paint()..color = const Color(0xFF150C06));
+
+  const shelfGap = 250.0;
+  final inner = r.deflate(18);
+  for (var y = inner.top + shelfGap; y < inner.bottom - 20; y += shelfGap) {
+    // A row of books standing on this shelf.
+    var x = inner.left + 6;
+    while (x < inner.right - 30) {
+      final bw = 20 + rng.nextDouble() * 16;
+      final bh = 130 + rng.nextDouble() * 80;
+      final color = _bookColors[rng.nextInt(_bookColors.length)];
+      final book = Rect.fromLTWH(x, y - bh, bw, bh);
+      canvas
+        ..drawRect(
+          book,
+          Paint()
+            ..shader = Gradient.linear(
+              book.topLeft,
+              book.topRight,
+              [darken(color, 0.35), color, darken(color, 0.25)],
+              const [0, 0.4, 1],
+            ),
+        )
+        ..drawLine(
+          Offset(x + 3, y - bh * 0.78),
+          Offset(x + bw - 3, y - bh * 0.78),
+          Paint()
+            ..strokeWidth = 3
+            ..color = alpha(const Color(0xFFE0B25C), 0.55),
+        );
+      x += bw + 2 + (rng.nextDouble() < 0.12 ? 18 : 0);
+    }
+    // The shelf board.
+    canvas.drawRect(
+      Rect.fromLTWH(r.left, y, r.width, 18),
+      Paint()..color = const Color(0xFF4A2E1C),
+    );
+    // Now and then a candle at the inner end of the shelf.
+    if (rng.nextDouble() < 0.5) {
+      final inward = r.center.dx < 540;
+      final cx = inward ? inner.right - 18 : inner.left + 18;
+      _candle(canvas, Offset(cx, y));
+    }
+  }
+}
+
+void _candle(Canvas canvas, Offset base) {
+  final body = Rect.fromLTWH(base.dx - 9, base.dy - 46, 18, 46);
+  canvas
+    ..drawCircle(
+      base.translate(0, -60),
+      60,
+      Paint()
+        ..color = alpha(const Color(0xFFFFB347), 0.22)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 30),
+    )
+    ..drawRRect(
+      RRect.fromRectAndRadius(body, const Radius.circular(4)),
+      Paint()..color = const Color(0xFFF2E6C9),
+    )
+    ..drawOval(
+      Rect.fromCenter(center: base.translate(0, -60), width: 12, height: 24),
+      Paint()..color = const Color(0xFFFFD27A),
+    );
+}

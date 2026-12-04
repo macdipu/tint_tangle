@@ -1,0 +1,17 @@
+{
+  "id": "jar.apothecary",
+  "back": "bottles/apothecary_back.png",
+  "front": "bottles/apothecary_front.png",
+  "bodyLeft": 14,
+  "bodyRight": 242,
+  "cornerRadius": 96,
+  "neckLeft": 66,
+  "neckRight": 190,
+  "shoulderStart": 96,
+  "shoulderEnd": 226,
+  "liquidLeft": 28,
+  "liquidRight": 228,
+  "liquidTop": 222,
+  "surfaceRadiusY": 14,
+  "cork": [56, 16, 200, 60]
+}

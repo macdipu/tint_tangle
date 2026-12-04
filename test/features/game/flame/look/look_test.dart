@@ -14,6 +14,29 @@ void main() {
       expect(JarSpec.fromJson(json), JarSpec.flask);
     });
 
+    test('every jar has a JSON file equal to its spec', () {
+      for (final jar in JarSpec.all.values) {
+        final name = jar.id.substring('jar.'.length);
+        final json = jsonDecode(
+          File('assets/jars/$name.json').readAsStringSync(),
+        ) as Map<String, Object?>;
+        expect(JarSpec.fromJson(json), jar, reason: jar.id);
+      }
+    });
+
+    test('every jar keeps the flask footprint and four layers (D11)', () {
+      const f = JarSpec.flask;
+      for (final jar in JarSpec.all.values) {
+        expect(jar.designSize, f.designSize, reason: jar.id);
+        expect(jar.neckTop, f.neckTop, reason: jar.id);
+        expect(jar.bottom, f.bottom, reason: jar.id);
+        expect(jar.liquidBottom, f.liquidBottom, reason: jar.id);
+        expect(jar.layerHeight * JarSpec.layerCount, greaterThan(300));
+        // The column fits inside the glass at its top.
+        expect(jar.liquidTop, greaterThan(jar.shoulderStart), reason: jar.id);
+      }
+    });
+
     test('missing fields fall back to the flask', () {
       final jar = JarSpec.fromJson(const {
         'id': 'jar.test',
@@ -66,6 +89,30 @@ void main() {
         'background': 'weird',
       });
       expect(look, Look.standard);
+    });
+
+    test('new items resolve to their styles', () {
+      final look = resolver.resolve(const {
+        'jar': 'jar.apothecary',
+        'liquid': 'liquid.velvet',
+        'cork': 'cork.wax',
+        'pour': 'pour.silk',
+        'shelf': 'shelf.stone',
+        'background': 'bg.library',
+      });
+      expect(look.jar, JarSpec.apothecary);
+      expect(look.liquid, isA<VelvetLiquid>());
+      expect(look.cork, isA<WaxSeal>());
+      expect(look.pour, PourStyle.silk);
+      expect(look.imageKeys, [
+        'backgrounds/bg_library.png',
+        'bottles/apothecary_back.png',
+        'bottles/apothecary_front.png',
+        'bottles/pedestal_stone.png',
+      ]);
+      for (final key in look.imageKeys) {
+        expect(File('assets/images/$key').existsSync(), isTrue, reason: key);
+      }
     });
 
     test('image keys cover the jar, shelf and background', () {

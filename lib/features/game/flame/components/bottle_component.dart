@@ -7,6 +7,7 @@ import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
+import 'package:tint_tangle/features/game/flame/render/stream_painter.dart';
 import 'package:tint_tangle/features/game/flame/render/symbol_renderer.dart';
 
 /// One glass bottle with liquid. Anchored at its mouth so tilting to pour
@@ -238,20 +239,8 @@ class StreamComponent extends Component {
   /// Droplets drawn in the last frame (for tests).
   int dropsDrawn = 0;
 
-  /// Splash droplets: each leaves the landing point on its own arc and
-  /// loops every [_dropPeriod] seconds, offset by its phase.
-  static const _dropPeriod = 0.42;
-  static const _dropDx = [-1.6, -0.9, 0.8, 1.5, -0.3, 0.4];
-  static const _dropUp = [2.2, 3.0, 2.8, 2.0, 3.6, 3.3];
-  static const _dropPhase = [0.0, 0.55, 0.2, 0.75, 0.4, 0.9];
-
   double _time = 0;
-
-  final Paint _body = Paint()..strokeCap = StrokeCap.round;
-  final Paint _shine = Paint()..strokeCap = StrokeCap.round;
-  final Paint _drop = Paint();
-  Color? _dropFor;
-  Color _dropColor = const Color(0xFFFFFFFF);
+  late final StreamPainter _painter = StreamPainter(style);
 
   @override
   void update(double dt) {
@@ -261,36 +250,16 @@ class StreamComponent extends Component {
 
   @override
   void render(Canvas canvas) {
-    dropsDrawn = 0;
-    if (opacity <= 0.01 || toY <= fromY) return;
-    _body
-      ..color = color.withValues(alpha: opacity)
-      ..strokeWidth = width;
-    _shine
-      ..color = const Color(0xFFFFFFFF)
-          .withValues(alpha: style.shineOpacity * opacity)
-      ..strokeWidth = width * 0.3;
-    canvas
-      ..drawLine(Offset(fromX, fromY), Offset(fromX, toY), _body)
-      ..drawLine(
-        Offset(fromX - width * 0.18, fromY),
-        Offset(fromX - width * 0.18, toY),
-        _shine,
-      );
-    if (!style.splash || reduceMotion()) return;
-    if (color != _dropFor) {
-      _dropFor = color;
-      // Lighter than the liquid, or drops vanish against the same colour.
-      _dropColor = Color.lerp(color, const Color(0xFFFFFFFF), 0.45)!;
-    }
-    // Small droplets hop out where the stream hits the surface.
-    for (var i = 0; i < _dropDx.length; i++) {
-      final k = (_time / _dropPeriod + _dropPhase[i]) % 1.0;
-      final x = fromX + _dropDx[i] * width * k * 4;
-      final y = toY - _dropUp[i] * width * 9 * k * (1 - k);
-      _drop.color = _dropColor.withValues(alpha: opacity * (1 - k));
-      canvas.drawCircle(Offset(x, y), width * 0.7 * (1 - 0.4 * k), _drop);
-      dropsDrawn++;
-    }
+    dropsDrawn = _painter.paint(
+      canvas,
+      x: fromX,
+      fromY: fromY,
+      toY: toY,
+      width: width,
+      color: color,
+      opacity: opacity,
+      time: _time,
+      splash: !reduceMotion(),
+    );
   }
 }

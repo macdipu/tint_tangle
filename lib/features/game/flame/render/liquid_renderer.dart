@@ -10,7 +10,7 @@ import 'package:tint_tangle/features/game/flame/render/tilted_liquid.dart';
 /// Paints and shaders are built once per color and reused, so drawing a frame
 /// allocates no paints. Used by the game and by the offline asset tool.
 class LiquidRenderer {
-  LiquidRenderer([this.jar = JarSpec.flask])
+  LiquidRenderer([this.jar = JarSpec.flask, this.velvet = false])
     : _cx = jar.columnCenterX,
       _rx = jar.columnRadiusX,
       _columnMidY = jar.columnMidY,
@@ -26,6 +26,10 @@ class LiquidRenderer {
         );
 
   final JarSpec jar;
+
+  /// Soft matte finish: gentle edge shading, no bright band (liquid.velvet).
+  /// Colours stay the palette's; only the shading changes.
+  final bool velvet;
   final double _cx;
   final double _rx;
   final double _columnMidY;
@@ -184,8 +188,10 @@ class LiquidRenderer {
     canvas.restore();
   }
 
-  _ColorPaints _paintsFor(Color c) =>
-      _byColor.putIfAbsent(c, () => _ColorPaints(c, jar));
+  _ColorPaints _paintsFor(Color c) => _byColor.putIfAbsent(
+    c,
+    () => velvet ? _ColorPaints.velvet(c, jar) : _ColorPaints(c, jar),
+  );
 }
 
 class _ColorPaints {
@@ -209,6 +215,24 @@ class _ColorPaints {
           jar.columnRadiusX,
           [_mix(c, 0xFFFFFFFF, 0.55), _mix(c, 0xFFFFFFFF, 0.15)],
         );
+
+  // Velvet: lit from the rim instead of a glossy centre band, so edges
+  // glow softly, and a flat pale top. Hue stays the palette colour.
+  _ColorPaints.velvet(Color c, JarSpec jar)
+    : body = Paint()
+        ..shader = Gradient.linear(
+          Offset(jar.liquidLeft, 0),
+          Offset(jar.liquidRight, 0),
+          [
+            _mix(c, 0xFFFFFFFF, 0.3),
+            _mix(c, 0xFF000000, 0.06),
+            _mix(c, 0xFF000000, 0.12),
+            _mix(c, 0xFF000000, 0.06),
+            _mix(c, 0xFFFFFFFF, 0.24),
+          ],
+          const [0, 0.14, 0.5, 0.86, 1],
+        ),
+      surface = Paint()..color = _mix(c, 0xFFFFFFFF, 0.35);
 
   final Paint body;
   final Paint surface;

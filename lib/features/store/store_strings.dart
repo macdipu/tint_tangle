@@ -8,6 +8,17 @@ abstract final class StoreStrings {
     'store.bg.forest': 'Enchanted Forest',
     'store.bg.ocean': 'Deep Ocean',
     'store.bg.sunset': 'Sunset Cellar',
+    'store.bg.library': 'Moonlit Library',
+    'store.jar.flask': 'Classic Flask',
+    'store.jar.apothecary': 'Apothecary Jar',
+    'store.shelf.pedestal': 'Brass Pedestal',
+    'store.shelf.stone': 'Stone Pedestal',
+    'store.liquid.glossy': 'Glossy',
+    'store.liquid.velvet': 'Velvet',
+    'store.cork.wood': 'Wooden Cork',
+    'store.cork.wax': 'Wax Seal',
+    'store.pour.stream': 'Classic Stream',
+    'store.pour.silk': 'Silk Ribbon',
     'store.pass.calm_hour': 'Calm Hour',
   };
 

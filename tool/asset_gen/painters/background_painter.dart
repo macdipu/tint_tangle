@@ -58,6 +58,13 @@ const backgroundThemes = <BackgroundTheme>[
     glow: Color(0xFFFF7A4D),
     bokeh: [Color(0xFFFFB07B), Color(0xFFFF7BB5), Color(0xFFFFE07B)],
   ),
+  BackgroundTheme(
+    id: 'library',
+    top: Color(0xFF1B2147),
+    bottom: Color(0xFF0A0B1C),
+    glow: Color(0xFFE0B25C),
+    bokeh: [Color(0xFFFFE2A0), Color(0xFF9FC3FF), Color(0xFFE0B25C)],
+  ),
 ];
 
 /// Alchemy-lab backdrop: glow, bokeh, stars, moon, vignette.
@@ -103,6 +110,8 @@ void paintBackground(
       paintOceanScene(canvas, size, theme.glow);
     case 'sunset':
       paintSunsetScene(canvas, size, theme.glow);
+    case 'library':
+      paintLibraryScene(canvas, size, theme.glow);
     default:
       _paintLabScene(canvas, size, theme, rng);
   }

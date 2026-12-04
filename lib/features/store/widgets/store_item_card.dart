@@ -12,6 +12,7 @@ class StoreItemCard extends StatelessWidget {
     required this.state,
     required this.onPressed,
     this.previewing = false,
+    this.picture,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class StoreItemCard extends StatelessWidget {
 
   /// Shown in the preview right now.
   final bool previewing;
+
+  /// Drawn picture of the item; defaults to its catalog image.
+  final Widget? picture;
 
   static const _radius = BorderRadius.all(Radius.circular(16));
   static const _previewRadius = BorderRadius.vertical(top: Radius.circular(13));
@@ -141,9 +145,15 @@ class StoreItemCard extends StatelessWidget {
 
   Widget _picture() {
     final asset = item.assets['icon'] ?? item.assets['image'];
-    final image = asset == null
-        ? const SizedBox.expand()
-        : Image.asset(asset, fit: BoxFit.cover, excludeFromSemantics: true);
+    final image =
+        picture ??
+        (asset == null
+            ? const SizedBox.expand()
+            : Image.asset(
+                asset,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ));
     return switch (state.status) {
       ItemStatus.cantAfford => ColorFiltered(
         colorFilter: _desaturate,

@@ -25,8 +25,16 @@ void main() {
   tearDown(() => store.close());
 
   test('tabs are the cosmetic slots with items, then Helpers', () {
-    expect(store.state.tabs, [CatalogSlot.background, CatalogSlot.pass]);
-    expect(store.state.tab, CatalogSlot.background);
+    expect(store.state.tabs, [
+      CatalogSlot.jar,
+      CatalogSlot.background,
+      CatalogSlot.shelf,
+      CatalogSlot.liquid,
+      CatalogSlot.cork,
+      CatalogSlot.pour,
+      CatalogSlot.pass,
+    ]);
+    expect(store.state.tab, CatalogSlot.jar);
   });
 
   test('preview swaps only the previewed slot', () {

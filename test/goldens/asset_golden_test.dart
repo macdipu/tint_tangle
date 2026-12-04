@@ -4,7 +4,9 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/core/constants/palette.dart';
+import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
+import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 
 import '../../tool/asset_gen/painters/background_painter.dart';
 import '../../tool/asset_gen/painters/bottle_painters.dart';
@@ -85,6 +87,49 @@ void main() {
       (c, s) => paintBottleComposite(c, s, const []),
       BottleGeometry.designSize,
       const Size(128, 320),
+    );
+  });
+
+  testWidgets('apothecary jar with velvet liquid and wax seal', (tester) async {
+    const jar = JarSpec.apothecary;
+    final velvet = const VelvetLiquid().createRenderer(jar);
+    await _golden(
+      tester,
+      'jar_apothecary',
+      (c, s) {
+        paintBottleBack(c, s, jar);
+        velvet.paint(c, [
+          for (final k in [0, 1, 2, 3]) LiquidLayer(colors[k], 1),
+        ]);
+        paintBottleFront(c, s, jar);
+        const WaxSeal().paint(c, jar);
+      },
+      jar.designSize,
+      const Size(128, 320),
+    );
+  });
+
+  testWidgets('stone pedestal', (tester) async {
+    await _golden(
+      tester,
+      'pedestal_stone',
+      (c, s) => paintPedestal(c, s, stoneFinish),
+      pedestalDesignSize,
+      const Size(150, 70),
+    );
+  });
+
+  testWidgets('library background', (tester) async {
+    await _golden(
+      tester,
+      'background_library',
+      (c, s) => paintBackground(
+        c,
+        s,
+        theme: backgroundThemes.firstWhere((t) => t.id == 'library'),
+      ),
+      backgroundDesignSize,
+      const Size(270, 480),
     );
   });
 

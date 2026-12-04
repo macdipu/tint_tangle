@@ -12,6 +12,7 @@ import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/economy/ledger_calm_store.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
+import 'package:tint_tangle/features/store/cubit/store_cubit.dart';
 import 'package:tint_tangle/features/store/view/store_page.dart';
 import 'package:tint_tangle/features/store/widgets/look_preview.dart';
 import 'package:tint_tangle/features/store/widgets/store_item_card.dart';
@@ -118,10 +119,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openHelpers(WidgetTester tester) async {
-    await tester.tap(find.text('Helpers'));
+  /// Item tried on in the preview (the panel may be scrolled out of the
+  /// lazy list, so read the cubit).
+  String? previewId(WidgetTester tester) => tester
+      .element(find.byType(StoreItemCard).first)
+      .read<StoreCubit>()
+      .state
+      .previewId;
+
+  Future<void> openTab(WidgetTester tester, String label) async {
+    final tab = find.text(label);
+    await tester.ensureVisible(tab);
+    await tester.pumpAndSettle();
+    await tester.tap(tab);
     await tester.pumpAndSettle();
   }
+
+  Future<void> openHelpers(WidgetTester tester) => openTab(tester, 'Helpers');
+  Future<void> openBackgrounds(WidgetTester tester) =>
+      openTab(tester, 'Backgrounds');
 
   testWidgets('shows tabs from the catalog, preview and backgrounds', (
     tester,
@@ -130,12 +146,18 @@ void main() {
 
     expect(find.text('Store'), findsOneWidget);
     expect(find.byType(CoinCounter), findsOneWidget);
-    expect(find.text('Backgrounds'), findsOneWidget);
-    expect(find.text('Helpers'), findsOneWidget);
+    for (final tab in ['Jars', 'Backgrounds', 'Shelves', 'Corks', 'Pour']) {
+      expect(find.text(tab), findsOneWidget, reason: tab);
+    }
     expect(find.text('Your look'), findsOneWidget);
-    expect(find.byType(LookPreview), findsOneWidget);
     expect(find.text('+${DailyRules.bonusAdCoins}'), findsOneWidget);
-    expect(find.byType(StoreItemCard), findsNWidgets(4));
+    // Jars open first; cards without an image are drawn bottles.
+    expect(find.text('Apothecary Jar'), findsOneWidget);
+    expect(find.byType(LookPreview), findsNWidgets(3));
+
+    await openBackgrounds(tester);
+    expect(find.byType(LookPreview), findsOneWidget);
+    expect(find.byType(StoreItemCard), findsNWidgets(5));
     expect(find.text('Equipped'), findsOneWidget);
     expect(find.text('Reset look'), findsNothing);
   });
@@ -149,10 +171,11 @@ void main() {
     tester,
   ) async {
     await pump(tester);
+    await openBackgrounds(tester);
 
     await tapCard(tester, 'Enchanted Forest');
     expect(find.text(confirm), findsOneWidget);
-    expect(find.text('Trying on'), findsOneWidget);
+    expect(previewId(tester), 'bg.forest');
 
     // Closing the popup buys nothing.
     await tester.tapAt(const Offset(8, 8));
@@ -166,7 +189,7 @@ void main() {
     expect(economy.state, 500);
     expect(ledger.save.owned, contains('bg.forest'));
     expect(ledger.save.equipped['background'], 'bg.forest');
-    expect(find.text('Your look'), findsOneWidget);
+    expect(previewId(tester), isNull);
     await settle(tester);
   });
 
@@ -174,11 +197,12 @@ void main() {
     tester,
   ) async {
     await pump(tester);
+    await openBackgrounds(tester);
 
     await tapCard(tester, 'Sunset Cellar');
     expect(find.text(confirm), findsNothing);
     expect(find.text('Not enough coins'), findsOneWidget);
-    expect(find.text('Trying on'), findsOneWidget);
+    expect(previewId(tester), 'bg.sunset');
     expect(economy.state, 1000);
     await settle(tester);
   });
@@ -191,6 +215,7 @@ void main() {
       () => ledger.buyItem('bg.forest', price: 500, equipSlot: 'background'),
     );
     await tester.pumpAndSettle();
+    await openBackgrounds(tester);
 
     await tapCard(tester, 'Alchemy Lab');
     expect(ledger.save.equipped['background'], 'bg.lab');
@@ -208,6 +233,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(ledger.save.equipped, isEmpty);
     expect(ledger.save.owned, contains('bg.forest'));
+    await settle(tester);
+  });
+
+  testWidgets('buying a jar equips it for the game', (tester) async {
+    await pump(tester);
+    await tapCard(tester, 'Apothecary Jar');
+    await tester.tap(find.text('Buy'));
+    await tester.pumpAndSettle();
+    expect(economy.state, 200);
+    expect(ledger.save.equipped['jar'], 'jar.apothecary');
     await settle(tester);
   });
 

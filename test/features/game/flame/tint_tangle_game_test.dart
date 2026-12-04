@@ -12,6 +12,7 @@ import 'package:tint_tangle/features/game/flame/components/bottle_component.dart
 import 'package:tint_tangle/features/game/flame/components/hint_arrow_component.dart';
 import 'package:tint_tangle/features/game/flame/components/tutorial_hand_component.dart';
 import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
+import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
@@ -29,11 +30,13 @@ TintTangleGame _game(
   LevelBloc bloc, {
   SettingsCubit? settings,
   bool tutorialHand = true,
+  Look look = Look.standard,
 }) => TintTangleGame(
   bloc: bloc,
   audio: NoopAudioService(),
   settings: settings,
   tutorialHand: tutorialHand,
+  look: look,
 );
 
 /// Lets bloc events run, then advances the game.
@@ -193,6 +196,45 @@ void main() {
       _render(game);
       expect(stream.opacity, greaterThan(0.5));
       expect(stream.dropsDrawn, greaterThan(0));
+    },
+  );
+
+  testWithGame<TintTangleGame>(
+    'a full non-default look loads, draws and pours',
+    () => _game(
+      _tutorialBloc(1),
+      tutorialHand: false,
+      look: const LookResolver().resolve(const {
+        'jar': 'jar.apothecary',
+        'liquid': 'liquid.velvet',
+        'cork': 'cork.wax',
+        'pour': 'pour.silk',
+        'shelf': 'shelf.stone',
+        'background': 'bg.library',
+      }),
+    ),
+    (game) async {
+      await _settle(game);
+      final bottles = _board(game).bottles;
+      expect(bottles.first.jar, JarSpec.apothecary);
+      expect(bottles.first.cork, isA<WaxSeal>());
+      final stream = game.descendants().whereType<StreamComponent>().single;
+      expect(stream.style, PourStyle.silk);
+      final move = const Solver().hint(game.bloc.state.board)!;
+      game.bloc
+        ..add(BottleTapped(move.from))
+        ..add(BottleTapped(move.to));
+      await _settle(
+        game,
+        seconds: PourTimeline.approachDuration + PourTimeline.flowDuration / 2,
+      );
+      _render(game);
+      expect(stream.opacity, greaterThan(0.5));
+      // Silk has no splash.
+      expect(stream.dropsDrawn, 0);
+      await _settle(game, seconds: PourTimeline.total);
+      _render(game);
+      expect(game.bloc.state.status, isNot(LevelStatus.animating));
     },
   );
 

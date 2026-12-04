@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/economy_save.dart';
+import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/cubit/store_cubit.dart';
@@ -75,6 +76,9 @@ class _StoreView extends StatelessWidget {
                     item: item,
                     state: store.stateOf(item, clearedLevel: cleared),
                     previewing: state.previewId == item.id,
+                    picture: item.assets.containsKey('image')
+                        ? null
+                        : _CardPicture(look: store.lookWith(item), item: item),
                     onPressed: () => _onItem(
                       context,
                       item,
@@ -146,6 +150,27 @@ class _StoreView extends StatelessWidget {
 
   void _toast(BuildContext context, String message) =>
       GameToast.show(context, message: message, icon: GameToastIcon.coin);
+}
+
+/// A cosmetic without its own image (jar, shelf, liquid, cork, pour) is
+/// shown as one bottle drawn with it, over a dark card.
+class _CardPicture extends StatelessWidget {
+  const _CardPicture({required this.look, required this.item});
+
+  final Look look;
+  final CatalogItem item;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0x55100420),
+    child: LookPreview(
+      look: look,
+      height: double.infinity,
+      single: true,
+      pouring: item.slot == CatalogSlot.pour,
+      showBackground: false,
+    ),
+  );
 }
 
 class _PreviewPanel extends StatelessWidget {

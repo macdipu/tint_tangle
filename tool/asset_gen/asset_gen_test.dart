@@ -6,6 +6,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/core/constants/palette.dart';
+import 'package:tint_tangle/features/game/flame/look/jar_spec.dart';
 import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
 
 import 'art_kit.dart';
@@ -35,11 +36,28 @@ void main() {
       design: BottleGeometry.designSize,
       paint: paintBottleFront,
     );
-    await writePng(
-      '$_images/bottles/pedestal.png',
-      design: pedestalDesignSize,
-      paint: paintPedestal,
-    );
+    for (final finish in shelfFinishes) {
+      final name = finish == brassFinish ? '' : '_${finish.id}';
+      await writePng(
+        '$_images/bottles/pedestal$name.png',
+        design: pedestalDesignSize,
+        paint: (canvas, size) => paintPedestal(canvas, size, finish),
+      );
+    }
+    // Every other jar: glass art named after its image keys.
+    for (final jar in JarSpec.all.values) {
+      if (jar == JarSpec.flask) continue;
+      await writePng(
+        '$_images/${jar.backKey}',
+        design: jar.designSize,
+        paint: (canvas, size) => paintBottleBack(canvas, size, jar),
+      );
+      await writePng(
+        '$_images/${jar.frontKey}',
+        design: jar.designSize,
+        paint: (canvas, size) => paintBottleFront(canvas, size, jar),
+      );
+    }
   });
 
   test('backgrounds', () async {

@@ -78,6 +78,32 @@ class JarSpec extends Equatable {
     frontKey: 'bottles/bottle_front.png',
   );
 
+  /// A wide-mouthed apothecary jar: short neck, broad round body. Same
+  /// size, mouth height and base as the flask, so shelves and layout fit.
+  static const apothecary = JarSpec(
+    id: 'jar.apothecary',
+    backKey: 'bottles/apothecary_back.png',
+    frontKey: 'bottles/apothecary_front.png',
+    bodyLeft: 14,
+    bodyRight: 242,
+    cornerRadius: 96,
+    neckLeft: 66,
+    neckRight: 190,
+    shoulderStart: 96,
+    shoulderEnd: 226,
+    liquidLeft: 28,
+    liquidRight: 228,
+    liquidTop: 222,
+    surfaceRadiusY: 14,
+    corkRect: Rect.fromLTRB(56, 16, 200, 60),
+  );
+
+  /// Every jar the game can draw, by catalog id.
+  static const Map<String, JarSpec> all = {
+    'jar.flask': flask,
+    'jar.apothecary': apothecary,
+  };
+
   final String id;
 
   /// Flame image keys of the glass behind and in front of the liquid.
@@ -118,6 +144,9 @@ class JarSpec extends Equatable {
   double get columnCenterX => (liquidLeft + liquidRight) / 2;
   double get columnRadiusX => (liquidRight - liquidLeft) / 2;
   double get columnMidY => (liquidTop + liquidBottom) / 2;
+
+  /// Half the mouth width: the lip the bottle tilts on when pouring.
+  double get lipHalf => (neckRight - neckLeft) / 2;
 
   static final Map<JarSpec, Path> _glass = {};
   static final Map<JarSpec, Path> _inside = {};

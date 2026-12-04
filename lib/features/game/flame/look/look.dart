@@ -24,6 +24,14 @@ class GlossyLiquid extends LiquidStyle {
   LiquidRenderer createRenderer(JarSpec jar) => LiquidRenderer(jar);
 }
 
+/// Soft matte liquid (same palette, no gloss band).
+class VelvetLiquid extends LiquidStyle {
+  const VelvetLiquid() : super('liquid.velvet');
+
+  @override
+  LiquidRenderer createRenderer(JarSpec jar) => LiquidRenderer(jar, true);
+}
+
 /// The stopper drawn on a finished bottle.
 abstract class CorkStyle {
   const CorkStyle(this.id);
@@ -68,15 +76,97 @@ class WoodCork extends CorkStyle {
   }
 }
 
+/// A red wax seal that drips down the neck.
+class WaxSeal extends CorkStyle {
+  const WaxSeal() : super('cork.wax');
+
+  static final Map<JarSpec, (Path, Paint)> _cache = {};
+  static final Paint _shine = Paint()..color = const Color(0x55FFFFFF);
+  static final Paint _edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 3
+    ..color = const Color(0x99400010);
+
+  static (Path, Paint) _build(JarSpec jar) {
+    final r = jar.corkRect;
+    final w = r.width;
+    // A domed cap, with two drips running down the neck.
+    final path = Path()
+      ..moveTo(r.left, r.bottom - 6)
+      ..lineTo(r.left, r.top + 16)
+      ..quadraticBezierTo(r.left, r.top, r.left + 16, r.top)
+      ..lineTo(r.right - 16, r.top)
+      ..quadraticBezierTo(r.right, r.top, r.right, r.top + 16)
+      ..lineTo(r.right, r.bottom + 4)
+      ..quadraticBezierTo(r.right, r.bottom + 30, r.right - 9, r.bottom + 30)
+      ..quadraticBezierTo(r.right - 18, r.bottom + 30, r.right - 18, r.bottom)
+      ..lineTo(r.left + w * 0.38, r.bottom)
+      ..lineTo(r.left + w * 0.38, r.bottom + 14)
+      ..quadraticBezierTo(
+        r.left + w * 0.38,
+        r.bottom + 46,
+        r.left + w * 0.3,
+        r.bottom + 46,
+      )
+      ..quadraticBezierTo(
+        r.left + w * 0.22,
+        r.bottom + 46,
+        r.left + w * 0.22,
+        r.bottom + 14,
+      )
+      ..lineTo(r.left + w * 0.22, r.bottom)
+      ..quadraticBezierTo(r.left, r.bottom, r.left, r.bottom - 6)
+      ..close();
+    final paint = Paint()
+      ..shader = Gradient.linear(
+        Offset(r.left, r.top),
+        Offset(r.right, r.bottom + 40),
+        const [Color(0xFFE2453F), Color(0xFFB0192A), Color(0xFF6E0A1C)],
+        const [0, 0.55, 1],
+      );
+    return (path, paint);
+  }
+
+  @override
+  void paint(Canvas canvas, JarSpec jar) {
+    final (path, wax) = _cache.putIfAbsent(jar, () => _build(jar));
+    final r = jar.corkRect;
+    canvas
+      ..drawPath(path, wax)
+      ..drawPath(path, _edge)
+      ..drawRRect(
+        RRect.fromLTRBR(
+          r.left + 12,
+          r.top + 7,
+          r.left + r.width * 0.55,
+          r.top + 15,
+          const Radius.circular(4),
+        ),
+        _shine,
+      );
+  }
+}
+
 /// How the falling stream looks.
 class PourStyle extends Equatable {
   const PourStyle({
     required this.id,
     this.shineOpacity = 0.35,
     this.splash = true,
+    this.widthScale = 1,
+    this.glow = false,
   });
 
   static const standard = PourStyle(id: 'pour.stream');
+
+  /// A wide glossy ribbon with a soft glow and no splash.
+  static const silk = PourStyle(
+    id: 'pour.silk',
+    shineOpacity: 0.7,
+    splash: false,
+    widthScale: 1.45,
+    glow: true,
+  );
 
   final String id;
 
@@ -86,8 +176,14 @@ class PourStyle extends Equatable {
   /// Droplets where the stream lands (always off with reduce motion).
   final bool splash;
 
+  /// Stream width relative to the standard stream.
+  final double widthScale;
+
+  /// Soft coloured halo around the stream.
+  final bool glow;
+
   @override
-  List<Object?> get props => [id, shineOpacity, splash];
+  List<Object?> get props => [id, shineOpacity, splash, widthScale, glow];
 }
 
 /// What each bottle stands on.
@@ -97,6 +193,12 @@ class ShelfStyle extends Equatable {
   static const standard = ShelfStyle(
     id: 'shelf.pedestal',
     imageKey: 'bottles/pedestal.png',
+  );
+
+  /// Carved stone pedestal.
+  static const stone = ShelfStyle(
+    id: 'shelf.stone',
+    imageKey: 'bottles/pedestal_stone.png',
   );
 
   final String id;
@@ -154,11 +256,20 @@ class Look extends Equatable {
 /// not-yet-shipped item can never break the game.
 class LookResolver {
   const LookResolver({
-    this.jars = const {'jar.flask': JarSpec.flask},
-    this.liquids = const {'liquid.glossy': GlossyLiquid()},
-    this.corks = const {'cork.wood': WoodCork()},
-    this.pours = const {'pour.stream': PourStyle.standard},
-    this.shelves = const {'shelf.pedestal': ShelfStyle.standard},
+    this.jars = JarSpec.all,
+    this.liquids = const {
+      'liquid.glossy': GlossyLiquid(),
+      'liquid.velvet': VelvetLiquid(),
+    },
+    this.corks = const {'cork.wood': WoodCork(), 'cork.wax': WaxSeal()},
+    this.pours = const {
+      'pour.stream': PourStyle.standard,
+      'pour.silk': PourStyle.silk,
+    },
+    this.shelves = const {
+      'shelf.pedestal': ShelfStyle.standard,
+      'shelf.stone': ShelfStyle.stone,
+    },
   });
 
   final Map<String, JarSpec> jars;

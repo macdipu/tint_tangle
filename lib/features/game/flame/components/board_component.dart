@@ -258,7 +258,8 @@ class BoardComponent extends PositionComponent
     final theta = PourTimeline.maxTilt * tl.pose;
 
     // Neck half-width in design units: the lip is the pivot for the tilt.
-    const lipHalf = 44.0;
+    final jar = _look.jar;
+    final lipHalf = jar.lipHalf;
     final lipDx = _side * lipHalf * math.cos(PourTimeline.maxTilt) * s;
     final lipDy = lipHalf * math.sin(PourTimeline.maxTilt) * s;
     final target = dst.restMouth;
@@ -280,7 +281,9 @@ class BoardComponent extends PositionComponent
     final lipX = src.position.x + _side * lipHalf * math.cos(theta) * s;
     final lipY = src.position.y + lipHalf * math.sin(theta) * s;
     final surfaceY =
-        target.dy + (594 - dst.totalAmount * 90 - 44) * dst.restScale;
+        target.dy +
+        (jar.liquidBottom - dst.totalAmount * jar.layerHeight - jar.neckTop) *
+            dst.restScale;
     _stream
       ..fromX = lipX
       ..fromY = lipY

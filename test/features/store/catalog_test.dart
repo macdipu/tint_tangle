@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/features/economy/economy_config.dart';
+import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/catalog/catalog_validator.dart';
 import 'package:tint_tangle/features/store/store_strings.dart';
@@ -33,16 +34,29 @@ void main() {
       );
     });
 
-    test('sells the four backgrounds, lab free by default', () {
+    test('sells five backgrounds, lab free by default', () {
       final sold = catalog.forSale(CatalogSlot.background);
       expect(sold.map((i) => i.id), [
         'bg.lab',
         'bg.forest',
         'bg.ocean',
         'bg.sunset',
+        'bg.library',
       ]);
-      expect(sold.map(Catalog.coinPrice), [null, 500, 1000, 1500]);
+      expect(sold.map(Catalog.coinPrice), [null, 500, 1000, 1500, 1200]);
       expect(catalog.defaultFor(CatalogSlot.background)?.id, 'bg.lab');
+    });
+
+    test('every cosmetic id draws something in the game', () {
+      const resolver = LookResolver();
+      for (final item in catalog.items.where((i) => i.slot.isCosmetic)) {
+        final look = resolver.resolve({item.slot.name: item.id});
+        if (item.isDefault) {
+          expect(look, Look.standard, reason: item.id);
+        } else {
+          expect(look, isNot(Look.standard), reason: item.id);
+        }
+      }
     });
 
     test('every name has an English string', () {

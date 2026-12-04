@@ -1,17 +1,15 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
+import 'package:tint_tangle/features/game/flame/look/jar_spec.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
 
 import '../art_kit.dart';
 
-typedef G = BottleGeometry;
-
 /// Glass seen from behind the liquid: faint tint and inner shadow.
-void paintBottleBack(Canvas canvas, Size size) {
-  final path = G.glassPath();
+void paintBottleBack(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
+  final path = j.glass;
   final bounds = path.getBounds();
 
   canvas.drawPath(
@@ -45,25 +43,32 @@ void paintBottleBack(Canvas canvas, Size size) {
     ..restore();
 
   // Thick glass base seen as a darker ellipse under the liquid.
-  const base = Rect.fromLTRB(
-    G.bodyLeft + 8,
-    G.bottom - 26,
-    G.bodyRight - 8,
-    G.bottom + 2,
+  final base = Rect.fromLTRB(
+    j.bodyLeft + 8,
+    j.bottom - 26,
+    j.bodyRight - 8,
+    j.bottom + 2,
   );
   canvas.drawOval(base, Paint()..color = alpha(const Color(0xFF3B1B6B), 0.35));
 }
 
-final _liquid = LiquidRenderer();
+final _liquid = <JarSpec, LiquidRenderer>{};
 
 /// Liquid layers bottom to top, drawn by the same renderer the game uses.
-void paintLiquidLayers(Canvas canvas, List<Color> layers) {
-  _liquid.paint(canvas, LiquidLayer.fromColors(layers));
+void paintLiquidLayers(
+  Canvas canvas,
+  List<Color> layers, [
+  JarSpec jar = JarSpec.flask,
+]) {
+  _liquid
+      .putIfAbsent(jar, () => LiquidRenderer(jar))
+      .paint(canvas, LiquidLayer.fromColors(layers));
 }
 
-/// Glass seen in front of the liquid: edges, streaks, rim.
-void paintBottleFront(Canvas canvas, Size size) {
-  final path = G.glassPath();
+/// Glass seen in front of the liquid: edges, streaks, rim. Highlights are
+/// placed from the jar's own numbers, so every jar is lit the same way.
+void paintBottleFront(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
+  final path = j.glass;
 
   // Edge darkening and light falloff, clipped to the glass.
   canvas
@@ -73,8 +78,8 @@ void paintBottleFront(Canvas canvas, Size size) {
       path,
       Paint()
         ..shader = Gradient.linear(
-          const Offset(G.bodyLeft, 0),
-          const Offset(G.bodyRight, 0),
+          Offset(j.bodyLeft, 0),
+          Offset(j.bodyRight, 0),
           [
             alpha(const Color(0xFF12052B), 0.40),
             alpha(const Color(0xFF12052B), 0.0),
@@ -94,8 +99,8 @@ void paintBottleFront(Canvas canvas, Size size) {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 7
         ..shader = Gradient.linear(
-          const Offset(0, G.neckTop),
-          const Offset(0, G.bottom),
+          Offset(0, j.neckTop),
+          Offset(0, j.bottom),
           [
             alpha(white, 0.85),
             alpha(const Color(0xFFCFD8FF), 0.55),
@@ -113,23 +118,54 @@ void paintBottleFront(Canvas canvas, Size size) {
     );
 
   // Long left specular streak.
-  _streak(canvas, const Rect.fromLTWH(46, 256, 16, 310), 0.70);
+  _streak(
+    canvas,
+    Rect.fromLTWH(
+      j.bodyLeft + 22,
+      j.shoulderEnd + 20,
+      16,
+      j.bottom - j.shoulderEnd - 66,
+    ),
+    0.70,
+  );
   // Short right streak.
-  _streak(canvas, const Rect.fromLTWH(198, 270, 9, 150), 0.38);
+  _streak(
+    canvas,
+    Rect.fromLTWH(j.bodyRight - 34, j.shoulderEnd + 34, 9, 150),
+    0.38,
+  );
   // Dot highlights.
   canvas
-    ..drawCircle(const Offset(54, 236), 5, Paint()..color = alpha(white, 0.55))
     ..drawCircle(
-      const Offset(202, 560),
+      Offset(j.bodyLeft + 30, j.shoulderEnd),
+      5,
+      Paint()..color = alpha(white, 0.55),
+    )
+    ..drawCircle(
+      Offset(j.bodyRight - 30, j.bottom - 52),
       4,
       Paint()..color = alpha(white, 0.30),
     );
   // Neck streak.
-  _streak(canvas, const Rect.fromLTWH(94, 62, 7, 74), 0.55);
+  _streak(
+    canvas,
+    Rect.fromLTWH(
+      j.neckLeft + 10,
+      j.neckTop + 18,
+      7,
+      j.shoulderStart - j.neckTop - 32,
+    ),
+    0.55,
+  );
 
   // Curved glare across the shoulder.
   canvas.drawArc(
-    const Rect.fromLTWH(50, 172, 156, 90),
+    Rect.fromLTWH(
+      j.bodyLeft + 26,
+      j.shoulderStart + 22,
+      j.bodyRight - j.bodyLeft - 52,
+      90,
+    ),
     math.pi * 1.1,
     math.pi * 0.5,
     false,
@@ -142,12 +178,7 @@ void paintBottleFront(Canvas canvas, Size size) {
 
   // Bottom base curve highlight.
   canvas.drawArc(
-    const Rect.fromLTRB(
-      G.bodyLeft + 10,
-      G.bottom - 34,
-      G.bodyRight - 10,
-      G.bottom,
-    ),
+    Rect.fromLTRB(j.bodyLeft + 10, j.bottom - 34, j.bodyRight - 10, j.bottom),
     math.pi * 0.15,
     math.pi * 0.7,
     false,
@@ -158,7 +189,7 @@ void paintBottleFront(Canvas canvas, Size size) {
       ..color = alpha(white, 0.38),
   );
 
-  _paintRim(canvas);
+  _paintRim(canvas, j);
 }
 
 void _streak(Canvas canvas, Rect rect, double peak) {
@@ -180,11 +211,11 @@ void _streak(Canvas canvas, Rect rect, double peak) {
   );
 }
 
-void _paintRim(Canvas canvas) {
-  const cx = (G.neckLeft + G.neckRight) / 2;
-  const rimW = G.neckRight - G.neckLeft + 18;
+void _paintRim(Canvas canvas, JarSpec j) {
+  final cx = (j.neckLeft + j.neckRight) / 2;
+  final rimW = j.neckRight - j.neckLeft + 18;
   final outer = Rect.fromCenter(
-    center: const Offset(cx, G.neckTop),
+    center: Offset(cx, j.neckTop),
     width: rimW,
     height: 26,
   );
@@ -222,8 +253,13 @@ void _paintRim(Canvas canvas) {
 }
 
 /// Full composed bottle (back, liquid, front) for previews and icons.
-void paintBottleComposite(Canvas canvas, Size size, List<Color> layers) {
-  paintBottleBack(canvas, size);
-  paintLiquidLayers(canvas, layers);
-  paintBottleFront(canvas, size);
+void paintBottleComposite(
+  Canvas canvas,
+  Size size,
+  List<Color> layers, [
+  JarSpec jar = JarSpec.flask,
+]) {
+  paintBottleBack(canvas, size, jar);
+  paintLiquidLayers(canvas, layers, jar);
+  paintBottleFront(canvas, size, jar);
 }

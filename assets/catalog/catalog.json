@@ -2,6 +2,22 @@
   "catalogVersion": 1,
   "items": [
     {
+      "id": "jar.flask",
+      "slot": "jar",
+      "name": "store.jar.flask",
+      "price": null,
+      "unlock": [{"type": "default"}],
+      "sort": 0
+    },
+    {
+      "id": "jar.apothecary",
+      "slot": "jar",
+      "name": "store.jar.apothecary",
+      "price": {"currency": "coins", "amount": 800},
+      "unlock": [{"type": "coins"}],
+      "sort": 10
+    },
+    {
       "id": "bg.lab",
       "slot": "background",
       "name": "store.bg.lab",
@@ -36,6 +52,79 @@
       "unlock": [{"type": "coins"}],
       "assets": {"image": "assets/images/backgrounds/bg_sunset.png"},
       "sort": 30
+    },
+    {
+      "id": "bg.library",
+      "slot": "background",
+      "name": "store.bg.library",
+      "price": {"currency": "coins", "amount": 1200},
+      "unlock": [{"type": "coins"}],
+      "assets": {"image": "assets/images/backgrounds/bg_library.png"},
+      "sort": 40
+    },
+    {
+      "id": "shelf.pedestal",
+      "slot": "shelf",
+      "name": "store.shelf.pedestal",
+      "price": null,
+      "unlock": [{"type": "default"}],
+      "sort": 0
+    },
+    {
+      "id": "shelf.stone",
+      "slot": "shelf",
+      "name": "store.shelf.stone",
+      "price": {"currency": "coins", "amount": 400},
+      "unlock": [{"type": "coins"}],
+      "sort": 10
+    },
+    {
+      "id": "liquid.glossy",
+      "slot": "liquid",
+      "name": "store.liquid.glossy",
+      "price": null,
+      "unlock": [{"type": "default"}],
+      "sort": 0
+    },
+    {
+      "id": "liquid.velvet",
+      "slot": "liquid",
+      "name": "store.liquid.velvet",
+      "price": {"currency": "coins", "amount": 300},
+      "unlock": [{"type": "coins"}],
+      "sort": 10
+    },
+    {
+      "id": "cork.wood",
+      "slot": "cork",
+      "name": "store.cork.wood",
+      "price": null,
+      "unlock": [{"type": "default"}],
+      "sort": 0
+    },
+    {
+      "id": "cork.wax",
+      "slot": "cork",
+      "name": "store.cork.wax",
+      "price": {"currency": "coins", "amount": 250},
+      "unlock": [{"type": "coins"}],
+      "sort": 10
+    },
+    {
+      "id": "pour.stream",
+      "slot": "pour",
+      "name": "store.pour.stream",
+      "price": null,
+      "unlock": [{"type": "default"}],
+      "sort": 0
+    },
+    {
+      "id": "pour.silk",
+      "slot": "pour",
+      "name": "store.pour.silk",
+      "price": {"currency": "coins", "amount": 350},
+      "unlock": [{"type": "coins"}],
+      "sort": 10
     },
     {
       "id": "pass.calm_hour",
