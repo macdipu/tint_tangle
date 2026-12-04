@@ -50,6 +50,22 @@ void paintBottleBack(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
     j.bottom + 2,
   );
   canvas.drawOval(base, Paint()..color = alpha(const Color(0xFF3B1B6B), 0.35));
+  if (j.sodaGlass) {
+    // Heavy returnable-bottle base: a thick tinted slab of glass.
+    canvas
+      ..save()
+      ..clipPath(path)
+      ..drawRect(
+        Rect.fromLTRB(j.bodyLeft, j.bottom - 30, j.bodyRight, j.bottom),
+        Paint()
+          ..shader = Gradient.linear(
+            Offset(0, j.bottom - 30),
+            Offset(0, j.bottom),
+            [alpha(j.glassTint, 0.15), alpha(darken(j.glassTint, 0.4), 0.6)],
+          ),
+      )
+      ..restore();
+  }
 }
 
 final _liquid = <JarSpec, LiquidRenderer>{};
@@ -190,7 +206,82 @@ void paintBottleFront(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
   );
 
   if (j.ribs > 0) _paintRibs(canvas, j);
+  if (j.sodaGlass) _paintSodaDetails(canvas, j);
   _paintRim(canvas, j);
+}
+
+/// Ribs running up the shoulder towards the neck, a green edge to the
+/// glass, and the bead under the lip that a crown cap clamps onto.
+void _paintSodaDetails(Canvas canvas, JarSpec j) {
+  final gap = (j.bodyRight - j.bodyLeft) / (j.ribs + 1);
+  final neckGap = (j.neckRight - j.neckLeft) / (j.ribs + 1);
+  final top = j.shoulderStart + 34;
+  final bottom = j.shoulderEnd - 6;
+  final light = Paint()
+    ..strokeWidth = 3
+    ..strokeCap = StrokeCap.round
+    ..shader = Gradient.linear(Offset(0, top), Offset(0, bottom), [
+      alpha(white, 0),
+      alpha(white, 0.3),
+    ]);
+  final dark = Paint()
+    ..strokeWidth = 3
+    ..strokeCap = StrokeCap.round
+    ..shader = Gradient.linear(Offset(0, top), Offset(0, bottom), [
+      alpha(darken(j.glassTint, 0.6), 0),
+      alpha(darken(j.glassTint, 0.6), 0.25),
+    ]);
+  canvas
+    ..save()
+    ..clipPath(j.glass);
+  for (var i = 1; i <= j.ribs; i++) {
+    final from = Offset(j.neckLeft + neckGap * i, top);
+    final to = Offset(j.bodyLeft + gap * i, bottom);
+    canvas
+      ..drawLine(from, to, light)
+      ..drawLine(from.translate(3, 0), to.translate(4, 0), dark);
+  }
+  canvas.restore();
+
+  // Tinted glass edge, so the bottle reads green even when empty.
+  canvas.drawPath(
+    j.glass,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..color = alpha(j.glassTint, 0.55),
+  );
+
+  // Bead: a thick glass ring just under the lip.
+  final cx = (j.neckLeft + j.neckRight) / 2;
+  final bead = Rect.fromCenter(
+    center: Offset(cx, j.neckTop + 22),
+    width: j.neckRight - j.neckLeft + 12,
+    height: 14,
+  );
+  canvas
+    ..drawRRect(
+      RRect.fromRectAndRadius(bead, const Radius.circular(7)),
+      Paint()
+        ..shader = Gradient.linear(
+          bead.topLeft,
+          bead.topRight,
+          [
+            alpha(darken(j.glassTint, 0.3), 0.8),
+            alpha(white, 0.75),
+            alpha(j.glassTint, 0.6),
+            alpha(darken(j.glassTint, 0.3), 0.8),
+          ],
+          const [0, 0.3, 0.65, 1],
+        ),
+    )
+    ..drawRRect(
+      RRect.fromRectAndRadius(bead, const Radius.circular(7)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = alpha(const Color(0xFF12052B), 0.45),
+    );
 }
 
 /// Moulded vertical ribs: a light and a dark line each, fading out at both

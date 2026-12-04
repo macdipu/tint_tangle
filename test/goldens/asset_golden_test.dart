@@ -185,7 +185,7 @@ void main() {
           for (final k in [0, 1, 2, 3]) LiquidLayer(colors[k], 1),
         ]);
         paintBottleFront(c, s, jar);
-        const CrownCap().paint(c, jar);
+        const CrownCap.red().paint(c, jar);
       },
       jar.designSize,
       const Size(128, 320),

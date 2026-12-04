@@ -27,6 +27,7 @@ abstract final class StoreStrings {
     'store.cork.glass': 'Glass Stopper',
     'store.cork.gold': 'Gold Cap',
     'store.cork.crown': 'Crown Cap',
+    'store.cork.crown_red': 'Red Crown Cap',
     'store.pour.stream': 'Classic Stream',
     'store.pour.silk': 'Silk Ribbon',
     'store.pour.sparkle': 'Sparkle Pour',

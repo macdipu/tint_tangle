@@ -13,6 +13,7 @@
   "liquidRight": 204,
   "liquidTop": 290,
   "cork": [86, 22, 170, 60],
-  "glassTint": "0xFF8FE0B0",
-  "ribs": 7
+  "glassTint": "0xFF2FB36A",
+  "ribs": 7,
+  "sodaGlass": true
 }

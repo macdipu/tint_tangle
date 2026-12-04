@@ -142,6 +142,10 @@ void main() {
       expect(fizz.jar, JarSpec.fizz);
       expect(fizz.jar.ribs, greaterThan(0));
       expect(fizz.cork, isA<CrownCap>());
+      expect(
+        resolver.resolve(const {'cork': 'cork.crown_red'}).cork.id,
+        'cork.crown_red',
+      );
       for (final key in fizz.imageKeys) {
         expect(File('assets/images/$key').existsSync(), isTrue, reason: key);
       }

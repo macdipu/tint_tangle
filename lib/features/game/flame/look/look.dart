@@ -98,7 +98,7 @@ class WaxSeal extends CorkStyle {
     ..strokeWidth = 3
     ..color = const Color(0x99400010);
 
-  static (Path, Paint) _build(JarSpec jar) {
+  (Path, Paint) _build(JarSpec jar) {
     final r = jar.corkRect;
     final w = r.width;
     // A domed cap, with two drips running down the neck.
@@ -273,16 +273,35 @@ class GoldCap extends CorkStyle {
 
 /// A crimped metal crown cap, as on a soda bottle.
 class CrownCap extends CorkStyle {
-  const CrownCap() : super('cork.crown');
+  const CrownCap({String id = 'cork.crown', this.colors = silver}) : super(id);
 
-  static final Map<JarSpec, (Path, Paint)> _cache = {};
+  /// Painted red crown cap (cork.crown_red).
+  const CrownCap.red() : this(id: 'cork.crown_red', colors: redPaint);
+
+  /// Metal gradient, dark edge to highlight to dark edge.
+  static const silver = [
+    Color(0xFF5E6672),
+    Color(0xFFE9EEF4),
+    Color(0xFFAEB7C2),
+    Color(0xFF5E6672),
+  ];
+  static const redPaint = [
+    Color(0xFF7A0E14),
+    Color(0xFFF2545B),
+    Color(0xFFC81E28),
+    Color(0xFF7A0E14),
+  ];
+
+  final List<Color> colors;
+
+  static final Map<(JarSpec, String), (Path, Paint)> _cache = {};
   static final Paint _edge = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2.5
     ..color = const Color(0xAA2E3440);
   static final Paint _shine = Paint()..color = const Color(0x99FFFFFF);
 
-  static (Path, Paint) _build(JarSpec jar) {
+  (Path, Paint) _build(JarSpec jar) {
     final r = jar.corkRect.inflate(3);
     const tooth = 8.0;
     final path = Path()
@@ -305,23 +324,18 @@ class CrownCap extends CorkStyle {
       ..quadraticBezierTo(r.left, r.top, r.left + 6, r.top)
       ..close();
     final paint = Paint()
-      ..shader = Gradient.linear(
-        r.topLeft,
-        r.topRight,
-        const [
-          Color(0xFF5E6672),
-          Color(0xFFE9EEF4),
-          Color(0xFFAEB7C2),
-          Color(0xFF5E6672),
-        ],
-        const [0, 0.3, 0.62, 1],
-      );
+      ..shader = Gradient.linear(r.topLeft, r.topRight, colors, const [
+        0,
+        0.3,
+        0.62,
+        1,
+      ]);
     return (path, paint);
   }
 
   @override
   void paint(Canvas canvas, JarSpec jar) {
-    final (path, metal) = _cache.putIfAbsent(jar, () => _build(jar));
+    final (path, metal) = _cache.putIfAbsent((jar, id), () => _build(jar));
     final r = jar.corkRect.inflate(3);
     canvas
       ..drawPath(path, metal)
@@ -486,6 +500,7 @@ class LookResolver {
       'cork.glass': GlassStopper(),
       'cork.gold': GoldCap(),
       'cork.crown': CrownCap(),
+      'cork.crown_red': CrownCap.red(),
     },
     this.pours = const {
       'pour.stream': PourStyle.standard,

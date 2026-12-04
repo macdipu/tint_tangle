@@ -35,6 +35,7 @@ class JarSpec extends Equatable {
     this.corkRect = const Rect.fromLTRB(80, 20, 176, 62),
     this.glassTint = defaultTint,
     this.ribs = 0,
+    this.sodaGlass = false,
   });
 
   factory JarSpec.fromJson(Map<String, Object?> json) {
@@ -74,6 +75,7 @@ class JarSpec extends Equatable {
           ? Color(int.parse(json['glassTint']! as String))
           : d.glassTint,
       ribs: (json['ribs'] as num?)?.toInt() ?? d.ribs,
+      sodaGlass: json['sodaGlass'] as bool? ?? d.sodaGlass,
     );
   }
 
@@ -161,8 +163,9 @@ class JarSpec extends Equatable {
     liquidRight: 204,
     liquidTop: 290,
     corkRect: Rect.fromLTRB(86, 22, 170, 60),
-    glassTint: Color(0xFF8FE0B0),
+    glassTint: Color(0xFF2FB36A),
     ribs: 7,
+    sodaGlass: true,
   );
 
   /// Every jar the game can draw, by catalog id.
@@ -211,6 +214,10 @@ class JarSpec extends Equatable {
 
   /// Vertical ribs moulded into the body (art only).
   final int ribs;
+
+  /// Classic returnable-bottle details (art only): a bead under the lip
+  /// for a crown cap, ribs that run up the shoulder and a heavy base.
+  final bool sodaGlass;
 
   /// Capacity is fixed for every jar (D11).
   static const int layerCount = BottleGeometry.layerCount;
@@ -324,5 +331,6 @@ class JarSpec extends Equatable {
     corkRect,
     glassTint,
     ribs,
+    sodaGlass,
   ];
 }

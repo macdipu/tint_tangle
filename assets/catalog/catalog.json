@@ -192,6 +192,14 @@
       "sort": 40
     },
     {
+      "id": "cork.crown_red",
+      "slot": "cork",
+      "name": "store.cork.crown_red",
+      "price": {"currency": "coins", "amount": 350},
+      "unlock": [{"type": "coins"}],
+      "sort": 50
+    },
+    {
       "id": "pour.stream",
       "slot": "pour",
       "name": "store.pour.stream",

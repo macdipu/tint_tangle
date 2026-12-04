@@ -142,3 +142,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 19:36 · machine: chowdhury · branch: main@22e7ab7
 - **Summary:** Fizz Bottle jar and Crown Cap stopper (original soda-style, no brand); JarSpec glassTint and ribs
 - **Next:** M12 P5 sources; P0b cloud save needs the owner
+
+### 2026-12-04 19:43 · machine: chowdhury · branch: main@8528602
+- **Summary:** Fizz Bottle made more soda-like (green glass, bead, fluted shoulder, heavy base) plus Red Crown Cap
+- **Next:** M12 P5 sources; P0b cloud save needs the owner
