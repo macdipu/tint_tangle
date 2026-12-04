@@ -74,3 +74,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 10:48 · machine: chowdhury · branch: main@1fa4df6
 - **Summary:** Added store/economy/cloud-save/UI-kit design doc, ADR-0003, M9a and M12 on the board
 - **Next:** M8 follow-up (72 late levels), then M9a G0
+
+### 2026-12-04 11:33 · machine: chowdhury · branch: main@be88c5c
+- **Summary:** M8 late-level openings repaired (72 levels, 0 fallbacks); M9a G0 done: font, tokens, theme, feedback helper, vibration setting, GameRoute, banned-widget test
+- **Next:** M9a G1: UI kit widgets + asset_gen art + kit gallery

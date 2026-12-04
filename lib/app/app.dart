@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/router/app_router.dart';
-import 'package:tint_tangle/core/constants/palette.dart';
 import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
@@ -18,6 +17,7 @@ import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
+import 'package:tint_tangle/ui_kit/theme/game_theme.dart';
 
 class TintTangleApp extends StatelessWidget {
   const TintTangleApp({
@@ -90,14 +90,7 @@ class TintTangleApp extends StatelessWidget {
         child: MaterialApp.router(
           title: 'Tint Tangle',
           debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            brightness: Brightness.dark,
-            scaffoldBackgroundColor: TintPalette.backgroundBottom,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: TintPalette.uiPurple,
-              brightness: Brightness.dark,
-            ),
-          ),
+          theme: GameTheme.build(),
           routerConfig: appRouter,
           builder: (context, child) => _DailyRefresh(child: child!),
         ),

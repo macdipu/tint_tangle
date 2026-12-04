@@ -40,7 +40,7 @@ class _GamePageState extends State<GamePage> {
   @override
   void initState() {
     super.initState();
-    _audio.enabled = context.read<SettingsCubit>().state;
+    _audio.enabled = context.read<SettingsCubit>().state.soundOn;
     _data = _load(context.read<LevelRepository>());
   }
 

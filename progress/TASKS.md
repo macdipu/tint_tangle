@@ -100,7 +100,7 @@ Correctness (P1):
 
 ## M9a: Game look and feel (before M9; design: docs/design/store-and-economy.md §14, ADR-0003)
 **IN PROGRESS (chowdhury, 2026-12-04)**. Rule: no stock Material widgets in screens; everything from lib/ui_kit.
-- [ ] G0: bundled OFL font (from M10), colour tokens, text styles, sfx + haptic helper, GameRoute transitions, banned-widget test (warn)
+- [x] G0: Fredoka OFL font (4 static weights), colour tokens, text styles, GameTheme; GameFeedback (sfx + haptic, new vibration setting); fade-through-colour GameRoute on all routes; banned-widget test warn-only (15 hits in game, level select, settings, shop) (DONE 2026-12-04). Left for G1: GameFeedbackScope at app root; level-to-level transition
 - [ ] G1: UI kit: GameButton, RoundIconButton, GamePanel, GamePopup, GameSheet, GameToast, Coin/Star counters, StreakFlame, GameToggle, GameTabs, ProgressTube, RewardBurst, GameLoader, Ribbon/Badge/PriceTag/LockOverlay; art via asset_gen; goldens + widget tests; debug kit gallery
 - [ ] G2: restyle menu (lab scene, bobbing Play), level select (chapter shelves, auto-scroll), HUD, win sequence, settings, shop v1; snackbars -> GameToast; banned-widget test -> fail
 - [ ] Reduce motion setting; Semantics on kit widgets; 60 fps on low-end device

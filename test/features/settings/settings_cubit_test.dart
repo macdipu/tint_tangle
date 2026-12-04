@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 
@@ -6,12 +7,36 @@ void main() {
   test('sound starts on and the choice is saved', () async {
     final repo = FakeSettingsRepository();
     final cubit = SettingsCubit(repo);
-    expect(cubit.state, isTrue);
+    expect(cubit.state.soundOn, isTrue);
 
     await cubit.setSound(on: false);
-    expect(cubit.state, isFalse);
+    expect(cubit.state.soundOn, isFalse);
     expect(repo.soundOn, isFalse);
 
-    expect(SettingsCubit(repo).state, isFalse);
+    expect(SettingsCubit(repo).state.soundOn, isFalse);
+  });
+
+  test('vibration starts on and the choice is saved', () async {
+    final repo = FakeSettingsRepository();
+    final cubit = SettingsCubit(repo);
+    expect(cubit.state.vibrationOn, isTrue);
+
+    await cubit.setVibration(on: false);
+    expect(cubit.state, const SettingsState(soundOn: true, vibrationOn: false));
+    expect(repo.vibrationOn, isFalse);
+
+    expect(SettingsCubit(repo).state.vibrationOn, isFalse);
+  });
+
+  test('prefs: vibration defaults on and survives a restart', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = PrefsSettingsRepository(prefs);
+    expect(repo.vibrationOn, isTrue);
+    expect(repo.soundOn, isTrue);
+
+    await repo.saveVibrationOn(value: false);
+    expect(PrefsSettingsRepository(prefs).vibrationOn, isFalse);
+    expect(PrefsSettingsRepository(prefs).soundOn, isTrue);
   });
 }

@@ -16,9 +16,11 @@ import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
+import 'package:tint_tangle/ui_kit/theme/game_fonts.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  GameFonts.registerLicense();
   // Portrait only, upright (matches AndroidManifest and iOS Info.plist).
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   FlutterError.onError = (details) {

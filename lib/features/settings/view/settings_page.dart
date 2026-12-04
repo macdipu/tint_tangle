@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 
-/// Sound toggle and, where the law requires it, the ad privacy choices.
+/// Sound and vibration toggles and, where the law requires it, the ad
+/// privacy choices.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -19,12 +20,22 @@ class SettingsPage extends StatelessWidget {
       ),
       body: ListView(
         children: [
-          BlocBuilder<SettingsCubit, bool>(
-            builder: (context, soundOn) => SwitchListTile(
-              title: const Text('Sound'),
-              value: soundOn,
-              onChanged: (value) =>
-                  context.read<SettingsCubit>().setSound(on: value),
+          BlocBuilder<SettingsCubit, SettingsState>(
+            builder: (context, settings) => Column(
+              children: [
+                SwitchListTile(
+                  title: const Text('Sound'),
+                  value: settings.soundOn,
+                  onChanged: (value) =>
+                      context.read<SettingsCubit>().setSound(on: value),
+                ),
+                SwitchListTile(
+                  title: const Text('Vibration'),
+                  value: settings.vibrationOn,
+                  onChanged: (value) =>
+                      context.read<SettingsCubit>().setVibration(on: value),
+                ),
+              ],
             ),
           ),
           FutureBuilder<bool>(

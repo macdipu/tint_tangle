@@ -1,14 +1,25 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
+import 'package:tint_tangle/features/settings/cubit/settings_state.dart';
 
-/// Sound on/off. State is the current "sound on" flag.
-class SettingsCubit extends Cubit<bool> {
-  SettingsCubit(this._repo) : super(_repo.soundOn);
+export 'settings_state.dart';
+
+/// Sound and vibration on/off, saved as soon as they change.
+class SettingsCubit extends Cubit<SettingsState> {
+  SettingsCubit(this._repo)
+    : super(
+        SettingsState(soundOn: _repo.soundOn, vibrationOn: _repo.vibrationOn),
+      );
 
   final SettingsRepository _repo;
 
   Future<void> setSound({required bool on}) async {
-    emit(on);
+    emit(state.copyWith(soundOn: on));
     await _repo.saveSoundOn(value: on);
+  }
+
+  Future<void> setVibration({required bool on}) async {
+    emit(state.copyWith(vibrationOn: on));
+    await _repo.saveVibrationOn(value: on);
   }
 }
