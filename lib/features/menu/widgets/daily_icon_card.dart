@@ -15,6 +15,7 @@ class DailyIconCard extends StatefulWidget {
     this.base = 'round_gold',
     this.glowing = false,
     this.badge,
+    this.footer,
     this.size = 60,
     super.key,
   });
@@ -32,6 +33,9 @@ class DailyIconCard extends StatefulWidget {
   final String semanticLabel;
   final bool glowing;
   final String? badge;
+
+  /// Extra line under the status, such as the challenge streak flame.
+  final Widget? footer;
   final double size;
 
   @override
@@ -157,6 +161,7 @@ class _DailyIconCardState extends State<DailyIconCard>
                     : GameColors.textSecondary,
               ),
             ),
+            ?widget.footer,
           ],
         ),
       ),

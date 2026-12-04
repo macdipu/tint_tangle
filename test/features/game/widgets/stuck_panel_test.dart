@@ -69,4 +69,34 @@ void main() {
     expect(button(tester, '+1 Bottle').onPressed, isNull);
     expect(button(tester, 'Restart').onPressed, isNotNull);
   });
+
+  testWidgets('circling variant: softer text and a Keep trying close', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      h.wrap(
+        StuckPanel.circling(
+          canUndo: true,
+          canAddBottle: true,
+          coins: 500,
+          adReady: true,
+          onUndo: () => calls.add('undo'),
+          onAddBottle: () => calls.add('bottle'),
+          onRestart: () => calls.add('restart'),
+          onClose: () => calls.add('close'),
+        ),
+      ),
+    );
+    expect(find.widgetWithText(Ribbon, 'Going in circles?'), findsOneWidget);
+    expect(find.text('Same spots again. Try another way:'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Keep trying'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(calls, ['close']);
+  });
+
+  testWidgets('out-of-moves panel has no close button', (tester) async {
+    await tester.pumpWidget(h.wrap(panel()));
+    expect(find.bySemanticsLabel('Keep trying'), findsNothing);
+  });
 }

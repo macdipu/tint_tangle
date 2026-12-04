@@ -1,17 +1,20 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tint_tangle/core/config/app_info.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/settings/widgets/privacy_choices_button.dart';
+import 'package:tint_tangle/features/settings/widgets/privacy_policy_button.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
-/// Sound, vibration and motion toggles and, where the law requires it, the
-/// ad privacy choices.
+/// Sound, vibration and motion toggles, the privacy policy link, the app
+/// version and, where the law requires it, the ad privacy choices.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final version = context.read<AppInfo>().versionLabel;
     return GameScreen(
       title: 'Settings',
       onBack: () => context.go('/'),
@@ -60,6 +63,7 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
+          const PrivacyPolicyButton(),
           const PrivacyChoicesButton(),
           const SizedBox(height: 32),
           const Text(
@@ -67,6 +71,14 @@ class SettingsPage extends StatelessWidget {
             textAlign: TextAlign.center,
             style: GameTextStyles.heading,
           ),
+          if (version.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              version,
+              textAlign: TextAlign.center,
+              style: GameTextStyles.caption,
+            ),
+          ],
           const SizedBox(height: 4),
           const Text(
             'Coins have no real-world value.',

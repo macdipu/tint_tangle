@@ -21,6 +21,11 @@ class DailyState extends Equatable {
       ].reduce((a, b) => a > b ? a : b);
 
   bool get rewardAvailable => !clockMovedBack && todayKey > save.lastClaimKey;
+
+  /// The reward calendar should pop up by itself: a stamp is ready and it
+  /// has not popped up yet today.
+  bool get calendarPopupDue => rewardAvailable && save.lastPopupKey < todayKey;
+
   bool get challengeDone => clockMovedBack || save.lastChallengeKey >= todayKey;
 
   /// Rewarded-ad coin bonuses still available today.
@@ -76,6 +81,16 @@ class DailyCubit extends Cubit<DailyState> {
     await _repo.save(next);
     emit(DailyState(save: next, todayKey: state.todayKey));
     return coins;
+  }
+
+  /// Records that the reward calendar was shown today, so it does not pop
+  /// up by itself again until tomorrow.
+  Future<void> markCalendarShown() async {
+    await load();
+    if (state.todayKey <= state.save.lastPopupKey) return;
+    final next = state.save.copyWith(lastPopupKey: state.todayKey);
+    await _repo.save(next);
+    emit(DailyState(save: next, todayKey: state.todayKey));
   }
 
   /// Records one rewarded-ad bonus. Call only after the ad was watched.

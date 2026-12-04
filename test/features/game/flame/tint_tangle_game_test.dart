@@ -1,0 +1,172 @@
+import 'dart:ui';
+
+import 'package:flame_test/flame_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tint_engine/tint_engine.dart';
+import 'package:tint_tangle/data/repositories/level_repository.dart';
+import 'package:tint_tangle/data/repositories/settings_repository.dart';
+import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/features/game/flame/components/board_component.dart';
+import 'package:tint_tangle/features/game/flame/components/tutorial_hand_component.dart';
+import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
+import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
+import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
+import 'package:tint_tangle/services/audio/audio_service.dart';
+
+LevelBloc _tutorialBloc(int level) => LevelBloc(
+  level: LevelData(
+    number: level,
+    board: TutorialLevels.board(level)!,
+    par: level,
+  ),
+);
+
+TintTangleGame _game(
+  LevelBloc bloc, {
+  SettingsCubit? settings,
+  bool tutorialHand = true,
+}) => TintTangleGame(
+  bloc: bloc,
+  audio: NoopAudioService(),
+  settings: settings,
+  tutorialHand: tutorialHand,
+);
+
+/// Lets bloc events run, then advances the game.
+Future<void> _settle(TintTangleGame game, {double seconds = 0.1}) async {
+  await Future<void>.delayed(Duration.zero);
+  for (var t = 0.0; t < seconds; t += 1 / 60) {
+    game.update(1 / 60);
+  }
+  await Future<void>.delayed(Duration.zero);
+  game.update(0);
+}
+
+Iterable<TutorialHandComponent> _hands(TintTangleGame game) =>
+    game.descendants().whereType<TutorialHandComponent>();
+
+BoardComponent _board(TintTangleGame game) =>
+    game.descendants().whereType<BoardComponent>().single;
+
+void _render(TintTangleGame game) {
+  final recorder = PictureRecorder();
+  game.render(Canvas(recorder));
+  recorder.endRecording().dispose();
+}
+
+/// Plays [move] through taps and lets the pour animation finish.
+Future<void> _play(TintTangleGame game, Move move) async {
+  game.bloc
+    ..add(BottleTapped(move.from))
+    ..add(BottleTapped(move.to));
+  await _settle(game);
+  await _settle(game, seconds: PourTimeline.total + 0.2);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWithGame<TintTangleGame>(
+    'L1: hand shows the pour and is removed on win',
+    () => _game(_tutorialBloc(1)),
+    (game) async {
+      await _settle(game, seconds: 1);
+      final hand = _hands(game).single;
+      final move = hand.move!;
+      expect(hand.opacity, greaterThan(0));
+      _render(game);
+
+      await _play(game, move);
+      expect(game.bloc.state.status, LevelStatus.won);
+      expect(_hands(game), isEmpty);
+    },
+  );
+
+  testWithGame<TintTangleGame>(
+    'L2: hand hides during a pour and moves to the next move',
+    () => _game(_tutorialBloc(2)),
+    (game) async {
+      await _settle(game, seconds: 1);
+      final hand = _hands(game).single;
+      final first = hand.move!;
+
+      game.bloc
+        ..add(BottleTapped(first.from))
+        ..add(BottleTapped(first.to));
+      await _settle(game, seconds: 0.4);
+      expect(game.bloc.state.status, LevelStatus.animating);
+      expect(hand.opacity, lessThan(0.05));
+
+      await _settle(game, seconds: PourTimeline.total);
+      expect(game.bloc.state.status, LevelStatus.idle);
+      final second = hand.move!;
+      expect(second, isNot(first));
+      await _settle(game, seconds: 1);
+      expect(hand.opacity, greaterThan(0));
+
+      await _play(game, second);
+      expect(game.bloc.state.status, LevelStatus.won);
+      expect(_hands(game), isEmpty);
+    },
+  );
+
+  testWithGame<TintTangleGame>(
+    'picking up the source moves the hand to the target only',
+    () => _game(_tutorialBloc(2)),
+    (game) async {
+      await _settle(game, seconds: 1);
+      final hand = _hands(game).single;
+      final move = hand.move!;
+      game.bloc.add(BottleTapped(move.from));
+      await _settle(game, seconds: 0.6);
+      final target = _board(game).bottleAt(move.to)!;
+      expect(hand.position.x, closeTo(target.position.x, 0.5));
+    },
+  );
+
+  testWithGame<TintTangleGame>(
+    'no hand on generated levels or when not allowed',
+    () => _game(_tutorialBloc(1), tutorialHand: false),
+    (game) async {
+      await _settle(game);
+      expect(_hands(game), isEmpty);
+    },
+  );
+
+  testWithGame<TintTangleGame>(
+    'colour-blind toggle adds and removes symbols live',
+    () => _game(
+      _tutorialBloc(2),
+      settings: SettingsCubit(FakeSettingsRepository()),
+      tutorialHand: false,
+    ),
+    (game) async {
+      final settings = game.settings!;
+      int drawn() =>
+          _board(game).bottles.fold(0, (sum, b) => sum + b.symbolsDrawn);
+
+      await _settle(game);
+      _render(game);
+      expect(drawn(), 0);
+
+      await settings.setColourBlind(on: true);
+      await _settle(game);
+      _render(game);
+      // L2: [0,0,0,1], [1,1,1], [0] -> one symbol per layer.
+      expect(drawn(), 8);
+
+      // Symbols ride along while a pour is in flight.
+      game.bloc
+        ..add(const BottleTapped(0))
+        ..add(const BottleTapped(1));
+      await _settle(game, seconds: PourTimeline.approachDuration + 0.2);
+      _render(game);
+      expect(drawn(), greaterThan(0));
+
+      await settings.setColourBlind(on: false);
+      await _settle(game);
+      _render(game);
+      expect(drawn(), 0);
+    },
+  );
+}

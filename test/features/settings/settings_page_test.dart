@@ -2,12 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tint_tangle/core/config/app_info.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/settings/view/settings_page.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
+import 'package:tint_tangle/services/links/link_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Ads that say the law requires the privacy choices (EEA consent).
@@ -27,7 +29,12 @@ void main() {
   setUp(() => settings = SettingsCubit(FakeSettingsRepository()));
   tearDown(() => settings.close());
 
-  Future<void> pump(WidgetTester tester, {AdsService? ads}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    AdsService? ads,
+    AppInfo info = AppInfo.unknown,
+    LinkService? links,
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
@@ -40,8 +47,14 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      RepositoryProvider<AdsService>.value(
-        value: ads ?? FakeAdsService(),
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<AdsService>.value(value: ads ?? FakeAdsService()),
+          RepositoryProvider<AppInfo>.value(value: info),
+          RepositoryProvider<LinkService>.value(
+            value: links ?? FakeLinkService(),
+          ),
+        ],
         child: BlocProvider.value(
           value: settings,
           child: GameFeedbackScope(
@@ -118,5 +131,50 @@ void main() {
     await tester.tap(find.byType(GameBackButton));
     await tester.pumpAndSettle();
     expect(find.text('menu'), findsOneWidget);
+  });
+
+  testWidgets('no policy URL: no policy button, no version row', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('Privacy policy'), findsNothing);
+    expect(find.textContaining('Version'), findsNothing);
+  });
+
+  testWidgets('shows the version and opens the privacy policy', (tester) async {
+    final links = FakeLinkService();
+    await pump(
+      tester,
+      links: links,
+      info: const AppInfo(
+        version: '1.2.3',
+        buildNumber: '45',
+        privacyPolicyUrl: 'https://example.com/privacy',
+      ),
+    );
+
+    expect(find.text('Version 1.2.3 (45)'), findsOneWidget);
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    expect(links.opened, [Uri.parse('https://example.com/privacy')]);
+  });
+
+  testWidgets('a link that will not open says so', (tester) async {
+    await pump(
+      tester,
+      links: FakeLinkService(succeeds: false),
+      info: const AppInfo(
+        version: '1.0.0',
+        buildNumber: '1',
+        privacyPolicyUrl: 'https://example.com/privacy',
+      ),
+    );
+
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pump();
+    expect(find.text('Could not open the browser.'), findsOneWidget);
+    // Let the toast timer run out so the test ends clean.
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
   });
 }

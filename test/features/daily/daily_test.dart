@@ -18,6 +18,40 @@ void main() {
       expect(DailyRules.calendarReward(7), 20);
     });
 
+    group('calendarWeek', () {
+      const c = CalendarStamp.claimed;
+      const t = CalendarStamp.today;
+      const u = CalendarStamp.upcoming;
+
+      test('a new player starts on day 1', () {
+        expect(DailyRules.calendarWeek(0, ready: true), [t, u, u, u, u, u, u]);
+        expect(DailyRules.calendarWeek(0, ready: false), [u, u, u, u, u, u, u]);
+      });
+
+      test('mid-week: past days filled, today next', () {
+        expect(DailyRules.calendarWeek(3, ready: true), [c, c, c, t, u, u, u]);
+        // Collected today: the last stamp stays in view.
+        expect(DailyRules.calendarWeek(4, ready: false), [c, c, c, c, u, u, u]);
+      });
+
+      test('a finished week stays full until the next stamp', () {
+        expect(DailyRules.calendarWeek(7, ready: false), [c, c, c, c, c, c, c]);
+        expect(DailyRules.calendarWeek(7, ready: true), [t, u, u, u, u, u, u]);
+        expect(DailyRules.calendarWeek(13, ready: true), [c, c, c, c, c, c, t]);
+      });
+
+      test('today pays the reward under its bottle', () {
+        for (var count = 0; count < 15; count++) {
+          final week = DailyRules.calendarWeek(count, ready: true);
+          expect(
+            DailyRules.calendarRewards[week.indexOf(t)],
+            DailyRules.calendarReward(count),
+          );
+          expect(week.where((s) => s == t), hasLength(1));
+        }
+      });
+    });
+
     test('challenge is the same on a given day and solvable', () {
       final day = DateTime(2026, 12, 6); // Sunday: biggest puzzle
       final a = DailyRules.challengeLevel(day);
@@ -57,6 +91,22 @@ void main() {
       expect(await cubit.claimReward(), 0);
       now = DateTime(2026, 12, 5);
       expect(await cubit.claimReward(), 30);
+    });
+
+    test('calendar pops up by itself once a day, only when ready', () async {
+      await cubit.load();
+      expect(cubit.state.calendarPopupDue, isTrue);
+      await cubit.markCalendarShown();
+      expect(cubit.state.calendarPopupDue, isFalse);
+      expect(repo.saved.lastPopupKey, 20261204);
+      // Claiming keeps the mark; nothing is due after the claim anyway.
+      await cubit.claimReward();
+      expect(repo.saved.lastPopupKey, 20261204);
+      now = DateTime(2026, 12, 5);
+      await cubit.load();
+      expect(cubit.state.calendarPopupDue, isTrue);
+      await cubit.claimReward();
+      expect(cubit.state.calendarPopupDue, isFalse);
     });
 
     test('skipping days does not reset the calendar', () async {

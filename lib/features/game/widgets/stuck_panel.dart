@@ -5,6 +5,9 @@ import 'package:tint_tangle/ui_kit/ui_kit.dart';
 /// "Out of moves?" sheet: the ways out of a stuck board. +Bottle shows its
 /// coin price, or an ad badge when the player is short of coins and an ad
 /// is ready; what a press costs is still decided by the bloc.
+///
+/// [StuckPanel.circling] is the softer version for a player going round in
+/// circles: same ways out, plus a close X to keep trying.
 class StuckPanel extends StatelessWidget {
   const StuckPanel({
     required this.canUndo,
@@ -14,8 +17,24 @@ class StuckPanel extends StatelessWidget {
     required this.onUndo,
     required this.onAddBottle,
     required this.onRestart,
+    this.title = 'Out of moves?',
+    this.message = 'No pour left. Pick a way out:',
+    this.onClose,
     super.key,
   });
+
+  const StuckPanel.circling({
+    required this.canUndo,
+    required this.canAddBottle,
+    required this.coins,
+    required this.adReady,
+    required this.onUndo,
+    required this.onAddBottle,
+    required this.onRestart,
+    required VoidCallback this.onClose,
+    super.key,
+  }) : title = 'Going in circles?',
+       message = 'Same spots again. Try another way:';
 
   final bool canUndo;
   final bool canAddBottle;
@@ -26,19 +45,27 @@ class StuckPanel extends StatelessWidget {
   final VoidCallback onUndo;
   final VoidCallback onAddBottle;
   final VoidCallback onRestart;
+  final String title;
+  final String message;
+
+  /// Shows a close X that calls this (the player wants to keep trying).
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
     final affordable = coins >= CoinRules.extraBottlePrice;
     final viaAd = !affordable && adReady;
     return GameSheet(
-      title: 'Out of moves?',
+      title: title,
       maxWidth: 420,
+      showClose: onClose != null,
+      onClose: onClose,
+      closeLabel: 'Keep trying',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'No pour left. Pick a way out:',
+          Text(
+            message,
             textAlign: TextAlign.center,
             style: GameTextStyles.body,
           ),

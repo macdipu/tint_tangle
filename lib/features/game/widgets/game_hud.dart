@@ -2,16 +2,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/features/game/widgets/pause_button.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
-/// Top of the game screen: menu button, level ribbon with the move count,
+/// Top of the game screen: pause button, level ribbon with the move count,
 /// and the coin counter that won coins fly into.
 class GameHud extends StatelessWidget {
-  const GameHud({required this.coinTarget, required this.onMenu, super.key});
+  const GameHud({required this.coinTarget, required this.onPause, super.key});
 
   /// Handed to the [CoinCounter] so the win panel can aim its coins here.
   final RewardTarget coinTarget;
-  final VoidCallback onMenu;
+
+  /// Opens the pause sheet.
+  final VoidCallback onPause;
 
   @override
   Widget build(BuildContext context) {
@@ -21,12 +24,7 @@ class GameHud extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          RoundIconButton(
-            icon: 'icon_settings',
-            size: 48,
-            semanticLabel: 'Menu',
-            onPressed: onMenu,
-          ),
+          PauseButton(onPressed: onPause),
           Expanded(
             child: BlocBuilder<LevelBloc, LevelPlayState>(
               buildWhen: (a, b) =>

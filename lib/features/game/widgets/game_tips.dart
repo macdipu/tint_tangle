@@ -1,0 +1,96 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
+import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/ui_kit/ui_kit.dart';
+
+/// One-time tips about the helpers, each shown once per install as an info
+/// toast: the hint the first time it is affordable during play (or used),
+/// the extra bottle the first time it is offered (stuck or circling sheet)
+/// or used. Never on the tutorial levels, never over the win panel.
+class GameTips extends StatefulWidget {
+  const GameTips({required this.child, super.key});
+
+  static const hintTip = 'first_hint';
+  static const bottleTip = 'first_bottle';
+
+  static const hintMessage = 'Stuck? A hint shows one good pour';
+  static const bottleMessage = 'An extra empty bottle gives you room';
+
+  /// Levels 1-2 teach by hand pointer; tips would talk over it.
+  static const tutorialLevels = {1, 2};
+
+  final Widget child;
+
+  @override
+  State<GameTips> createState() => _GameTipsState();
+}
+
+class _GameTipsState extends State<GameTips> {
+  /// A tip from this level is (or may still be) on screen.
+  bool _showing = false;
+
+  /// State seen last, to spot what changed.
+  late LevelPlayState _last;
+
+  @override
+  void initState() {
+    super.initState();
+    _last = context.read<LevelBloc>().state;
+  }
+
+  static bool _bottleOffered(LevelPlayState a, LevelPlayState b) =>
+      b.extraBottlesUsed > a.extraBottlesUsed ||
+      (b.canAddBottle &&
+          ((!a.circling && b.circling) ||
+              (a.status != LevelStatus.stuck &&
+                  b.status == LevelStatus.stuck)));
+
+  static bool _hintMoment(LevelPlayState a, LevelPlayState b) =>
+      b.hintsUsed > a.hintsUsed || b.moves > a.moves;
+
+  void _onChange(BuildContext context, LevelPlayState a, LevelPlayState b) {
+    if (!a.isWon && b.isWon) {
+      // The win panel owns the screen.
+      if (_showing) GameToast.hide(context);
+      _showing = false;
+      return;
+    }
+    if (b.isWon || GameTips.tutorialLevels.contains(b.levelNumber)) return;
+    if (_bottleOffered(a, b)) {
+      _show(context, GameTips.bottleTip, GameTips.bottleMessage);
+    } else if (_hintMoment(a, b)) {
+      final affordable =
+          context.read<EconomyCubit>().state >= CoinRules.hintPrice;
+      if (b.hintsUsed > a.hintsUsed || affordable) {
+        _show(context, GameTips.hintTip, GameTips.hintMessage);
+      }
+    }
+  }
+
+  void _show(BuildContext context, String id, String message) {
+    final tips = context.read<TipsRepository>();
+    if (tips.seen(id)) return;
+    // Only count it as seen if a host actually showed it.
+    if (GameToast.show(context, message: message)) {
+      _showing = true;
+      unawaited(tips.markSeen(id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<LevelBloc, LevelPlayState>(
+      listener: (context, s) {
+        final previous = _last;
+        _last = s;
+        _onChange(context, previous, s);
+      },
+      child: widget.child,
+    );
+  }
+}

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
+import 'package:tint_tangle/features/daily/widgets/daily_reward_popup.dart';
 import 'package:tint_tangle/features/menu/widgets/daily_icon_card.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_bob.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
@@ -65,19 +66,29 @@ void main() {
     });
   }
 
-  testWidgets('daily gift: collect flies coins in, then counts down', (
+  testWidgets('daily gift: the card opens the calendar, collect pays', (
     tester,
   ) async {
-    final h = MenuHarness()..clearLevels(DailyRules.calendarUnlockLevel);
+    final h = MenuHarness()
+      ..clearLevels(DailyRules.calendarUnlockLevel)
+      ..calendarShownToday();
     await h.pump(tester);
 
     expect(find.text('Daily gift'), findsOneWidget);
     expect(find.text('Challenge'), findsNothing);
     expect(find.text('+20'), findsOneWidget);
+    expect(find.byType(DailyRewardPopup), findsNothing);
 
     await tester.tap(find.text('Daily gift'));
-    await tester.pump();
     await _settle(tester);
+    expect(find.byType(DailyRewardPopup), findsOneWidget);
+    expect(h.economy.state, 100);
+
+    await tester.tap(find.text('Collect +20'));
+    await _settle(tester);
+    await _settle(tester);
+
+    expect(find.byType(DailyRewardPopup), findsNothing);
 
     expect(h.economy.state, 120);
     expect(h.dailyRepo.saved.claimCount, 1);
@@ -95,22 +106,29 @@ void main() {
     h.dailyRepo.saved = const DailySave(lastClaimKey: 20261204, claimCount: 1);
     await h.pump(tester);
     expect(find.text('1m'), findsOneWidget);
+    expect(find.byType(DailyRewardPopup), findsNothing);
 
     h.now = DateTime(2026, 12, 5, 0, 0, 20);
     await tester.pump(const Duration(seconds: 30));
     await tester.pump();
 
-    expect(find.text('+30'), findsOneWidget);
+    final card = find.byType(DailyIconCard);
     expect(
-      tester.widget<DailyIconCard>(find.byType(DailyIconCard)).glowing,
-      isTrue,
+      find.descendant(of: card, matching: find.text('+30')),
+      findsOneWidget,
     );
+    expect(tester.widget<DailyIconCard>(card).glowing, isTrue);
+    // The new day's stamp pops the calendar up by itself.
+    await _settle(tester);
+    expect(find.text('Collect +30'), findsOneWidget);
   });
 
   testWidgets('daily challenge card opens the challenge when ready', (
     tester,
   ) async {
-    final h = MenuHarness()..clearLevels(DailyRules.challengeUnlockLevel);
+    final h = MenuHarness()
+      ..clearLevels(DailyRules.challengeUnlockLevel)
+      ..calendarShownToday();
     await h.pump(tester);
 
     expect(find.text('Daily gift'), findsOneWidget);
@@ -128,6 +146,7 @@ void main() {
       lastChallengeKey: 20261204,
       challengeStreak: 4,
     );
+    h.calendarShownToday();
     await h.pump(tester);
 
     final challenge = tester.widget<DailyIconCard>(
@@ -135,7 +154,9 @@ void main() {
     );
     expect(challenge.onPressed, isNull);
     expect(challenge.status, '5h 30m');
-    expect(tester.widget<StreakFlame>(find.byType(StreakFlame)).days, 4);
+    // In the top bar and on the challenge card.
+    final flames = tester.widgetList<StreakFlame>(find.byType(StreakFlame));
+    expect(flames.map((f) => f.days), [4, 4]);
 
     await tester.tap(find.text('Challenge'), warnIfMissed: false);
     await _settle(tester);
@@ -143,7 +164,9 @@ void main() {
   });
 
   testWidgets('reduced motion: the Play button holds still', (tester) async {
-    final h = MenuHarness()..clearLevels(DailyRules.challengeUnlockLevel);
+    final h = MenuHarness()
+      ..clearLevels(DailyRules.challengeUnlockLevel)
+      ..calendarShownToday();
     await h.pump(tester, reduceMotion: true);
     await tester.pumpAndSettle();
 

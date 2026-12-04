@@ -48,7 +48,7 @@ First release: 300 levels, Daily Challenge, daily rewards, shop and Calm Hour.
 7. Daily Challenge button on menu (after level 15)
 
 ## Pre-launch checklist
-- [ ] Privacy policy hosted at a public URL and added in Play Console
+- [ ] Privacy policy hosted at a public URL, added in Play Console and set as PRIVACY_POLICY_URL in config/prod.json (Settings shows the link; build_release.sh refuses a build without it)
 - [ ] Data safety and content rating forms filled (PLAY_DATA_SAFETY.md)
 - [ ] Real AdMob ids in config/prod.json: ADMOB_APP_ID, ADMOB_REWARDED_ANDROID, ADMOB_INTERSTITIAL_ANDROID (build_release.sh refuses sample ids)
 - [ ] Upload keystore created, android/key.properties filled, backup kept safe

@@ -11,6 +11,7 @@ import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
+import 'package:tint_tangle/services/audio/music_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Builds the whole app with fakes, so wiring at the root (blocs, kit
@@ -33,6 +34,7 @@ void main() {
         analytics: FakeAnalyticsService(),
         settings: FakeSettingsRepository(),
         tips: FakeTipsRepository(),
+        music: FakeMusicService(),
       ),
     );
     await tester.pump(const Duration(seconds: 1));

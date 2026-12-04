@@ -7,6 +7,7 @@ import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
+import 'package:tint_tangle/features/game/flame/render/symbol_renderer.dart';
 
 typedef _G = BottleGeometry;
 
@@ -20,6 +21,7 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     required this.renderer,
     required this.onTap,
     required this.layers,
+    this.symbols,
   }) : super(
          size: Vector2(_G.designSize.width, _G.designSize.height),
          anchor: const Anchor(0.5, _G.neckTop / 640),
@@ -33,6 +35,15 @@ class BottleComponent extends PositionComponent with TapCallbacks {
   final Sprite front;
   final LiquidRenderer renderer;
   final void Function(int index) onTap;
+
+  /// Colour-blind symbols, drawn over the glass when [showSymbols] is on.
+  final SymbolRenderer? symbols;
+
+  /// Set by the board from the colour-blind setting.
+  bool showSymbols = false;
+
+  /// Symbols drawn in the last frame (for tests).
+  int symbolsDrawn = 0;
 
   /// Liquid runs bottom to top. Mutated in place while pouring.
   List<LiquidLayer> layers;
@@ -173,6 +184,13 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     back.render(canvas, size: size, overridePaint: _spritePaint);
     renderer.paint(canvas, layers, counterRotation: -angle);
     front.render(canvas, size: size, overridePaint: _spritePaint);
+    final symbols = this.symbols;
+    if (showSymbols && symbols != null) {
+      symbols.paint(canvas, layers, counterRotation: -angle);
+      symbolsDrawn = symbols.lastDrawn;
+    } else {
+      symbolsDrawn = 0;
+    }
     if (highlighted) {
       _hintRing.color = Color.fromRGBO(255, 222, 120, 0.6 + 0.4 * pulse);
       canvas.drawPath(_glass, _hintRing);

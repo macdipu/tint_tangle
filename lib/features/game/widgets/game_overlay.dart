@@ -11,7 +11,8 @@ import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Dims the board and shows the win panel (popping in) or the stuck sheet
-/// (sliding up) when the level ends either way; nothing otherwise.
+/// (sliding up) when the level ends either way, or the softer "Going in
+/// circles?" sheet when the player is looping; nothing otherwise.
 class GameOverlay extends StatelessWidget {
   const GameOverlay({
     required this.reward,
@@ -37,9 +38,13 @@ class GameOverlay extends StatelessWidget {
           a.status != b.status ||
           a.stars != b.stars ||
           a.canUndo != b.canUndo ||
-          a.canAddBottle != b.canAddBottle,
+          a.canAddBottle != b.canAddBottle ||
+          a.circling != b.circling,
       builder: (context, s) {
-        if (s.status != LevelStatus.won && s.status != LevelStatus.stuck) {
+        final circling = s.circling && s.status == LevelStatus.idle;
+        if (s.status != LevelStatus.won &&
+            s.status != LevelStatus.stuck &&
+            !circling) {
           return const SizedBox.shrink();
         }
         final Widget content;
@@ -69,15 +74,35 @@ class GameOverlay extends StatelessWidget {
             child: SlideUp(
               child: ListenableBuilder(
                 listenable: ads.readiness,
-                builder: (context, _) => StuckPanel(
-                  canUndo: s.canUndo,
-                  canAddBottle: s.canAddBottle,
-                  coins: context.select<EconomyCubit, int>((c) => c.state),
-                  adReady: ads.isReady(AdPlacement.freeHelper),
-                  onUndo: () => bloc.add(const UndoPressed()),
-                  onAddBottle: () => bloc.add(const ExtraBottlePressed()),
-                  onRestart: () => bloc.add(const RestartPressed()),
-                ),
+                builder: (context, _) {
+                  final coins = context.select<EconomyCubit, int>(
+                    (c) => c.state,
+                  );
+                  final adReady = ads.isReady(AdPlacement.freeHelper);
+                  void undo() => bloc.add(const UndoPressed());
+                  void addBottle() => bloc.add(const ExtraBottlePressed());
+                  void restart() => bloc.add(const RestartPressed());
+                  return circling
+                      ? StuckPanel.circling(
+                          canUndo: s.canUndo,
+                          canAddBottle: s.canAddBottle,
+                          coins: coins,
+                          adReady: adReady,
+                          onUndo: undo,
+                          onAddBottle: addBottle,
+                          onRestart: restart,
+                          onClose: () => bloc.add(const CirclingDismissed()),
+                        )
+                      : StuckPanel(
+                          canUndo: s.canUndo,
+                          canAddBottle: s.canAddBottle,
+                          coins: coins,
+                          adReady: adReady,
+                          onUndo: undo,
+                          onAddBottle: addBottle,
+                          onRestart: restart,
+                        );
+                },
               ),
             ),
           );

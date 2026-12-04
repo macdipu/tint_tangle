@@ -6,6 +6,7 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/helper_wallet.dart';
+import 'package:tint_tangle/features/game/bloc/loop_detector.dart';
 
 part 'level_event.dart';
 part 'level_state.dart';
@@ -21,7 +22,9 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     this.solver = const Solver(maxNodes: 30000),
     this.wallet = const FreeWallet(),
     HintFinder? findHint,
-  }) : super(LevelPlayState.start(level)) {
+    LoopDetector? loops,
+  }) : _loops = loops ?? LoopDetector(level.board.canonicalKey),
+       super(LevelPlayState.start(level)) {
     // The solver can take a while on big boards: keep it off the UI thread.
     // Copy to a local so the isolate closure does not capture the bloc.
     final hintSolver = solver;
@@ -33,7 +36,11 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     on<RestartPressed>(_onRestart);
     on<ExtraBottlePressed>(_onExtraBottle);
     on<HintPressed>(_onHint);
+    on<CirclingDismissed>(_onCirclingDismissed);
   }
+
+  /// Watches the current attempt for no-progress loops.
+  final LoopDetector _loops;
 
   /// Free undos per level (SRS FR-11, LEVEL_PLAN section 5.1).
   static const maxUndos = 5;
@@ -117,12 +124,29 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     Emitter<LevelPlayState> emit,
   ) {
     if (state.status != LevelStatus.animating) return;
-    emit(_settle(state.copyWith(pendingMove: () => null)));
+    final next = _settle(state.copyWith(pendingMove: () => null));
+    final key = next.board.canonicalKey;
+    // A dead end or a win says it all; loops only matter while play goes on.
+    if (_loops.visit(key) && next.status == LevelStatus.idle) {
+      // Start counting afresh so the sheet does not come straight back.
+      _loops.reset(key);
+      emit(next.copyWith(circling: true));
+      return;
+    }
+    emit(next);
+  }
+
+  void _onCirclingDismissed(
+    CirclingDismissed event,
+    Emitter<LevelPlayState> emit,
+  ) {
+    if (state.circling) emit(state.copyWith(circling: false));
   }
 
   void _onUndo(UndoPressed event, Emitter<LevelPlayState> emit) {
     if (!state.canUndo || state.status == LevelStatus.animating) return;
     final last = state.history.last;
+    _loops.leave(state.board.canonicalKey);
     emit(
       _settle(
         state.copyWith(
@@ -133,6 +157,7 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
           hint: () => null,
           pendingMove: () => null,
           status: LevelStatus.idle,
+          circling: false,
         ),
       ),
     );
@@ -146,6 +171,7 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     for (var i = 0; i < state.extraBottlesUsed; i++) {
       board = board.withExtraBottle();
     }
+    _loops.reset(board.canonicalKey);
     emit(
       LevelPlayState(
         levelNumber: state.levelNumber,
@@ -181,13 +207,17 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
         if (!event.free) await wallet.refund(price);
         return;
       }
+      final board = state.board.withExtraBottle();
+      // A new bottle opens new positions: the old loop no longer applies.
+      _loops.reset(board.canonicalKey);
       emit(
         state.copyWith(
-          board: state.board.withExtraBottle(),
+          board: board,
           extraBottlesUsed: state.extraBottlesUsed + 1,
           selected: () => null,
           hint: () => null,
           status: LevelStatus.idle,
+          circling: false,
           helperResult: () => _result(
             kind,
             event.free ? HelperOutcome.paidAd : HelperOutcome.paidCoins,
@@ -238,6 +268,7 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
           hint: () => move,
           hintsUsed: state.hintsUsed + 1,
           selected: () => null,
+          circling: false,
           helperResult: () => _result(
             kind,
             event.free ? HelperOutcome.paidAd : HelperOutcome.paidCoins,

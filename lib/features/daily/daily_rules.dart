@@ -21,6 +21,30 @@ abstract final class DailyRules {
   static int calendarReward(int claimCount) =>
       calendarRewards[claimCount % calendarRewards.length];
 
+  /// The 7 stamps of the calendar week to show after [claimCount] claims.
+  ///
+  /// When [ready] today is the next stamp. Otherwise the last stamp taken
+  /// stays in view, so a just-finished week still shows all 7 filled until
+  /// tomorrow. Missing days never empty a stamp (nothing is taken away).
+  static List<CalendarStamp> calendarWeek(
+    int claimCount, {
+    required bool ready,
+  }) {
+    final n = calendarRewards.length;
+    final today = ready ? claimCount % n : -1;
+    final lastClaimed = ready
+        ? today - 1
+        : (claimCount == 0 ? -1 : (claimCount - 1) % n);
+    return List.generate(
+      n,
+      (i) => i <= lastClaimed
+          ? CalendarStamp.claimed
+          : i == today
+          ? CalendarStamp.today
+          : CalendarStamp.upcoming,
+    );
+  }
+
   /// Local calendar day as yyyymmdd.
   static int dateKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 
@@ -70,4 +94,16 @@ abstract final class DailyRules {
         : found;
     return LevelData(number: 0, board: state, par: par);
   }
+}
+
+/// One day on the 7-day reward calendar.
+enum CalendarStamp {
+  /// Already collected.
+  claimed,
+
+  /// Ready to collect now.
+  today,
+
+  /// A later day of the week.
+  upcoming,
 }

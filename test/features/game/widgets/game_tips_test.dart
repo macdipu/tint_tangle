@@ -1,0 +1,96 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
+import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/features/game/widgets/game_tips.dart';
+import 'package:tint_tangle/ui_kit/ui_kit.dart';
+
+import 'game_harness.dart';
+
+void main() {
+  late GameHarness h;
+  late FakeTipsRepository tips;
+
+  setUp(() => tips = FakeTipsRepository());
+  tearDown(() => h.dispose());
+
+  Future<void> pump(
+    WidgetTester tester, {
+    int coins = 500,
+    int level = 7,
+  }) async {
+    h = GameHarness(coins: coins);
+    await h.load();
+    await tester.pumpWidget(
+      h.wrap(
+        RepositoryProvider<TipsRepository>.value(
+          value: tips,
+          child: const GameToastHost(child: GameTips(child: SizedBox.expand())),
+        ),
+        level: puzzle(number: level),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Future<void> pour(WidgetTester tester, int from, int to) async {
+    h.bloc!
+      ..add(BottleTapped(from))
+      ..add(BottleTapped(to))
+      ..add(const PourAnimationFinished());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
+  /// Lets the toast time out so no timer outlives the test.
+  Future<void> drain(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('first pour with an affordable hint shows the hint tip once', (
+    tester,
+  ) async {
+    await pump(tester);
+    await pour(tester, 0, 2);
+
+    expect(find.text(GameTips.hintMessage), findsOneWidget);
+    expect(tips.seen(GameTips.hintTip), isTrue);
+    await drain(tester);
+
+    await pour(tester, 1, 2);
+    expect(find.text(GameTips.hintMessage), findsNothing);
+    await drain(tester);
+  });
+
+  testWidgets('no hint tip while the hint is not affordable', (tester) async {
+    await pump(tester, coins: CoinRules.hintPrice - 1);
+    await pour(tester, 0, 2);
+
+    expect(find.text(GameTips.hintMessage), findsNothing);
+    expect(tips.seen(GameTips.hintTip), isFalse);
+    await drain(tester);
+  });
+
+  testWidgets('tutorial levels get no tips', (tester) async {
+    await pump(tester, level: 1);
+    await pour(tester, 0, 2);
+
+    expect(find.byType(GameToast), findsNothing);
+    expect(tips.seenIds, isEmpty);
+    await drain(tester);
+  });
+
+  testWidgets('using an extra bottle shows the bottle tip', (tester) async {
+    await pump(tester);
+    h.bloc!.add(const ExtraBottlePressed(free: true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text(GameTips.bottleMessage), findsOneWidget);
+    expect(tips.seen(GameTips.bottleTip), isTrue);
+    await drain(tester);
+  });
+}

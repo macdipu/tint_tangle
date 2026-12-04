@@ -22,7 +22,9 @@ void main() {
     tester,
   ) async {
     await h.load();
-    await tester.pumpWidget(h.wrap(GameHud(coinTarget: target, onMenu: () {})));
+    await tester.pumpWidget(
+      h.wrap(GameHud(coinTarget: target, onPause: () {})),
+    );
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(Ribbon, 'Level 7'), findsOneWidget);
@@ -36,23 +38,23 @@ void main() {
   testWidgets('Daily Challenge shows a Daily ribbon', (tester) async {
     await tester.pumpWidget(
       h.wrap(
-        GameHud(coinTarget: target, onMenu: () {}),
+        GameHud(coinTarget: target, onPause: () {}),
         level: puzzle(number: 0),
       ),
     );
     expect(find.widgetWithText(Ribbon, 'Daily'), findsOneWidget);
   });
 
-  testWidgets('menu button answers the tap and calls back once', (
+  testWidgets('pause button answers the tap and calls back once', (
     tester,
   ) async {
-    var menus = 0;
+    var pauses = 0;
     await tester.pumpWidget(
-      h.wrap(GameHud(coinTarget: target, onMenu: () => menus++)),
+      h.wrap(GameHud(coinTarget: target, onPause: () => pauses++)),
     );
-    await tester.tap(find.bySemanticsLabel('Menu'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
-    expect(menus, 1);
+    expect(pauses, 1);
     expect(h.haptics.lightCount, 1);
   });
 }

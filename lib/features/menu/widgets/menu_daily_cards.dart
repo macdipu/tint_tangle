@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
+import 'package:tint_tangle/features/daily/widgets/daily_reward_popup.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/widgets/daily_countdown.dart';
 import 'package:tint_tangle/features/menu/widgets/daily_icon_card.dart';
+import 'package:tint_tangle/features/menu/widgets/menu_streak.dart';
 import 'package:tint_tangle/ui_kit/rewards/reward_art.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
@@ -18,11 +21,18 @@ import 'package:tint_tangle/ui_kit/ui_kit.dart';
 /// Ready cards glow; collected or done ones grey out and count down to
 /// midnight. When the day turns while the menu is open, the daily state is
 /// reloaded so the cards light up again without leaving the screen.
+///
+/// The gift card opens the reward calendar popup, which also opens by
+/// itself once a day when a stamp is ready and the menu is on top. The
+/// first time the gift unlocks, a one-time tip explains it.
 class MenuDailyCards extends StatefulWidget {
   const MenuDailyCards({this.clock = DateTime.now, super.key});
 
   /// Wall clock for the countdown; tests pass a fixed one.
   final DateTime Function() clock;
+
+  /// [TipsRepository] id of the one-time "daily unlocked" tip.
+  static const unlockTip = 'daily_unlock';
 
   @override
   State<MenuDailyCards> createState() => _MenuDailyCardsState();
@@ -32,9 +42,10 @@ class _MenuDailyCardsState extends State<MenuDailyCards> {
   // Minute resolution on screen, so a slow tick is plenty.
   static const _tick = Duration(seconds: 30);
 
-  final GlobalKey _giftKey = GlobalKey(debugLabel: 'daily gift');
   Timer? _timer;
   int _reloadedFor = 0;
+  bool _popupOpen = false;
+  bool _checkScheduled = false;
 
   @override
   void initState() {
@@ -60,31 +71,50 @@ class _MenuDailyCardsState extends State<MenuDailyCards> {
     setState(() {});
   }
 
-  Future<void> _collectGift() async {
-    // Read the economy before the await: the claim is saved by then, so the
-    // coins must be paid even if the menu closed in the meantime.
+  /// Runs after each build: state can arrive late (cubits load async, the
+  /// day turns, the player comes back from another page), so the auto
+  /// popup and the tip are checked whenever the cards rebuild.
+  void _scheduleCheck() {
+    if (_checkScheduled) return;
+    _checkScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkScheduled = false;
+      _checkArrivals();
+    });
+  }
+
+  void _checkArrivals() {
+    if (!mounted || _popupOpen) return;
+    // Only over the menu itself, never over a page pushed on top of it.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final cleared = context.read<ProgressCubit>().state.nextLevel - 1;
+    if (cleared < DailyRules.calendarUnlockLevel) return;
+    final daily = context.read<DailyCubit>().state;
+    if (daily.todayKey == 0) return;
+
+    final tips = context.read<TipsRepository>();
+    if (!tips.seen(MenuDailyCards.unlockTip) &&
+        GameToast.show(
+          context,
+          message: 'Daily gift unlocked! Collect free coins once a day.',
+          duration: const Duration(seconds: 4),
+        )) {
+      unawaited(tips.markSeen(MenuDailyCards.unlockTip));
+    }
+    if (daily.calendarPopupDue) unawaited(_openGift());
+  }
+
+  Future<void> _openGift() async {
+    if (_popupOpen) return;
+    _popupOpen = true;
+    final daily = context.read<DailyCubit>();
     final economy = context.read<EconomyCubit>();
-    final coins = await context.read<DailyCubit>().claimReward();
-    if (!mounted) {
-      await economy.earn(coins);
-      return;
+    // Saved before the popup shows, so it cannot race a claim's save.
+    await daily.markCalendarShown();
+    if (mounted) {
+      await showDailyRewardPopup(context, daily: daily, economy: economy);
     }
-    if (coins > 0) {
-      final box = _giftKey.currentContext?.findRenderObject();
-      if (box is RenderBox && box.hasSize) {
-        // Fly first: the counter holds the amount back, then counts up as
-        // each coin lands instead of jumping to the new balance.
-        unawaited(
-          RewardBurst.show(
-            context,
-            kind: RewardKind.coin,
-            amount: coins,
-            from: box.localToGlobal(Offset.zero) & box.size,
-          ),
-        );
-      }
-    }
-    await economy.earn(coins);
+    _popupOpen = false;
   }
 
   @override
@@ -93,30 +123,34 @@ class _MenuDailyCardsState extends State<MenuDailyCards> {
       (c) => c.state.nextLevel - 1,
     );
     final daily = context.watch<DailyCubit>().state;
+    // Depending on it rebuilds the cards (and re-runs the checks) when the
+    // menu comes back on top.
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
     final showGift = cleared >= DailyRules.calendarUnlockLevel;
     final showChallenge = cleared >= DailyRules.challengeUnlockLevel;
     if (!showGift && !showChallenge) return const SizedBox.shrink();
+    if (onTop) _scheduleCheck();
 
     final wait = DailyCountdown.label(
       DailyCountdown.untilTomorrow(widget.clock()),
     );
     final giftReady = daily.rewardAvailable;
     final challengeReady = !daily.challengeDone;
+    final streak = MenuStreak.days(daily);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showGift)
           DailyIconCard(
-            key: _giftKey,
             art: RewardArt.coin,
             title: 'Daily gift',
             status: giftReady ? '+${daily.nextReward}' : wait,
             glowing: giftReady,
             badge: giftReady ? '!' : null,
             semanticLabel: giftReady
-                ? 'Collect daily gift, ${daily.nextReward} coins'
+                ? 'Open daily gift, ${daily.nextReward} coins'
                 : 'Daily gift collected, next in $wait',
-            onPressed: giftReady ? _collectGift : null,
+            onPressed: giftReady ? _openGift : null,
           ),
         if (showGift && showChallenge) const SizedBox(height: 14),
         if (showChallenge)
@@ -129,9 +163,16 @@ class _MenuDailyCardsState extends State<MenuDailyCards> {
             badge: challengeReady ? '!' : null,
             semanticLabel: challengeReady
                 ? 'Play Daily Challenge, '
-                      '${DailyRules.challengeReward} coins'
-                : 'Daily Challenge done, next in $wait',
+                      '${DailyRules.challengeReward} coins, '
+                      '$streak day streak'
+                : 'Daily Challenge done, next in $wait, '
+                      '$streak day streak',
             onPressed: challengeReady ? () => context.go('/daily') : null,
+            footer: StreakFlame(
+              days: streak,
+              size: 18,
+              label: 'Challenge streak',
+            ),
           ),
       ],
     );

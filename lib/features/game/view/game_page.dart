@@ -16,6 +16,8 @@ import 'package:tint_tangle/features/game/widgets/game_hud.dart';
 import 'package:tint_tangle/features/game/widgets/game_load_error_view.dart';
 import 'package:tint_tangle/features/game/widgets/game_loading_view.dart';
 import 'package:tint_tangle/features/game/widgets/game_overlay.dart';
+import 'package:tint_tangle/features/game/widgets/game_pause_scope.dart';
+import 'package:tint_tangle/features/game/widgets/game_tips.dart';
 import 'package:tint_tangle/features/game/widgets/helper_bar.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
@@ -107,6 +109,8 @@ class _LevelViewState extends State<_LevelView> {
     backgroundKey: Cosmetics.backgroundById(
       context.read<CosmeticsCubit>().state.background,
     ).flameKey,
+    settings: context.read<SettingsCubit>(),
+    tutorialHand: true,
   );
 
   @override
@@ -315,31 +319,54 @@ class _LevelViewState extends State<_LevelView> {
             }
           },
         ),
+        BlocListener<LevelBloc, LevelPlayState>(
+          listenWhen: (a, b) => !a.circling && b.circling,
+          listener: (context, s) => unawaited(
+            context.read<AnalyticsService>().log(AnalyticsEvents.levelStuck, {
+              'level': s.levelNumber,
+              'moves': s.moves,
+              'reason': 'loop',
+            }),
+          ),
+        ),
+        // The pause sheet can switch sound while the level is up.
+        BlocListener<SettingsCubit, SettingsState>(
+          listenWhen: (a, b) => a.soundOn != b.soundOn,
+          listener: (context, s) => widget.audio.enabled = s.soundOn,
+        ),
       ],
       child: RewardSoundsScope(
         sounds: _rewardSounds,
-        child: Stack(
-          children: [
-            GameWidget(game: _game),
-            SafeArea(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: GameHud(
-                  coinTarget: _coinTarget,
-                  onMenu: () => context.go('/'),
+        child: GamePauseScope(
+          onMenu: () => context.go('/'),
+          // Freeze pours and effects under the sheet.
+          onPausedChanged: (paused) =>
+              paused ? _game.pauseEngine() : _game.resumeEngine(),
+          builder: (context, pause) => GameTips(
+            child: Stack(
+              children: [
+                GameWidget(game: _game),
+                SafeArea(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: GameHud(coinTarget: _coinTarget, onPause: pause),
+                  ),
                 ),
-              ),
+                const Align(
+                  alignment: Alignment.bottomCenter,
+                  child: HelperBar(),
+                ),
+                GameOverlay(
+                  reward: _reward,
+                  doubled: _doubled,
+                  coinTarget: _coinTarget,
+                  onDouble: () => _watchDouble(context),
+                  onNext: () => unawaited(_next(context)),
+                  onStarStamp: () => widget.audio.play(Sfx.star),
+                ),
+              ],
             ),
-            const Align(alignment: Alignment.bottomCenter, child: HelperBar()),
-            GameOverlay(
-              reward: _reward,
-              doubled: _doubled,
-              coinTarget: _coinTarget,
-              onDouble: () => _watchDouble(context),
-              onNext: () => unawaited(_next(context)),
-              onStarStamp: () => widget.audio.play(Sfx.star),
-            ),
-          ],
+          ),
         ),
       ),
     );

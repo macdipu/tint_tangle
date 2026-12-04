@@ -10,6 +10,7 @@ class DailySave extends Equatable {
     this.challengeStreak = 0,
     this.lastBonusKey = 0,
     this.bonusCount = 0,
+    this.lastPopupKey = 0,
   });
 
   /// yyyymmdd of the last calendar stamp claimed.
@@ -25,6 +26,10 @@ class DailySave extends Equatable {
   final int lastBonusKey;
   final int bonusCount;
 
+  /// yyyymmdd of the last day the reward calendar popped up by itself, so
+  /// it opens on its own at most once a day.
+  final int lastPopupKey;
+
   DailySave copyWith({
     int? lastClaimKey,
     int? claimCount,
@@ -32,6 +37,7 @@ class DailySave extends Equatable {
     int? challengeStreak,
     int? lastBonusKey,
     int? bonusCount,
+    int? lastPopupKey,
   }) => DailySave(
     lastClaimKey: lastClaimKey ?? this.lastClaimKey,
     claimCount: claimCount ?? this.claimCount,
@@ -39,6 +45,7 @@ class DailySave extends Equatable {
     challengeStreak: challengeStreak ?? this.challengeStreak,
     lastBonusKey: lastBonusKey ?? this.lastBonusKey,
     bonusCount: bonusCount ?? this.bonusCount,
+    lastPopupKey: lastPopupKey ?? this.lastPopupKey,
   );
 
   @override
@@ -49,6 +56,7 @@ class DailySave extends Equatable {
     challengeStreak,
     lastBonusKey,
     bonusCount,
+    lastPopupKey,
   ];
 }
 
@@ -70,6 +78,7 @@ class PrefsDailyRepository implements DailyRepository {
     challengeStreak: _prefs.getInt('daily_challenge_streak') ?? 0,
     lastBonusKey: _prefs.getInt('daily_bonus_key') ?? 0,
     bonusCount: _prefs.getInt('daily_bonus_count') ?? 0,
+    lastPopupKey: _prefs.getInt('daily_popup_key') ?? 0,
   );
 
   @override
@@ -80,6 +89,7 @@ class PrefsDailyRepository implements DailyRepository {
     await _prefs.setInt('daily_challenge_streak', save.challengeStreak);
     await _prefs.setInt('daily_bonus_key', save.lastBonusKey);
     await _prefs.setInt('daily_bonus_count', save.bonusCount);
+    await _prefs.setInt('daily_popup_key', save.lastPopupKey);
   }
 }
 

@@ -73,12 +73,21 @@ double Function(double) _chirp(double f0, double f1, double dur, double decay) {
   };
 }
 
-void _write(String path, Buffer b, {double peak = 0.8}) {
+/// Writes [b] normalised to [peak] (fraction of full scale). With [rmsDb]
+/// the level is set by loudness instead (RMS in dBFS, full scale = 1.0) and
+/// [peak] becomes a ceiling the result never exceeds.
+void _write(String path, Buffer b, {double peak = 0.8, double? rmsDb}) {
   var max = 1e-9;
+  var sumSq = 0.0;
   for (final v in b.data) {
     if (v.abs() > max) max = v.abs();
+    sumSq += v * v;
   }
-  final gain = peak / max;
+  var gain = peak / max;
+  if (rmsDb != null) {
+    final rms = math.sqrt(sumSq / b.length);
+    gain = math.min(gain, math.pow(10, rmsDb / 20) / rms);
+  }
   final pcm = Int16List(b.length);
   for (var i = 0; i < b.length; i++) {
     pcm[i] = (b.data[i] * gain * 32767).round().clamp(-32768, 32767);
@@ -204,44 +213,65 @@ Buffer win() {
 
 // ----------------------------------------------------------------- music
 
-/// 24 s calm loop: Am - F - C - G pads with a soft plucked arpeggio.
-/// Notes that ring past the end wrap to the start so the loop is seamless.
+const _barSec = 5.0;
+
+// Chords as semitones from A4, low to high.
+const _am = [-12, -5, 0, 3]; // A3 E4 A4 C5
+const _f = [-16, -9, -4, 0]; // F3 C4 F4 A4
+const _c = [-21, -14, -9, -5]; // C3 G3 C4 E4
+const _g = [-14, -7, -2, 2]; // G3 D4 G4 B4
+const _dm = [-19, -12, -7, -4]; // D3 A3 D4 F4
+
+/// 40 s calm loop: Am F C G | F C Dm G as slow pads with a soft plucked
+/// arpeggio that changes pattern in the second half. G leads back to Am, so
+/// the restart sounds like a resolution, not a jump.
+///
+/// Seamless by construction: the length is a whole number of samples, every
+/// note that rings past the end wraps to the start (the end flows into the
+/// start exactly as bar 8 would flow into bar 1), and every note fades to
+/// zero inside its window, so nothing is cut off mid-wave.
 Buffer musicLoop() {
-  const bars = 4;
-  const barSec = 6.0;
-  final b = Buffer(bars * barSec);
-  // Chords as semitones from A4.
-  const chords = [
-    [-12, -5, 0, 3], // Am: A3 E4 A4 C5
-    [-16, -9, -4, 0], // F: F3 C4 F4 A4 (approx)
-    [-21, -9, -5, -2], // C: C3-ish voicing
-    [-19, -7, -3, 2], // G
-  ];
-  for (var c = 0; c < bars; c++) {
-    final start = c * barSec;
-    for (final n in chords[c]) {
+  const progression = [_am, _f, _c, _g, _f, _c, _dm, _g];
+  final b = Buffer(progression.length * _barSec);
+  for (var bar = 0; bar < progression.length; bar++) {
+    final chord = progression[bar];
+    final start = bar * _barSec;
+    const padLen = _barSec + 2.2;
+    for (final n in chord) {
       final f = _hz(n);
-      b.add(start, barSec + 2.2, (t) {
-        final env = _padEnv(t, barSec + 2.2);
-        return env *
+      b.add(start, padLen, (t) {
+        return _padEnv(t, padLen) *
             0.18 *
             (math.sin(_tau * f * t) +
                 0.4 * math.sin(_tau * f * 2.003 * t) +
                 0.15 * math.sin(_tau * f * 0.5 * t));
       }, wrap: true);
     }
-    // Gentle arpeggio plucks, eight per bar.
+    // Eight plucks per bar: rising in the first half, then up-and-down an
+    // octave higher and softer, so 40 s does not feel like 4 x 10 s.
+    final secondHalf = bar >= progression.length ~/ 2;
+    const upDown = [0, 1, 2, 3, 2, 1, 2, 3];
     for (var i = 0; i < 8; i++) {
-      final n = chords[c][i % chords[c].length] + 12;
+      final idx = secondHalf ? upDown[i] : i % chord.length;
+      final n = chord[idx] + (secondHalf ? 24 : 12);
+      final amp = secondHalf ? 0.12 : 0.20;
+      const len = 2.4;
       b.add(
-        start + i * (barSec / 8),
-        1.4,
-        (t) => 0.20 * _bell(t, _hz(n), decay: 3.6),
+        start + i * (_barSec / 8),
+        len,
+        (t) => amp * _bell(t, _hz(n), decay: 3.6) * _tail(t, len),
         wrap: true,
       );
     }
   }
   return b;
+}
+
+/// Fades the last 50 ms of a note window to zero so the cut never clicks.
+double _tail(double t, double len) {
+  const fade = 0.05;
+  final left = len - t;
+  return left >= fade ? 1 : (left / fade).clamp(0.0, 1.0);
 }
 
 double _padEnv(double t, double len) {
@@ -263,5 +293,11 @@ void main() {
   _write('$sfx/coin.wav', coin());
   _write('$sfx/star.wav', star());
   _write('$sfx/win.wav', win());
-  _write('assets/audio/music/calm_loop.wav', musicLoop(), peak: 0.5);
+  // About -18 dBFS RMS, with peaks held under -3 dBFS (0.70 < 0.708).
+  _write(
+    'assets/audio/music/calm_loop.wav',
+    musicLoop(),
+    peak: 0.70,
+    rmsDb: -18,
+  );
 }

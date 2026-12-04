@@ -78,9 +78,11 @@ void main() {
 
   test('music loop is long, quiet and seamless', () {
     final w = _Wav.read(File('assets/audio/music/calm_loop.wav'));
-    expect(w.seconds, 24);
-    expect(w.peak, lessThan(20000), reason: 'music sits below effects');
-    expect(w.rms, greaterThan(300));
+    expect(w.seconds, inInclusiveRange(30, 60));
+    expect(w.samples.lengthInBytes, lessThan(2500000), reason: 'small APK');
+    // Peaks under -3 dBFS, RMS about -18 dBFS (full scale 32767).
+    expect(w.peak, lessThan(23197), reason: 'music sits below effects');
+    expect(w.rms, inInclusiveRange(3680, 4630), reason: '-18 dBFS +- 1 dB');
     // Wrap-around notes mean the last and first samples join smoothly.
     final jump = (w.samples.last - w.samples.first).abs();
     expect(jump, lessThan(1500), reason: 'loop seam must not click');

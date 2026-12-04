@@ -50,3 +50,8 @@ final class HintPressed extends LevelEvent {
   @override
   List<Object?> get props => [free];
 }
+
+/// The player closed the "Going in circles?" sheet to keep trying.
+final class CirclingDismissed extends LevelEvent {
+  const CirclingDismissed();
+}

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/router/app_router.dart';
+import 'package:tint_tangle/core/config/app_info.dart';
 import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
@@ -19,7 +20,10 @@ import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
+import 'package:tint_tangle/services/audio/music_host.dart';
+import 'package:tint_tangle/services/audio/music_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
+import 'package:tint_tangle/services/links/link_service.dart';
 import 'package:tint_tangle/ui_kit/feedback/game_feedback.dart';
 import 'package:tint_tangle/ui_kit/feedback/game_feedback_scope.dart';
 import 'package:tint_tangle/ui_kit/motion/game_motion.dart';
@@ -40,6 +44,9 @@ class TintTangleApp extends StatelessWidget {
     required this.analytics,
     required this.settings,
     required this.tips,
+    this.appInfo = AppInfo.unknown,
+    this.links = const UrlLauncherLinkService(),
+    this.music,
     super.key,
   });
 
@@ -53,6 +60,11 @@ class TintTangleApp extends StatelessWidget {
   final AnalyticsService analytics;
   final SettingsRepository settings;
   final TipsRepository tips;
+  final AppInfo appInfo;
+  final LinkService links;
+
+  /// Null plays the generated loop through flame_audio.
+  final MusicService? music;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +75,8 @@ class TintTangleApp extends StatelessWidget {
         RepositoryProvider<InterstitialPolicy>.value(value: interstitials),
         RepositoryProvider<AnalyticsService>.value(value: analytics),
         RepositoryProvider<TipsRepository>.value(value: tips),
+        RepositoryProvider<AppInfo>.value(value: appInfo),
+        RepositoryProvider<LinkService>.value(value: links),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -112,7 +126,12 @@ class TintTangleApp extends StatelessWidget {
                 builder: (context, reduce) => GameMotionScope(
                   reduceMotion: reduce,
                   child: _KitScopes(
-                    child: GameToastHost(child: _DailyRefresh(child: child!)),
+                    child: GameToastHost(
+                      child: MusicHost(
+                        service: music,
+                        child: _DailyRefresh(child: child!),
+                      ),
+                    ),
                   ),
                 ),
               ),

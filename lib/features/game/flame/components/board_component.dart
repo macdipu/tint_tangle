@@ -8,10 +8,12 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/core/constants/palette.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/components/bottle_component.dart';
+import 'package:tint_tangle/features/game/flame/components/tutorial_hand_component.dart';
 import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
+import 'package:tint_tangle/features/game/flame/render/symbol_renderer.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 
@@ -33,6 +35,7 @@ class BoardComponent extends PositionComponent
   static const bottomInset = 0.13;
 
   final LiquidRenderer _renderer = LiquidRenderer();
+  final SymbolRenderer _symbols = SymbolRenderer();
   final List<BottleComponent> _bottles = [];
   final List<PedestalComponent> _pedestals = [];
   final StreamComponent _stream = StreamComponent();
@@ -56,7 +59,22 @@ class BoardComponent extends PositionComponent
   @override
   Future<void> onLoad() async {
     await add(_stream);
+    if (game.showsTutorialHand) {
+      await add(
+        TutorialHandComponent(
+          bottleAt: bottleAt,
+          reduceMotion: () => game.reduceMotion,
+        ),
+      );
+    }
   }
+
+  /// Bottle [index], or null when out of range.
+  BottleComponent? bottleAt(int index) =>
+      index >= 0 && index < _bottles.length ? _bottles[index] : null;
+
+  /// The bottles in board order (read-only view, for tests).
+  List<BottleComponent> get bottles => List.unmodifiable(_bottles);
 
   @override
   void onGameResize(Vector2 size) {
@@ -100,6 +118,7 @@ class BoardComponent extends PositionComponent
         back: back,
         front: front,
         renderer: _renderer,
+        symbols: _symbols,
         onTap: (index) => bloc.add(BottleTapped(index)),
         layers: _layersOf(state.board.bottles[i]),
       );
@@ -192,6 +211,11 @@ class BoardComponent extends PositionComponent
   @override
   void update(double dt) {
     super.update(dt);
+    // Read every frame so toggling the setting applies live.
+    final symbolsOn = game.colourBlind;
+    for (var i = 0; i < _bottles.length; i++) {
+      _bottles[i].showSymbols = symbolsOn;
+    }
     final move = _move;
     if (move == null) return;
     _t += dt;

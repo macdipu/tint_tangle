@@ -14,6 +14,12 @@ if grep -q "3940256099942544" config/prod.json; then
   echo "config/prod.json still contains Google test ad ids" >&2
   exit 1
 fi
+# Play requires the privacy policy link inside the app (Settings).
+PRIVACY_POLICY_URL=$(sed -n 's/.*"PRIVACY_POLICY_URL"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' config/prod.json)
+case "$PRIVACY_POLICY_URL" in
+  https://*) ;;
+  *) echo "config/prod.json needs PRIVACY_POLICY_URL (https://...)" >&2; exit 1 ;;
+esac
 
 bash scripts/check.sh
 flutter build appbundle --release --dart-define-from-file=config/prod.json   --obfuscate --split-debug-info=build/symbols   --android-project-arg=storeBuild=true   --android-project-arg="admobAppId=$ADMOB_APP_ID"

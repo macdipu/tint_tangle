@@ -63,6 +63,7 @@ class LevelPlayState extends Equatable {
     this.invalidIndex,
     this.stars = 0,
     this.helperResult,
+    this.circling = false,
   });
 
   /// Fresh state for a level that has just been loaded.
@@ -111,6 +112,10 @@ class LevelPlayState extends Equatable {
   /// Outcome of the latest hint or extra-bottle request, if any.
   final HelperResult? helperResult;
 
+  /// The player keeps reaching the same positions without progress; the
+  /// view offers the ways out, softly ("Going in circles?").
+  final bool circling;
+
   int get moves => history.length;
   bool get isWon => status == LevelStatus.won;
   bool get canUndo => history.isNotEmpty && undosLeft > 0 && !isWon;
@@ -134,6 +139,7 @@ class LevelPlayState extends Equatable {
     int? Function()? invalidIndex,
     int? stars,
     HelperResult? Function()? helperResult,
+    bool? circling,
   }) {
     return LevelPlayState(
       levelNumber: levelNumber,
@@ -153,6 +159,7 @@ class LevelPlayState extends Equatable {
       invalidIndex: invalidIndex != null ? invalidIndex() : this.invalidIndex,
       stars: stars ?? this.stars,
       helperResult: helperResult != null ? helperResult() : this.helperResult,
+      circling: circling ?? this.circling,
     );
   }
 
@@ -175,5 +182,6 @@ class LevelPlayState extends Equatable {
     invalidIndex,
     stars,
     helperResult,
+    circling,
   ];
 }
