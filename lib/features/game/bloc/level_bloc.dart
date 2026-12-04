@@ -195,7 +195,7 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     _helperBusy = true;
     try {
       const kind = HelperKind.extraBottle;
-      const price = CoinRules.extraBottlePrice;
+      final price = CoinRules.extraBottlePrice;
       if (!event.free && !await wallet.trySpend(price)) {
         emit(
           state.copyWith(

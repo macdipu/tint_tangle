@@ -76,6 +76,7 @@ flutter:
     - assets/audio/sfx/
     - assets/audio/music/
     - assets/levels/
+    - assets/config/
     - assets/fonts/OFL.txt
 
   shaders:

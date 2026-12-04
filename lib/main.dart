@@ -15,6 +15,7 @@ import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
+import 'package:tint_tangle/features/economy/economy_config.dart';
 import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
     FlutterError.presentError(details);
     // Crash reporting is wired in M6.
   };
+  await EconomyConfig.load();
   final prefs = await SharedPreferences.getInstance();
   // Rewarded ads only exist on Android for now. Starting them must never
   // block or break launch, so init runs in the background.

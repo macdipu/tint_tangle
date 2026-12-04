@@ -26,7 +26,7 @@ class PrefsEconomyRepository implements EconomyRepository {
 
 /// In-memory repository for tests.
 class FakeEconomyRepository implements EconomyRepository {
-  FakeEconomyRepository([this.coins = CoinRules.starterCoins]);
+  FakeEconomyRepository([int? coins]) : coins = coins ?? CoinRules.starterCoins;
 
   int coins;
 

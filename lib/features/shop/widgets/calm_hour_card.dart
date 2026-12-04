@@ -19,7 +19,7 @@ class CalmHourCard extends StatefulWidget {
 }
 
 class _CalmHourCardState extends State<CalmHourCard> {
-  static const int _price = CoinRules.calmHourPrice;
+  static int get _price => CoinRules.calmHourPrice;
 
   Future<void> _buy() async {
     final policy = context.read<InterstitialPolicy>();

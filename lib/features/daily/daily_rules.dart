@@ -1,5 +1,6 @@
 import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
+import 'package:tint_tangle/features/economy/economy_config.dart';
 
 /// Daily Challenge and reward calendar rules (RETENTION_HABIT_REVENUE 3,
 /// PLAY_POLICY_HOOKS_COIN_ECONOMY D.1). Pure so tests and tuning are easy.
@@ -8,15 +9,15 @@ abstract final class DailyRules {
   static const calendarUnlockLevel = 5;
   static const challengeUnlockLevel = 15;
 
-  static const challengeReward = 100;
+  static int get challengeReward => EconomyConfig.current.dailyChallengeReward;
 
   /// Rewarded-ad coin bonus in the shop, per day (coin economy doc D.1).
-  static const bonusAdCoins = 50;
-  static const bonusAdsPerDay = 5;
+  static int get bonusAdCoins => EconomyConfig.current.bonusAdCoins;
+  static int get bonusAdsPerDay => EconomyConfig.current.bonusAdsPerDay;
 
   /// Coins for each calendar stamp; the 7th also gives a hint and bottle
   /// once those exist as inventory items.
-  static const calendarRewards = [20, 30, 40, 60, 80, 100, 150];
+  static List<int> get calendarRewards => EconomyConfig.current.calendarRewards;
 
   static int calendarReward(int claimCount) =>
       calendarRewards[claimCount % calendarRewards.length];

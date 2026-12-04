@@ -1,19 +1,23 @@
 import 'package:tint_engine/tint_engine.dart';
+import 'package:tint_tangle/features/economy/economy_config.dart';
 
-/// Coin earn/spend numbers from docs/PLAY_POLICY_HOOKS_COIN_ECONOMY.md part D.
-/// Kept pure so tuning (later via remote config) and tests are easy.
+/// Coin earn/spend rules (docs/PLAY_POLICY_HOOKS_COIN_ECONOMY.md part D).
+/// Numbers come from [EconomyConfig.current] (ADR-0003, D10), so tuning
+/// and later Remote Config never touch this code.
 abstract final class CoinRules {
-  static const starterCoins = 150;
+  static EconomyConfig get _c => EconomyConfig.current;
 
-  static const hintPrice = 60;
-  static const extraBottlePrice = 120;
-  static const undoPackPrice = 40;
-  static const calmHourPrice = 300;
+  static int get starterCoins => _c.starterCoins;
 
-  static const baseLevelReward = 10;
-  static const maxLevelReward = 30;
-  static const starBonus = 5;
-  static const bossBonus = 40;
+  static int get hintPrice => _c.hintPrice;
+  static int get extraBottlePrice => _c.extraBottlePrice;
+  static int get undoPackPrice => _c.undoPackPrice;
+  static int get calmHourPrice => _c.calmHourPrice;
+
+  static int get baseLevelReward => _c.baseLevelReward;
+  static int get maxLevelReward => _c.maxLevelReward;
+  static int get starBonus => _c.starBonus;
+  static int get bossBonus => _c.bossBonus;
 
   /// Coins for finishing [level] with [stars].
   ///
@@ -22,10 +26,8 @@ abstract final class CoinRules {
   static int levelReward(int level, int stars, {required int previousStars}) {
     if (stars <= previousStars) return 0;
     if (previousStars > 0) return starBonus * (stars - previousStars);
-    final base = (baseLevelReward + 2 * ((level - 1) ~/ 10)).clamp(
-      baseLevelReward,
-      maxLevelReward,
-    );
+    final base = (baseLevelReward + _c.levelRewardStep * ((level - 1) ~/ 10))
+        .clamp(baseLevelReward, maxLevelReward);
     final boss = LevelCurve.slotFor(level) == LevelSlot.boss ? bossBonus : 0;
     return base + starBonus * stars + boss;
   }
