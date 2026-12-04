@@ -18,7 +18,7 @@ only on the device (uninstall deletes it). For SDK data, link the privacy policy
 | Device or other IDs (advertising ID) | Yes | Yes (AdMob) | Advertising or marketing | Required for ads, follows user consent |
 | Approximate location (from IP) | Yes | Yes (AdMob) | Advertising | Same |
 | App interactions (ad interactions) | Yes | Yes (AdMob) | Advertising, analytics | Same |
-| Diagnostics: crash logs, performance | Only if Crashlytics is enabled | Yes (Firebase) | App functionality | No |
+| App info and performance: crash logs, diagnostics | Yes (AdMob SDK); also Crashlytics once enabled | Yes (AdMob; Firebase later) | Advertising, analytics, app functionality | No |
 | App activity: gameplay events | Only if Analytics is enabled | Yes (Firebase) | Analytics | No |
 
 Not collected: name, email, address, phone, contacts, photos, files, precise location,
@@ -34,7 +34,10 @@ financial info, health, messages, audio, calendar.
 - **Content rating (IARC questionnaire):** no violence, no sexual content, no
   language, no gambling (no spin wheels, slots or chance-based paid items), no user
   interaction, no location sharing. Expected rating: Everyone / PEGI 3.
-- **Advertising ID declaration:** Yes, the app uses the advertising ID (for ads).
+- **Advertising ID declaration:** Yes, the app uses the advertising ID (for ads). The
+  merged manifest contains `com.google.android.gms.permission.AD_ID` (added by
+  google_mobile_ads); keep the declaration and this permission in sync.
+- **Ad content:** max ad content rating PG (set in code), consistent with 13+.
 - **Government apps, financial features, health features:** No.
 
 ## Policy checks (Play)

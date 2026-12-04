@@ -27,8 +27,9 @@ phone number, contacts, photos or precise location.**
 The game is free and supported by ads. Watching a rewarded ad is always optional.
 Ads are provided by **Google AdMob**. In regions where the law requires it (for example
 the EEA and UK) we ask for your consent before ads are personalised, using Google's
-consent message. You can change your choice later in [SETTINGS > PRIVACY OPTIONS]
-(to be added) or in your device's Google settings (Ads).
+consent message. You can change your choice later in the game under
+**Settings > Ad privacy choices** (shown where the law requires it) or in your device's
+Google settings (Ads). Ads are limited to content suitable for a general audience.
 
 ## Coins
 
