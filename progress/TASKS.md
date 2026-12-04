@@ -123,7 +123,7 @@ Correctness (P1):
 - [x] Hint arrow + bounce: gold arc arrow from source mouth into target mouth, bobbing (still with reduce motion), kept under the HUD (DONE 2026-12-04, verified on device); gold pulsing glow + outline; board layout now uses the measured HUD and helper bar edges (DONE 2026-12-04, fixes overlap on small phones)
 - [x] Win sequence: confetti shower (kit ConfettiBurst over the win panel, off with reduce motion, golden), corks on finished bottles; stars, coin fly, milestone bar (DONE 2026-12-04, verified on device)
 - [x] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4) (DONE 2026-12-04 in M9a G2)
-- [ ] Distinct background scenes (shop preview + confirm and Calm Hour card style DONE 2026-12-04 in M9a G2)
+- [x] Distinct background scenes: forest (pine walls, tree line, vines, fireflies), ocean (light shafts, caustics, kelp, coral, fish, bubbles), sunset cellar (stone arch, low sun, dunes, birds); lab unchanged byte for byte; props kept off the bottle band; verified in store and in game (DONE 2026-12-04). Shop preview + confirm and Calm Hour card style DONE in M9a G2
 - [ ] Pour polish: tilted bottle keeps its volume (TiltedLiquid: levels by bisection on the inside-of-glass polygon, shading stays on the glass, symbols ride along; DONE 2026-12-04, render-checked mid-pour). Splash droplets where the stream lands (off with reduce motion) DONE 2026-12-04. Left: glug pitch (needs listening); build on M12 P1 JarSpec/PourStyle
 - [ ] Undo pack 40 + helper inventory (from M5)
 - [ ] Analytics coverage (funnel, ads, coins); persistence schema version + safe reads

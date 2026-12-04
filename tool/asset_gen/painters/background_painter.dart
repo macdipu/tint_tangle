@@ -5,11 +5,12 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/core/constants/palette.dart';
 
 import '../art_kit.dart';
+import 'background_scenes.dart';
 
 const backgroundDesignSize = Size(1080, 1920);
 
-/// Colors of one shop background. The shapes stay the same, only the palette
-/// changes, so every theme keeps the same readable layout behind the bottles.
+/// Colors of one shop background. Each theme also paints its own scene props
+/// (see background_scenes.dart) around a calm middle band for the bottles.
 class BackgroundTheme {
   const BackgroundTheme({
     required this.id,
@@ -95,6 +96,40 @@ void paintBackground(
       ),
   );
 
+  switch (theme.id) {
+    case 'forest':
+      paintForestScene(canvas, size, theme.glow);
+    case 'ocean':
+      paintOceanScene(canvas, size, theme.glow);
+    case 'sunset':
+      paintSunsetScene(canvas, size, theme.glow);
+    default:
+      _paintLabScene(canvas, size, theme, rng);
+  }
+
+  // Vignette to focus the eye on the center.
+  canvas.drawRect(
+    Rect.fromLTWH(0, 0, w, h),
+    Paint()
+      ..shader = Gradient.radial(
+        Offset(w / 2, h * 0.5),
+        math.sqrt(w * w + h * h) * 0.55,
+        [alpha(black, 0), alpha(black, 0.5)],
+        const [0.55, 1],
+      ),
+  );
+}
+
+/// The free lab look: bokeh, stars, sparkles and a crescent moon.
+void _paintLabScene(
+  Canvas canvas,
+  Size size,
+  BackgroundTheme theme,
+  SeededRng rng,
+) {
+  final w = size.width;
+  final h = size.height;
+
   // Soft bokeh discs.
   final bokehColors = theme.bokeh;
   for (var i = 0; i < 22; i++) {
@@ -177,18 +212,6 @@ void paintBackground(
         ..strokeWidth = 2
         ..color = alpha(white, 0.5),
     );
-
-  // Vignette to focus the eye on the center.
-  canvas.drawRect(
-    Rect.fromLTWH(0, 0, w, h),
-    Paint()
-      ..shader = Gradient.radial(
-        Offset(w / 2, h * 0.5),
-        math.sqrt(w * w + h * h) * 0.55,
-        [alpha(black, 0), alpha(black, 0.5)],
-        const [0.55, 1],
-      ),
-  );
 }
 
 void _sparkle(Canvas canvas, Offset c, double r, Color color) {
