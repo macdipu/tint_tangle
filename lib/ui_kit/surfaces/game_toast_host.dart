@@ -21,11 +21,11 @@ class GameToastHost extends StatefulWidget {
 
   final Widget child;
 
-  /// Gap below the safe area, so toasts sit under the HUD bar and well
-  /// above the board's centre.
+  /// Gap below the safe area, so toasts sit under the game HUD (level
+  /// ribbon and its Moves / Par line) and well above the board's centre.
   final double topInset;
 
-  static const double defaultTopInset = 64;
+  static const double defaultTopInset = 92;
   static const slideDuration = Duration(milliseconds: 260);
 
   /// The host above [context], or null.
