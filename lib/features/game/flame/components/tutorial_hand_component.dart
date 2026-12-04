@@ -42,13 +42,15 @@ class TutorialHandComponent extends PositionComponent
   /// Hand size relative to the bottle scale.
   static const handScale = 1.5;
 
-  /// The move being shown, or null when there is nothing to show.
+  /// The move being shown (follows the bottle the player picked up), or
+  /// null when there is nothing to show.
   Move? get move => _move;
 
   /// Current opacity (0 hidden), for tests.
   double get opacity => _pose.opacity * _shown;
 
   Move? _move;
+  Move? _hint;
   LevelState? _board;
   bool _active = false;
   bool _targetOnly = false;
@@ -102,19 +104,35 @@ class TutorialHandComponent extends PositionComponent
     }
     if (!identical(state.board, _board)) {
       _board = state.board;
-      _move = solver.hint(state.board);
+      _hint = solver.hint(state.board);
       _time = 0;
     }
-    final move = _move;
     final selected = state.selected;
-    final targetOnly = move != null && selected == move.from;
+    final next = _hint == null || selected == null || selected == _hint!.from
+        ? _hint
+        : _moveFrom(state.board, selected);
+    if (next != _move) _time = 0;
+    _move = next;
+    final targetOnly = next != null && selected == next.from;
     if (targetOnly != _targetOnly) _time = 0;
     _targetOnly = targetOnly;
-    // Picking the wrong bottle: step aside until it is put back.
+    // A pick-up that leads nowhere: step aside until it is put back.
     _active =
-        move != null &&
+        next != null &&
         state.status == LevelStatus.idle &&
         (selected == null || targetOnly);
+  }
+
+  /// A pour from [from] that still leads to a win, so the hand also guides a
+  /// player who picked up a different, equally good bottle (level 1 can be
+  /// solved from either side).
+  Move? _moveFrom(LevelState board, int from) {
+    for (final move in PourRules.legalMoves(board)) {
+      if (move.from != from) continue;
+      final next = PourRules.pour(board, move.from, move.to)!.state;
+      if (next.isWon || solver.solve(next).isSolved) return move;
+    }
+    return null;
   }
 
   @override

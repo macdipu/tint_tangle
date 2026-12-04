@@ -98,3 +98,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 15:08 · machine: chowdhury · branch: main@10c9e69
 - **Summary:** Tablets: GameUiScale scales the phone UI (max 1.6x); overlay edges measured in game coordinates; verified phone, small phone, tablet
 - **Next:** Update goldens; remaining M9 on-device checks (circling sheet, tutorial hand, symbols, daily popup, music); store timing decision
+
+### 2026-12-04 15:18 · machine: chowdhury · branch: main@20d60ef
+- **Summary:** M9 device pass: symbols + tutorial hand verified; hand follows any good pick-up
+- **Next:** daily popup + music on device; milestone bar on replay

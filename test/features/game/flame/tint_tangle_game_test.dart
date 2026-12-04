@@ -127,6 +127,24 @@ void main() {
   );
 
   testWithGame<TintTangleGame>(
+    'L1: picking up the other bottle still guides to its target',
+    () => _game(_tutorialBloc(1)),
+    (game) async {
+      await _settle(game, seconds: 1);
+      final hand = _hands(game).single;
+      final hint = hand.move!;
+      // Level 1 is won by pouring either way.
+      game.bloc.add(BottleTapped(hint.to));
+      await _settle(game, seconds: 0.6);
+      expect(hand.move!.from, hint.to);
+      expect(hand.move!.to, hint.from);
+      expect(hand.opacity, greaterThan(0));
+      final target = _board(game).bottleAt(hint.from)!;
+      expect(hand.position.x, closeTo(target.position.x, 0.5));
+    },
+  );
+
+  testWithGame<TintTangleGame>(
     'no hand on generated levels or when not allowed',
     () => _game(_tutorialBloc(1), tutorialHand: false),
     (game) async {
