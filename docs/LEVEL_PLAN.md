@@ -180,6 +180,10 @@ fatal first move (measured 0 of 24 candidates safe), so **every level after the 
 hard slots add a colour, bosses after L40 add two, and the tool picks the candidates with the most opening traps.
 Par is the exact minimum (optimal A*) when it finishes within budget. Levels 1-2 are hand-made (one pour, two pours);
 level 3 introduces the empty bottle. "Fewer empty bottles" returns with the special mechanics (M11).
+From about 10 colours almost no random layout is safe to 3 moves (20-25% of those positions are provably lost at
+12 colours; 160 seeds per level found none), so when no seed passes the tool runs `OpeningRepair`: it swaps single
+layers between bottles and keeps a swap only when it adds no traps (fatal first moves weigh most), until the opening
+is safe. Colour counts and bottle counts stay as the curve asked.
 
 ### 5.2.1 Example
 Level 60 (Boss): 9 colors, 10 bottles, 1 empty, 15% hidden layers.

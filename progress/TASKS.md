@@ -95,11 +95,11 @@ Correctness (P1):
 - [x] Snackbar "Watch ad" after page closed; Next double tap; x2 flag set before await (DONE 2026-12-04)
 - [x] Release docs: privacy policy (privacy options exist), Data safety (AdMob diagnostics, AD_ID), store checklist (DONE 2026-12-04; store text still claims music until M9 music lands)
 - [x] Level tool: OpeningCheck (no trap in 3 moves on early/normal slots, never a fatal first move), exact par, trap share in the analyzer score, 12 passing candidates ranked per slot, hand-made L1 (one pour) and L2 (two pours), 2 empty bottles everywhere, daily capped at 7 colours with a safe opening; pack regenerated in parallel isolates (8 min). Fatal first moves 63 -> 0, 3-move traps 278 -> 156 (DONE 2026-12-04, verified L1/L2 on device)
-- [ ] Follow-up: 72 late normal levels (10+ colours) found no 3-move-safe layout in 160 seeds and only guarantee a safe first move; build them backwards from solved states (audit rec 8)
+- [x] Follow-up: 72 late normal levels (10+ colours) had no 3-move-safe layout in 160 seeds (traps are real: 20-25% of 3-move positions provably lost at 12 colours). OpeningRepair swaps layers until the opening is safe; used when no seed passes (DONE 2026-12-04)
 - [ ] BLOCKED (owner google-services.json): Firebase Analytics, Crashlytics, Remote Config
 
 ## M9a: Game look and feel (before M9; design: docs/design/store-and-economy.md §14, ADR-0003)
-**TODO**. Rule: no stock Material widgets in screens; everything from lib/ui_kit.
+**IN PROGRESS (chowdhury, 2026-12-04)**. Rule: no stock Material widgets in screens; everything from lib/ui_kit.
 - [ ] G0: bundled OFL font (from M10), colour tokens, text styles, sfx + haptic helper, GameRoute transitions, banned-widget test (warn)
 - [ ] G1: UI kit: GameButton, RoundIconButton, GamePanel, GamePopup, GameSheet, GameToast, Coin/Star counters, StreakFlame, GameToggle, GameTabs, ProgressTube, RewardBurst, GameLoader, Ribbon/Badge/PriceTag/LockOverlay; art via asset_gen; goldens + widget tests; debug kit gallery
 - [ ] G2: restyle menu (lab scene, bobbing Play), level select (chapter shelves, auto-scroll), HUD, win sequence, settings, shop v1; snackbars -> GameToast; banned-widget test -> fail

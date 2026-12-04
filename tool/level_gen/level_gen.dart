@@ -12,6 +12,8 @@
 //    rate) and the 10-level sawtooth slot picks a difficulty rank:
 //    breathers easiest, bosses hardest.
 // 4. Par is the exact minimum when the optimal search finishes.
+// 5. When no seed passes (common from 10 colours), OpeningRepair swaps
+//    layers in a generated layout until its opening is safe.
 //
 // Levels are independent, so they are built in parallel isolates; the
 // result does not depend on the number of workers.
@@ -28,6 +30,9 @@ const wantedCandidates = 12;
 
 /// Give up looking for more passing candidates after this many seeds.
 const maxSeeds = 160;
+
+/// Layouts to try reshaping when no seed passes the opening check.
+const maxRepairs = 3;
 
 /// Fraction of the difficulty ranking to pick (0 easiest, 1 hardest).
 double targetRank(int level) {
@@ -70,6 +75,7 @@ Future<void> main(List<String> args) async {
   final levels = [for (final part in parts) ...part.levels]
     ..sort((a, b) => (a['n']! as int).compareTo(b['n']! as int));
   final fallbacks = parts.fold(0, (sum, p) => sum + p.fallbacks);
+  final repaired = parts.fold(0, (sum, p) => sum + p.repaired);
 
   final file = File('assets/levels/levels.json')
     ..createSync(recursive: true)
@@ -78,18 +84,20 @@ Future<void> main(List<String> args) async {
     );
   stdout.writeln(
     'Wrote ${file.path} (${file.lengthSync() ~/ 1024} KB), '
-    'fallbacks: $fallbacks, ${watch.elapsed.inSeconds}s',
+    'repaired: $repaired, fallbacks: $fallbacks, ${watch.elapsed.inSeconds}s',
   );
 }
 
-({List<Map<String, Object>> levels, int fallbacks}) _buildLevels(
+({List<Map<String, Object>> levels, int fallbacks, int repaired}) _buildLevels(
   List<int> numbers,
 ) {
   const generator = LevelGenerator(maxAttempts: 200000);
   const analyzer = LevelAnalyzer();
   const opening = OpeningCheck();
+  const repairer = OpeningRepair();
   final levels = <Map<String, Object>>[];
   var fallbacks = 0;
+  var repaired = 0;
 
   for (final n in numbers) {
     final tutorial = TutorialLevels.board(n);
@@ -113,6 +121,17 @@ Future<void> main(List<String> args) async {
         continue;
       }
       passing.add((state: state, analysis: analyzer.analyze(state, seed: n)));
+    }
+
+    // No random seed passed (common from 10 colours): reshape layouts by
+    // swapping layers until the opening is safe.
+    for (var k = 0; k < maxRepairs && passing.isEmpty; k++) {
+      final start = generator.generate(params, n * 1000 + k).state;
+      final fixed = repairer.repair(start, seed: n * 1000 + k, depth: depth);
+      if (fixed != null) {
+        repaired++;
+        passing.add((state: fixed, analysis: analyzer.analyze(fixed, seed: n)));
+      }
     }
 
     final Candidate chosen;
@@ -141,7 +160,7 @@ Future<void> main(List<String> args) async {
       );
     }
   }
-  return (levels: levels, fallbacks: fallbacks);
+  return (levels: levels, fallbacks: fallbacks, repaired: repaired);
 }
 
 Map<String, Object> _entry(int n, LevelState state, LevelAnalysis a) => {
