@@ -5,6 +5,7 @@ import 'package:tint_tangle/features/level_select/view/level_select_page.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
 import 'package:tint_tangle/features/settings/view/settings_page.dart';
 import 'package:tint_tangle/features/shop/view/shop_page.dart';
+import 'package:tint_tangle/ui_kit/gallery/kit_gallery_page.dart';
 import 'package:tint_tangle/ui_kit/navigation/game_route.dart';
 
 // Every screen is a child of the menu so `context.go` keeps the menu under it
@@ -16,6 +17,13 @@ final appRouter = GoRouter(
       path: '/',
       pageBuilder: (context, state) => gamePage(state, const MenuPage()),
       routes: [
+        // Debug builds only: the kit gallery (M9a G1).
+        if (kDebugMode)
+          GoRoute(
+            path: 'kit',
+            pageBuilder: (context, state) =>
+                gamePage(state, const KitGalleryPage()),
+          ),
         GoRoute(
           path: 'settings',
           pageBuilder: (context, state) =>

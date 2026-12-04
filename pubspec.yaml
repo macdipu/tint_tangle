@@ -70,6 +70,7 @@ flutter:
     - assets/images/ui/
     - assets/images/familiar/
     - assets/images/icons/
+    - assets/images/kit/
     - assets/audio/sfx/
     - assets/audio/music/
     - assets/levels/

@@ -88,6 +88,8 @@ void main() {
     collect(appRouter.configuration.routes);
     expect(routes.map((r) => r.path), [
       '/',
+      // Debug-only kit gallery; tests run in debug mode.
+      'kit',
       'settings',
       'shop',
       'levels',

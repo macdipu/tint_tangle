@@ -28,6 +28,7 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - 2026-12-04: Cloud save = **Play Games Services Saved Games only**; Android Auto Backup and device transfer disabled. Coins merge by higher `seq`, never max; never merge two accounts. No reward for signing in.
 - 2026-12-04: Coins buy only time-limited ad breaks (Calm Hour, Calm Day; max 24 h ahead, no stacking). **No permanent ad removal for coins**, no Calm Week. Cosmetics never change gameplay or the colour palette.
 - 2026-12-04: Every screen uses the in-house Game UI kit (`lib/ui_kit/`, M9a, before M9); stock Material widgets banned in screens via a test. Customization lives in the Store, not Settings.
+- 2026-12-04: Kit usage: import `package:tint_tangle/ui_kit/ui_kit.dart`. Messages via `GameToast.show`, choices via `showGamePopup`/`showGameSheet`; popups sit outside Material, so text inside them must set its own style (GameTextStyles). Debug gallery at `/kit`. Never use `Scrollable.ensureVisible` inside a widget that may sit in a scrolling page (it scrolls every ancestor).
 
 ## Open questions
 - Bottle capacity: fixed 4, or 5-layer tall bottles from level 50? (recommended: 4 for MVP)

@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tint_tangle/app/widgets/image_button.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
@@ -22,6 +21,9 @@ import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
+import 'package:tint_tangle/ui_kit/buttons/game_button.dart';
+import 'package:tint_tangle/ui_kit/buttons/game_button_variant.dart';
+import 'package:tint_tangle/ui_kit/buttons/round_icon_button.dart';
 
 class GamePage extends StatefulWidget {
   const GamePage({required this.level, super.key});
@@ -513,9 +515,9 @@ class _Overlay extends StatelessWidget {
                       if (!ready) return const SizedBox.shrink();
                       return Padding(
                         padding: const EdgeInsets.only(top: 12),
-                        child: CandyButton(
+                        child: GameButton(
                           label: 'x2 coins (watch ad)',
-                          base: 'button_gold',
+                          variant: GameButtonVariant.gold,
                           width: 280,
                           onPressed: onDouble,
                         ),
@@ -524,22 +526,22 @@ class _Overlay extends StatelessWidget {
                   ),
                 const SizedBox(height: 24),
                 if (won)
-                  CandyButton(
+                  GameButton(
                     label: s.levelNumber == 0 ? 'Done' : 'Next',
                     onPressed: onNext,
                   )
                 else ...[
-                  CandyButton(
+                  GameButton(
                     label: 'Undo',
-                    base: 'button_blue',
+                    variant: GameButtonVariant.info,
                     onPressed: s.canUndo
                         ? () => bloc.add(const UndoPressed())
                         : null,
                   ),
                   const SizedBox(height: 12),
-                  CandyButton(
+                  GameButton(
                     label: 'Restart',
-                    base: 'button_purple',
+                    variant: GameButtonVariant.secondary,
                     onPressed: () => bloc.add(const RestartPressed()),
                   ),
                 ],

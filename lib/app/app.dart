@@ -17,6 +17,7 @@ import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
+import 'package:tint_tangle/ui_kit/surfaces/game_toast_host.dart';
 import 'package:tint_tangle/ui_kit/theme/game_theme.dart';
 
 class TintTangleApp extends StatelessWidget {
@@ -92,7 +93,10 @@ class TintTangleApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: GameTheme.build(),
           routerConfig: appRouter,
-          builder: (context, child) => _DailyRefresh(child: child!),
+          // The toast host sits above every page, so GameToast.show works
+          // from anywhere.
+          builder: (context, child) =>
+              GameToastHost(child: _DailyRefresh(child: child!)),
         ),
       ),
     );

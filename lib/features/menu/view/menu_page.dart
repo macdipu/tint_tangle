@@ -1,13 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tint_tangle/app/widgets/image_button.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
+import 'package:tint_tangle/ui_kit/buttons/game_button.dart';
+import 'package:tint_tangle/ui_kit/buttons/game_button_variant.dart';
+import 'package:tint_tangle/ui_kit/buttons/round_icon_button.dart';
 
 /// Home: continue at the next level or open the level grid.
 class MenuPage extends StatelessWidget {
@@ -58,7 +61,7 @@ class MenuPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 48),
                       BlocBuilder<ProgressCubit, ProgressState>(
-                        builder: (context, p) => CandyButton(
+                        builder: (context, p) => GameButton(
                           label: p.nextLevel == 1
                               ? 'Play'
                               : 'Level ${p.nextLevel}',
@@ -68,19 +71,28 @@ class MenuPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       const _DailyButtons(),
-                      CandyButton(
+                      GameButton(
                         label: 'Shop',
-                        base: 'button_gold',
+                        variant: GameButtonVariant.gold,
                         width: 240,
                         onPressed: () => context.go('/shop'),
                       ),
                       const SizedBox(height: 16),
-                      CandyButton(
+                      GameButton(
                         label: 'Levels',
-                        base: 'button_purple',
+                        variant: GameButtonVariant.secondary,
                         width: 240,
                         onPressed: () => context.go('/levels'),
                       ),
+                      if (kDebugMode) ...[
+                        const SizedBox(height: 16),
+                        GameButton(
+                          label: 'UI kit',
+                          variant: GameButtonVariant.info,
+                          width: 240,
+                          onPressed: () => context.go('/kit'),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -109,9 +121,9 @@ class _DailyButtons extends StatelessWidget {
           children: [
             if (cleared >= DailyRules.calendarUnlockLevel &&
                 daily.rewardAvailable) ...[
-              CandyButton(
+              GameButton(
                 label: 'Daily +${daily.nextReward}',
-                base: 'button_gold',
+                variant: GameButtonVariant.gold,
                 width: 240,
                 onPressed: () async {
                   final coins = await context.read<DailyCubit>().claimReward();
@@ -122,11 +134,11 @@ class _DailyButtons extends StatelessWidget {
               const SizedBox(height: 16),
             ],
             if (cleared >= DailyRules.challengeUnlockLevel) ...[
-              CandyButton(
+              GameButton(
                 label: daily.challengeDone
                     ? 'Challenge done'
                     : 'Daily Challenge',
-                base: 'button_blue',
+                variant: GameButtonVariant.info,
                 width: 240,
                 onPressed: daily.challengeDone
                     ? null

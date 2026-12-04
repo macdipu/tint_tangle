@@ -78,3 +78,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 11:33 · machine: chowdhury · branch: main@be88c5c
 - **Summary:** M8 late-level openings repaired (72 levels, 0 fallbacks); M9a G0 done: font, tokens, theme, feedback helper, vibration setting, GameRoute, banned-widget test
 - **Next:** M9a G1: UI kit widgets + asset_gen art + kit gallery
+
+### 2026-12-04 11:51 · machine: chowdhury · branch: main@3f55640
+- **Summary:** M9a G1 UI kit built (4 parallel agents) + gallery, export file, toast host at app root; GameTabs scroll fix
+- **Next:** M9a G2: restyle menu, level select, HUD, win, settings, shop with the kit; banned-widget test to fail
