@@ -82,3 +82,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 11:51 · machine: chowdhury · branch: main@3f55640
 - **Summary:** M9a G1 UI kit built (4 parallel agents) + gallery, export file, toast host at app root; GameTabs scroll fix
 - **Next:** M9a G2: restyle menu, level select, HUD, win, settings, shop with the kit; banned-widget test to fail
+
+### 2026-12-04 12:32 · machine: chowdhury · branch: main@27c2c9a
+- **Summary:** M9a G2 done: all screens on the kit (menu, game, level select, settings, store), banned-widget test fails the build; Reduce motion setting; kit scopes at app root
+- **Next:** M9: pause sheet, tutorial hand, colour-blind symbols, daily calendar, music

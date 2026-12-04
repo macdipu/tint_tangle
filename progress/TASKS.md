@@ -102,7 +102,7 @@ Correctness (P1):
 **IN PROGRESS (chowdhury, 2026-12-04)**. Rule: no stock Material widgets in screens; everything from lib/ui_kit.
 - [x] G0: Fredoka OFL font (4 static weights), colour tokens, text styles, GameTheme; GameFeedback (sfx + haptic, new vibration setting); fade-through-colour GameRoute on all routes; banned-widget test warn-only (15 hits in game, level select, settings, shop) (DONE 2026-12-04). Left for G1: GameFeedbackScope at app root; level-to-level transition
 - [x] G1: UI kit in lib/ui_kit (export file ui_kit.dart): GameButton/GamePressable, RoundIconButton (moved), GameBadge, AdBadge, PriceTag, LockOverlay; GamePanel (wood, brass), Ribbon, showGamePopup, showGameSheet, GameToast + GameToastHost (at app root); CoinCounter, StarCounter, StreakFlame, RewardBurst, GameLoader; GameToggle(+Row), GameTabs, ProgressTube; art in assets/images/kit via tool/asset_gen/kit_*; 24 goldens; debug kit gallery at /kit (menu button in debug builds). CandyButton replaced by GameButton (DONE 2026-12-04). Open: GameFeedbackScope + RewardSoundsScope still use fallbacks (merge into one scope at app root); kit strings to ARB with M10
-- [ ] G2: restyle menu (lab scene, bobbing Play), level select (chapter shelves, auto-scroll), HUD, win sequence, settings, shop v1; snackbars -> GameToast; banned-widget test -> fail. Done 2026-12-04: level select (chapter shelves of 20, flask tiles, boss crowns, auto-scroll), game HUD + helpers + win sequence (stars stamp, coin burst, x2, milestone tube) + stuck sheet, settings, Store v1 (confirm popups), all SnackBars -> GameToast, GameScreen frame. Left: menu (in progress), banned-widget test -> fail
+- [x] G2: restyle menu (lab scene, bobbing Play), level select (chapter shelves, auto-scroll), HUD, win sequence, settings, shop v1; snackbars -> GameToast; banned-widget test -> fail. Done 2026-12-04: level select (chapter shelves of 20, flask tiles, boss crowns, auto-scroll), game HUD + helpers + win sequence (stars stamp, coin burst, x2, milestone tube) + stuck sheet, settings, Store v1 (confirm popups), all SnackBars -> GameToast, GameScreen frame. Menu: lab scene with bobbing Play on the pedestal, coin/star/streak top bar, side round buttons, daily gift + challenge as glowing cards with countdowns. Banned-widget test now fails the build (DONE 2026-12-04). Open: shop/levels/calendar/pause icon art; StreakFlame capsule into the kit
 - [ ] Reduce motion setting (DONE: saved setting, GameMotionScope at app root, Settings toggle); Semantics on kit widgets (DONE); 60 fps on low-end device (owner, on device)
 - [ ] M9 screens (pause, stuck, tutorial, daily popup/calendar) built only with the kit
 
@@ -112,7 +112,7 @@ Correctness (P1):
 - [ ] Stuck sheet: Undo / +Bottle (coins or ad) / Restart; detect no-progress loops
 - [ ] Tutorial: hand pointer L1-2, one-time tips on hint, bottle, daily unlock
 - [ ] Colour-blind symbols + palette spacing (red/orange, blue/light blue, teal/green)
-- [ ] Menu header (coins, stars, streak; reads from M12 P0 Ledger), clear Play hierarchy, daily as icon cards
+- [x] Menu header (coins, stars, streak), clear Play hierarchy, daily as icon cards (DONE 2026-12-04 in M9a G2; switch the header to the M12 P0 Ledger when it lands)
 - [ ] Daily reward popup + 7-day calendar strip; challenge shows reward and streak
 - [ ] Music loop + separate toggle; settings: vibration, colour-blind, privacy link, version
 - [x] Dark splash + adaptive and monochrome icon: new potion flask icon, Android 12 splash (DONE 2026-12-04, verified in launcher)

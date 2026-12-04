@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'banned_widgets_scanner.dart';
 
-/// G0: report only. Switch to true in G2 once screens use the UI kit
-/// (store-and-economy.md §14.5); from then on a stock widget fails the build.
-const failOnBannedWidgets = false;
+/// Since G2 (2026-12-04) every screen uses the UI kit, so a stock Material
+/// widget anywhere in lib/ outside lib/ui_kit fails the build (§14.5).
+const failOnBannedWidgets = true;
 
 void main() {
   group('scanner', () {

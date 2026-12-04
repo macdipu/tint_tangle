@@ -1,102 +1,78 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
-import 'package:tint_tangle/features/daily/daily_rules.dart';
-import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
-import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/menu/widgets/menu_daily_cards.dart';
+import 'package:tint_tangle/features/menu/widgets/menu_play_stage.dart';
+import 'package:tint_tangle/features/menu/widgets/menu_side_buttons.dart';
+import 'package:tint_tangle/features/menu/widgets/menu_top_bar.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
-import 'package:tint_tangle/ui_kit/buttons/game_button.dart';
-import 'package:tint_tangle/ui_kit/buttons/game_button_variant.dart';
-import 'package:tint_tangle/ui_kit/buttons/round_icon_button.dart';
+import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
-/// Home: continue at the next level or open the level grid.
+/// Home: the alchemy lab. Gauges along the top, the Play button bobbing on
+/// its pedestal in the middle, daily cards on the left and round buttons
+/// (Store, Levels, Settings) on the right, over the equipped background.
 class MenuPage extends StatelessWidget {
-  const MenuPage({super.key});
+  const MenuPage({this.clock = DateTime.now, super.key});
+
+  /// Wall clock for the daily countdowns; tests pass a fixed one.
+  final DateTime Function() clock;
 
   @override
   Widget build(BuildContext context) {
     final background = context.select<CosmeticsCubit, String>(
       (c) => Cosmetics.backgroundById(c.state.background).asset,
     );
-    return Scaffold(
-      body: DecoratedBox(
+    return ColoredBox(
+      color: GameColors.background,
+      child: DecoratedBox(
         decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage(background),
             fit: BoxFit.cover,
           ),
         ),
-        child: SizedBox.expand(
-          child: SafeArea(
-            child: Stack(
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: RoundIconButton(
-                      icon: 'icon_settings',
-                      size: 48,
-                      onPressed: () => context.go('/settings'),
+        // Not inside a Material, so the text style is set here once.
+        child: DefaultTextStyle(
+          style: GameTextStyles.body,
+          child: SizedBox.expand(
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                child: Column(
+                  children: [
+                    const Align(
+                      alignment: Alignment.topLeft,
+                      child: MenuTopBar(),
                     ),
-                  ),
-                ),
-                Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'Tint Tangle',
-                        style: TextStyle(
-                          fontSize: 44,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(color: Colors.black87, blurRadius: 8),
-                          ],
-                        ),
+                    const SizedBox(height: 20),
+                    const _Title(),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 88,
+                            child: Center(child: MenuDailyCards(clock: clock)),
+                          ),
+                          const Expanded(child: Center(child: MenuPlayStage())),
+                          const SizedBox(
+                            width: 88,
+                            child: Center(child: MenuSideButtons()),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 48),
-                      BlocBuilder<ProgressCubit, ProgressState>(
-                        builder: (context, p) => GameButton(
-                          label: p.nextLevel == 1
-                              ? 'Play'
-                              : 'Level ${p.nextLevel}',
-                          width: 240,
-                          onPressed: () => context.go('/play/${p.nextLevel}'),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const _DailyButtons(),
+                    ),
+                    if (kDebugMode)
                       GameButton(
-                        label: 'Shop',
-                        variant: GameButtonVariant.gold,
-                        width: 240,
-                        onPressed: () => context.go('/shop'),
+                        label: 'UI kit',
+                        variant: GameButtonVariant.info,
+                        width: 150,
+                        onPressed: () => context.go('/kit'),
                       ),
-                      const SizedBox(height: 16),
-                      GameButton(
-                        label: 'Levels',
-                        variant: GameButtonVariant.secondary,
-                        width: 240,
-                        onPressed: () => context.go('/levels'),
-                      ),
-                      if (kDebugMode) ...[
-                        const SizedBox(height: 16),
-                        GameButton(
-                          label: 'UI kit',
-                          variant: GameButtonVariant.info,
-                          width: 240,
-                          onPressed: () => context.go('/kit'),
-                        ),
-                      ],
-                    ],
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -105,50 +81,18 @@ class MenuPage extends StatelessWidget {
   }
 }
 
-/// Daily reward stamp and Daily Challenge, shown once they unlock.
-class _DailyButtons extends StatelessWidget {
-  const _DailyButtons();
+class _Title extends StatelessWidget {
+  const _Title();
 
   @override
   Widget build(BuildContext context) {
-    final cleared = context.select<ProgressCubit, int>(
-      (c) => c.state.nextLevel - 1,
-    );
-    return BlocBuilder<DailyCubit, DailyState>(
-      builder: (context, daily) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (cleared >= DailyRules.calendarUnlockLevel &&
-                daily.rewardAvailable) ...[
-              GameButton(
-                label: 'Daily +${daily.nextReward}',
-                variant: GameButtonVariant.gold,
-                width: 240,
-                onPressed: () async {
-                  final coins = await context.read<DailyCubit>().claimReward();
-                  if (!context.mounted) return;
-                  await context.read<EconomyCubit>().earn(coins);
-                },
-              ),
-              const SizedBox(height: 16),
-            ],
-            if (cleared >= DailyRules.challengeUnlockLevel) ...[
-              GameButton(
-                label: daily.challengeDone
-                    ? 'Challenge done'
-                    : 'Daily Challenge',
-                variant: GameButtonVariant.info,
-                width: 240,
-                onPressed: daily.challengeDone
-                    ? null
-                    : () => context.go('/daily'),
-              ),
-              const SizedBox(height: 16),
-            ],
-          ],
-        );
-      },
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        'Tint Tangle',
+        maxLines: 1,
+        style: GameTextStyles.title.copyWith(fontSize: 46),
+      ),
     );
   }
 }
