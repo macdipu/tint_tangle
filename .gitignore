@@ -60,3 +60,6 @@ build/symbols/
 coverage/
 packages/tint_engine/coverage/
 .claude/settings.local.json
+
+# Gradle root build output
+/android/build/
