@@ -62,3 +62,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 05:26 · machine: chowdhury · branch: main@be6251b
 - **Summary:** Release build fixed, settings committed, UI audit done, back-nav bug fixed
 - **Next:** M8: pause sheet, menu counters, color-blind symbols, tutorial
+
+### 2026-12-04 06:12 · machine: chowdhury · branch: main@69167bd
+- **Summary:** M8 helpers, daily, ads retry, release guard, interstitial rules, icon/splash done and verified; hint glow now gold
+- **Next:** M8 level tool: safe opening, exact par, regenerate pack

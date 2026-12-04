@@ -63,6 +63,9 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     ..style = PaintingStyle.stroke
     ..strokeWidth = 26
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16);
+  final Paint _hintRing = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 7;
   static final Path _glass = BottleGeometry.glassPath();
   static final _corkRect = RRect.fromLTRBR(
     80,
@@ -159,19 +162,21 @@ class BottleComponent extends PositionComponent with TapCallbacks {
 
   @override
   void render(Canvas canvas) {
+    // A white glow vanished against the purple lab, so hints pulse gold
+    // behind the glass and get a crisp outline over it.
+    final pulse = 0.5 + 0.5 * math.sin(_time * 6);
     if (highlighted) {
-      _glow.color = Color.fromRGBO(
-        255,
-        255,
-        255,
-        0.30 + 0.25 * math.sin(_time * 6),
-      );
+      _glow.color = Color.fromRGBO(255, 205, 70, 0.55 + 0.35 * pulse);
       canvas.drawPath(_glass, _glow);
     }
     if (completed) canvas.drawPath(_glass, _doneGlow);
     back.render(canvas, size: size, overridePaint: _spritePaint);
     renderer.paint(canvas, layers, counterRotation: -angle);
     front.render(canvas, size: size, overridePaint: _spritePaint);
+    if (highlighted) {
+      _hintRing.color = Color.fromRGBO(255, 222, 120, 0.6 + 0.4 * pulse);
+      canvas.drawPath(_glass, _hintRing);
+    }
     if (completed) {
       canvas
         ..drawRRect(_corkRect, _cork)

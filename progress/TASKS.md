@@ -78,22 +78,22 @@ One task in progress per machine. Update checkboxes as you go.
   - [ ] Owner: real AdMob ids, keystore, host privacy policy, screenshots
 
 ## M8: Audit fixes, correctness and release blockers (docs/audit/AUDIT_2026-12-04.md)
-**TODO (awaiting owner approval of roadmap)**. Order = implementation order.
+**IN PROGRESS (chowdhury, 2026-12-04)**. Roadmap approved. Order = implementation order.
 Bugs (P0):
 - [x] Android back from settings/shop/levels/game closed the app: routes nested under `/` (DONE 2026-12-04, verified)
-- [ ] Hint charges 60 coins even when the solver returns no move: solve first (isolate), charge on success, feedback
-- [ ] Double tap on helpers charges twice: in-flight guard + bloc check before spending
-- [ ] Restart removes a paid extra bottle: keep purchased bottles
-- [ ] Daily clock exploit (`!=` date compare): claim only when today > last, block backwards clock
-- [ ] Release uses Google sample AdMob app id: build_release.sh passes/validates -PadmobAppId; fail on debug signing
-- [ ] Ads never reload after a failed load: backoff, reload on resume, 55 min expiry, readiness notifier
+- [x] Hint charges 60 coins even when the solver returns no move: solve first (isolate), charge on success, feedback (DONE 2026-12-04, verified: no charge when short, free hint after ad, one charge of 60)
+- [x] Double tap on helpers charges twice: bloc charges through HelperWallet with a busy guard (DONE 2026-12-04, bloc tests)
+- [x] Restart removes a paid extra bottle: keep purchased bottles (DONE 2026-12-04, bloc test)
+- [x] Daily clock exploit (`!=` date compare): claim only when today > last, block backwards clock (DONE 2026-12-04, tests)
+- [x] Release uses Google sample AdMob app id: storeBuild guard in Gradle, build_release.sh passes the id from prod.json (DONE 2026-12-04, verified the guard fails on the sample id)
+- [x] Ads never reload after a failed load: backoff, reload on resume, 55 min expiry, readiness notifier (DONE 2026-12-04, verified Watch ad appears once the ad loads)
 Correctness (P1):
-- [ ] Win saves stars before coins: write coins first
-- [ ] Daily state stale after midnight; challenge credited to finish date: reload on resume, store start key
-- [ ] Interstitial: 3 min gap after a rewarded ad; skip after 3+ restarts (policy doc)
-- [ ] Solver off the UI thread (Isolate.run)
-- [ ] Snackbar "Watch ad" after page closed; Next double tap; x2 flag set before await
-- [ ] Release docs: privacy policy (privacy options exist), Data safety (AdMob diagnostics, AD_ID), store text (music)
+- [x] Win saves stars before coins: write coins first (DONE 2026-12-04)
+- [x] Daily state stale after midnight; challenge credited to finish date: reload on resume, store start key (DONE 2026-12-04, tests)
+- [x] Interstitial: 3 min gap after a rewarded ad; skip after 3+ restarts; Calm Hour capped against clock changes (DONE 2026-12-04, tests)
+- [x] Solver off the UI thread (Isolate.run) (DONE 2026-12-04, real isolate test)
+- [x] Snackbar "Watch ad" after page closed; Next double tap; x2 flag set before await (DONE 2026-12-04)
+- [x] Release docs: privacy policy (privacy options exist), Data safety (AdMob diagnostics, AD_ID), store checklist (DONE 2026-12-04; store text still claims music until M9 music lands)
 - [ ] Level tool: safe-opening check (278/300 levels trap in 3 moves), exact par, target-score selection, analyzer fix, L1 one pour; regenerate pack
 - [ ] BLOCKED (owner google-services.json): Firebase Analytics, Crashlytics, Remote Config
 
@@ -106,11 +106,11 @@ Correctness (P1):
 - [ ] Menu header (coins, stars, streak), clear Play hierarchy, daily as icon cards
 - [ ] Daily reward popup + 7-day calendar strip; challenge shows reward and streak
 - [ ] Music loop + separate toggle; settings: vibration, colour-blind, privacy link, version
-- [ ] Dark splash + adaptive and monochrome icon (from M2 follow-up)
+- [x] Dark splash + adaptive and monochrome icon: new potion flask icon, Android 12 splash (DONE 2026-12-04, verified in launcher)
 
 ## M10: Polish (P2)
 **TODO**
-- [ ] Hint arrow + bounce; board scaling to fill rows
+- [ ] Hint arrow + bounce (gold pulsing glow + outline done 2026-12-04); board scaling to fill rows
 - [ ] Win sequence: corks, stars, coin fly, confetti, next-milestone bar
 - [ ] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4)
 - [ ] Distinct background scenes; shop preview + confirm; Calm Hour card style
