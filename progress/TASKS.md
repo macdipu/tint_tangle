@@ -98,13 +98,21 @@ Correctness (P1):
 - [ ] Follow-up: 72 late normal levels (10+ colours) found no 3-move-safe layout in 160 seeds and only guarantee a safe first move; build them backwards from solved states (audit rec 8)
 - [ ] BLOCKED (owner google-services.json): Firebase Analytics, Crashlytics, Remote Config
 
+## M9a: Game look and feel (before M9; design: docs/design/store-and-economy.md §14, ADR-0003)
+**TODO**. Rule: no stock Material widgets in screens; everything from lib/ui_kit.
+- [ ] G0: bundled OFL font (from M10), colour tokens, text styles, sfx + haptic helper, GameRoute transitions, banned-widget test (warn)
+- [ ] G1: UI kit: GameButton, RoundIconButton, GamePanel, GamePopup, GameSheet, GameToast, Coin/Star counters, StreakFlame, GameToggle, GameTabs, ProgressTube, RewardBurst, GameLoader, Ribbon/Badge/PriceTag/LockOverlay; art via asset_gen; goldens + widget tests; debug kit gallery
+- [ ] G2: restyle menu (lab scene, bobbing Play), level select (chapter shelves, auto-scroll), HUD, win sequence, settings, shop v1; snackbars -> GameToast; banned-widget test -> fail
+- [ ] Reduce motion setting; Semantics on kit widgets; 60 fps on low-end device
+- [ ] M9 screens (pause, stuck, tutorial, daily popup/calendar) built only with the kit
+
 ## M9: UX essentials (P1)
 **TODO**
 - [ ] Pause sheet (resume, restart with confirm, sound, music, menu) replaces gear-exits; PopScope confirm on back
 - [ ] Stuck sheet: Undo / +Bottle (coins or ad) / Restart; detect no-progress loops
 - [ ] Tutorial: hand pointer L1-2, one-time tips on hint, bottle, daily unlock
 - [ ] Colour-blind symbols + palette spacing (red/orange, blue/light blue, teal/green)
-- [ ] Menu header (coins, stars, streak), clear Play hierarchy, daily as icon cards
+- [ ] Menu header (coins, stars, streak; reads from M12 P0 Ledger), clear Play hierarchy, daily as icon cards
 - [ ] Daily reward popup + 7-day calendar strip; challenge shows reward and streak
 - [ ] Music loop + separate toggle; settings: vibration, colour-blind, privacy link, version
 - [x] Dark splash + adaptive and monochrome icon: new potion flask icon, Android 12 splash (DONE 2026-12-04, verified in launcher)
@@ -115,12 +123,12 @@ Correctness (P1):
 - [ ] Win sequence: corks, stars, coin fly, confetti, next-milestone bar
 - [ ] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4)
 - [ ] Distinct background scenes; shop preview + confirm; Calm Hour card style
-- [ ] Pour polish: tilted surface, droplets, glug pitch (from M3)
+- [ ] Pour polish: tilted surface, droplets, glug pitch (from M3); build on M12 P1 JarSpec/PourStyle
 - [ ] Undo pack 40 + helper inventory (from M5)
 - [ ] Analytics coverage (funnel, ads, coins); persistence schema version + safe reads
 - [ ] GamePage split into a session cubit + widget tests; strings to ARB + Semantics
 - [ ] In-level save on app pause; audio to ogg, asset size
-- [ ] OFL font + logo title (from M2); tune sounds by ear (from M2)
+- [ ] Logo title (from M2); tune sounds by ear (from M2). OFL font moved to M9a G0
 
 ## M11: Engagement features (P3)
 **TODO**
@@ -129,3 +137,16 @@ Correctness (P1):
 - [ ] Zen Mode; after-L300 "more soon" screen
 - [ ] Bottle skins, liquid effects; profile, stats, achievements; return-player gift
 - [ ] Familiar (from M5); seasonal events (needs Remote Config)
+
+## M12: Coin economy v2 + Store customization (no IAP)
+**TODO**. Design: docs/design/store-and-economy.md, ADR-0003. Order = implementation order. P0 + P0b before public release; P1+ after launch (design §13).
+- [ ] P0 Foundations: catalog.json + validator, Inventory, Ledger (EconomyCubit/HelperWallet through it), EconomyConfig, versioned blobs (economy/progress/daily/settings) + migration, seq + deviceId, entitlements (Calm Hour moved), allowBackup=false + dataExtractionRules excluding cloud-backup and device-transfer
+- [ ] Owner: enable Play Games Services + Saved Games in Play Console, link Cloud project, SHA-1 for debug/upload/Play App Signing keys
+- [ ] P0b Cloud save: PlayerSnapshot, merge functions + tests, PGS v2 auto sign-in, upload (win/purchase/daily/pause, debounced) + download (install/resume/sign-in), account-switch prompt, Settings cloud row with 'Progress not backed up' state, one-time sign-in prompt after L10 / first purchase (no reward)
+- [ ] P1 Look pipeline: Look resolver, JarSpec flask refactor (goldens identical), Liquid/Cork/Shelf/Pour styles with current visuals as default
+- [ ] P2 Store UI: tabs from catalog, item states, live preview, buy (confirm, atomic) + equip, reset look; old shop removed
+- [ ] P3 Vertical slice: one new item per slot, verified on device (4+ rows, colour-blind, tilt, low-end)
+- [ ] P4 Content: remaining jars/backgrounds/shelves/liquids/corks/pour + bundles via asset_gen; size budget test
+- [ ] P5 Sources: chests (4 h + milestone), daily missions, win streak, achievement coins, return gift; economy simulation test
+- [ ] P6 Sinks: Calm Day (24 h cap, no stacking), skip level (no stars, daily cap), streak freeze, undo pack
+- [ ] P7 Nudges + analytics: affordable nudge on win, Store badge, ledger events

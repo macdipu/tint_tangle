@@ -70,3 +70,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 10:04 · machine: chowdhury · branch: main@bb5956f
 - **Summary:** M8 level tool: opening check, exact par, tutorial L1-2, 2 empty bottles, daily cap 7; pack regenerated
 - **Next:** M9 UX essentials: pause sheet, stuck sheet, tutorial pointer
+
+### 2026-12-04 10:48 · machine: chowdhury · branch: main@1fa4df6
+- **Summary:** Added store/economy/cloud-save/UI-kit design doc, ADR-0003, M9a and M12 on the board
+- **Next:** M8 follow-up (72 late levels), then M9a G0

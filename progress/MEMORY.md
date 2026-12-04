@@ -23,6 +23,10 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - 2026-12-03: Sounds are 22.05 kHz mono WAV synthesized in tool/sfx_gen (not yet judged by ear). Goldens only run locally via scripts/golden.sh.
 
 - 2026-12-04: levels after the tutorial keep 2 empty bottles; 1-empty layouts nearly always allow a fatal first move. Difficulty comes from colours and opening-trap selection (`OpeningCheck`) until special mechanics exist. Par = exact minimum. L1-2 hand-made (`TutorialLevels`). Daily capped at 7 colours.
+- 2026-12-04: Store/economy/cloud save frozen in ADR-0003 + docs/design/store-and-economy.md: data-driven catalog with stable string ids, one coin Ledger with reason codes, all numbers in EconomyConfig, versioned mergeable blobs (economy/progress/daily/settings), atomic purchases. New store ideas must pass design §11 rules and §12 checklist.
+- 2026-12-04: Cloud save = **Play Games Services Saved Games only**; Android Auto Backup and device transfer disabled. Coins merge by higher `seq`, never max; never merge two accounts. No reward for signing in.
+- 2026-12-04: Coins buy only time-limited ad breaks (Calm Hour, Calm Day; max 24 h ahead, no stacking). **No permanent ad removal for coins**, no Calm Week. Cosmetics never change gameplay or the colour palette.
+- 2026-12-04: Every screen uses the in-house Game UI kit (`lib/ui_kit/`, M9a, before M9); stock Material widgets banned in screens via a test. Customization lives in the Store, not Settings.
 
 ## Open questions
 - Bottle capacity: fixed 4, or 5-layer tall bottles from level 50? (recommended: 4 for MVP)

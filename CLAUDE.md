@@ -22,7 +22,7 @@ Work happens on several machines. Git is the shared memory. Never rely on local-
 
 ## 1. Project
 Potion-themed water sort puzzle. Flutter + Flame. Android first (iOS later, folder kept). Package `com.chowdhuryelab.tint_tangle`.
-Read before building features: `docs/SRS.md`, `docs/TECHNICAL_ARCHITECTURE.md`, `docs/LEVEL_PLAN.md`, `docs/PLAY_POLICY_HOOKS_COIN_ECONOMY.md`.
+Read before building features: `docs/SRS.md`, `docs/TECHNICAL_ARCHITECTURE.md`, `docs/LEVEL_PLAN.md`, `docs/PLAY_POLICY_HOOKS_COIN_ECONOMY.md`, `docs/design/store-and-economy.md` (store, economy, cloud save, UI kit).
 
 ## 2. Commands
 Flutter is managed by fvm. An old Dart 3.4.1 at `C:\tools\dart-sdk` is on PATH and is too old: use `flutter pub` and the fvm Dart (`scripts/dart.sh`).
