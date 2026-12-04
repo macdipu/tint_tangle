@@ -86,3 +86,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 12:32 · machine: chowdhury · branch: main@27c2c9a
 - **Summary:** M9a G2 done: all screens on the kit (menu, game, level select, settings, store), banned-widget test fails the build; Reduce motion setting; kit scopes at app root
 - **Next:** M9: pause sheet, tutorial hand, colour-blind symbols, daily calendar, music
+
+### 2026-12-04 14:10 · machine: chowdhury · branch: main@e1075ce
+- **Summary:** M9 UX essentials done in code: pause sheet + back, circling stuck sheet, tutorial hand + one-time tips, colour-blind symbols + palette, daily popup + calendar strip, music loop, settings privacy link + version; music calls time out
+- **Next:** On-device pass for M9 screens; regenerate goldens after the palette change; owner hosts privacy policy and sets PRIVACY_POLICY_URL

@@ -93,28 +93,29 @@ Correctness (P1):
 - [x] Interstitial: 3 min gap after a rewarded ad; skip after 3+ restarts; Calm Hour capped against clock changes (DONE 2026-12-04, tests)
 - [x] Solver off the UI thread (Isolate.run) (DONE 2026-12-04, real isolate test)
 - [x] Snackbar "Watch ad" after page closed; Next double tap; x2 flag set before await (DONE 2026-12-04)
-- [x] Release docs: privacy policy (privacy options exist), Data safety (AdMob diagnostics, AD_ID), store checklist (DONE 2026-12-04; store text still claims music until M9 music lands)
+- [x] Release docs: privacy policy (privacy options exist), Data safety (AdMob diagnostics, AD_ID), store checklist (DONE 2026-12-04; music landed in M9, so the store text is now accurate)
 - [x] Level tool: OpeningCheck (no trap in 3 moves on early/normal slots, never a fatal first move), exact par, trap share in the analyzer score, 12 passing candidates ranked per slot, hand-made L1 (one pour) and L2 (two pours), 2 empty bottles everywhere, daily capped at 7 colours with a safe opening; pack regenerated in parallel isolates (8 min). Fatal first moves 63 -> 0, 3-move traps 278 -> 156 (DONE 2026-12-04, verified L1/L2 on device)
 - [x] Follow-up: 72 late normal levels (10+ colours) had no 3-move-safe layout in 160 seeds (traps are real: 20-25% of 3-move positions provably lost at 12 colours). OpeningRepair swaps layers until the opening is safe; used when no seed passes (DONE 2026-12-04)
 - [ ] BLOCKED (owner google-services.json): Firebase Analytics, Crashlytics, Remote Config
 
 ## M9a: Game look and feel (before M9; design: docs/design/store-and-economy.md §14, ADR-0003)
-**IN PROGRESS (chowdhury, 2026-12-04)**. Rule: no stock Material widgets in screens; everything from lib/ui_kit.
+**DONE (2026-12-04)** except on-device checks (60 fps on a low-end phone, layout on short screens). Rule: no stock Material widgets in screens; everything from lib/ui_kit.
 - [x] G0: Fredoka OFL font (4 static weights), colour tokens, text styles, GameTheme; GameFeedback (sfx + haptic, new vibration setting); fade-through-colour GameRoute on all routes; banned-widget test warn-only (15 hits in game, level select, settings, shop) (DONE 2026-12-04). Left for G1: GameFeedbackScope at app root; level-to-level transition
 - [x] G1: UI kit in lib/ui_kit (export file ui_kit.dart): GameButton/GamePressable, RoundIconButton (moved), GameBadge, AdBadge, PriceTag, LockOverlay; GamePanel (wood, brass), Ribbon, showGamePopup, showGameSheet, GameToast + GameToastHost (at app root); CoinCounter, StarCounter, StreakFlame, RewardBurst, GameLoader; GameToggle(+Row), GameTabs, ProgressTube; art in assets/images/kit via tool/asset_gen/kit_*; 24 goldens; debug kit gallery at /kit (menu button in debug builds). CandyButton replaced by GameButton (DONE 2026-12-04). Open: GameFeedbackScope + RewardSoundsScope still use fallbacks (merge into one scope at app root); kit strings to ARB with M10
 - [x] G2: restyle menu (lab scene, bobbing Play), level select (chapter shelves, auto-scroll), HUD, win sequence, settings, shop v1; snackbars -> GameToast; banned-widget test -> fail. Done 2026-12-04: level select (chapter shelves of 20, flask tiles, boss crowns, auto-scroll), game HUD + helpers + win sequence (stars stamp, coin burst, x2, milestone tube) + stuck sheet, settings, Store v1 (confirm popups), all SnackBars -> GameToast, GameScreen frame. Menu: lab scene with bobbing Play on the pedestal, coin/star/streak top bar, side round buttons, daily gift + challenge as glowing cards with countdowns. Banned-widget test now fails the build (DONE 2026-12-04). Open: shop/levels/calendar/pause icon art; StreakFlame capsule into the kit
 - [ ] Reduce motion setting (DONE: saved setting, GameMotionScope at app root, Settings toggle); Semantics on kit widgets (DONE); 60 fps on low-end device (owner, on device)
-- [ ] M9 screens (pause, stuck, tutorial, daily popup/calendar) built only with the kit
+- [x] M9 screens (pause, stuck, tutorial, daily popup/calendar) built only with the kit (DONE 2026-12-04; banned-widget test passes)
 
 ## M9: UX essentials (P1)
-**TODO**
-- [ ] Pause sheet (resume, restart with confirm, sound, music, menu) replaces gear-exits; PopScope confirm on back
-- [ ] Stuck sheet: Undo / +Bottle (coins or ad) / Restart; detect no-progress loops
-- [ ] Tutorial: hand pointer L1-2, one-time tips on hint, bottle, daily unlock
-- [ ] Colour-blind symbols + palette spacing (red/orange, blue/light blue, teal/green)
+**IN PROGRESS (chowdhury, 2026-12-04)**
+- [x] Pause sheet (resume, restart with confirm, sound, music, menu) replaces gear-exits; Android back opens it, second back resumes (DONE 2026-12-04, widget tests)
+- [x] Stuck sheet: Undo / +Bottle (coins or ad) / Restart; LoopDetector (same position 3x or 12 stale pours) opens a "Going in circles?" sheet with Keep trying (DONE 2026-12-04, bloc + widget tests)
+- [x] Tutorial: hand pointer L1-2 (Flame component + timeline), one-time tips (TipsRepository) on hint, extra bottle, daily unlock (DONE 2026-12-04, tests)
+- [x] Colour-blind symbols (Settings toggle, drawn per layer) + palette spaced ~20 L* between neighbours, guarded by palette_test (DONE 2026-12-04). Note: symbols match exact palette colours only
 - [x] Menu header (coins, stars, streak), clear Play hierarchy, daily as icon cards (DONE 2026-12-04 in M9a G2; switch the header to the M12 P0 Ledger when it lands)
-- [ ] Daily reward popup + 7-day calendar strip; challenge shows reward and streak
-- [ ] Music loop + separate toggle; settings: vibration, colour-blind, privacy link, version
+- [x] Daily reward popup (once a day + from the gift card) + 7-day calendar strip; challenge card shows +100 and streak (DONE 2026-12-04, tests)
+- [x] Music loop (generated 40 s calm_loop, MusicHost at app root follows toggle + lifecycle) + separate toggle; settings: vibration, colour-blind, privacy policy link (PRIVACY_POLICY_URL, hidden when empty, required by build_release.sh), version row (package_info_plus) (DONE 2026-12-04, tests)
+- [ ] On-device pass for all M9 screens (pause, back, circling sheet, tutorial hand, symbols, daily popup, music)
 - [x] Dark splash + adaptive and monochrome icon: new potion flask icon, Android 12 splash (DONE 2026-12-04, verified in launcher)
 
 ## M10: Polish (P2)

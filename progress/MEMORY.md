@@ -39,3 +39,5 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 
 ## Gotchas
 - Use `bash scripts/dart.sh` (fvm Dart) for `packages/tint_engine` and `tool/` scripts.
+- Privacy policy URL is a dart-define (`PRIVACY_POLICY_URL` in config/*.json). Empty in dev, so Settings hides the link; release builds require it.
+- From PowerShell, `bash` is WSL bash and fails on fvm scripts (`$'\r': command not found`). Run scripts from Git Bash.
