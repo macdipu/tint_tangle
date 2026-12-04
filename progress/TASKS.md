@@ -79,9 +79,11 @@ One task in progress per machine. Update checkboxes as you go.
   - [x] Release start crash fixed: R8 kept Room's WorkDatabase_Impl (proguard-rules.pro); firebase_core added so lib/firebase_options.dart analyzes
   - [x] Feature graphic now has the title (Fredoka loaded in asset_gen); 7 phone screenshots 1080x1920 (build/store_screenshots, not committed)
   - [x] Play Console: 9 of 10 App content declarations saved (privacy URL, ads, sign-in none, ad ID, target 13+, Data safety AdMob-only, government/finance/health none); default store listing draft (text, icon, feature graphic, 7 screenshots)
-  - [ ] Owner: accept IARC terms so the content rating questionnaire can be filled
-  - [ ] Owner: enable GitHub Pages (Settings > Pages > GitHub Actions); privacy URL returns 404
-  - [ ] Store settings (category Puzzle, contact email), upload AAB to internal testing, send for review
+  - [x] IARC content rating: Everyone / PEGI 3 / USK 0 (2026-12-04)
+  - [x] GitHub Pages live; privacy URL returns 200
+  - [x] Store settings (Puzzle, contact email); production release 1 (1.0.0) saved, 178 countries; no internal test (owner choice)
+  - [ ] Owner: send 12 changes for review in Publishing overview once the quick check clears the stale privacy-URL 404
+  - [ ] Play Games Services: deferred to an update (Cloud project choice open: chowdhuryelab or a new one)
 
 ## M7b: Reminders, review and update prompts (design §13 item 6, before release)
 **DONE (chowdhury, 2026-12-04)** except a real Play-installed check of review and update (needs an internal test track).
