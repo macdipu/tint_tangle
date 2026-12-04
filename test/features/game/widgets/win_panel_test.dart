@@ -20,6 +20,7 @@ Widget _scene({
   VoidCallback? onNext,
   GamePressCallback? onDouble,
   bool panel = true,
+  bool milestone = true,
 }) => Column(
   children: [
     CoinCounter(value: coins, target: target),
@@ -37,6 +38,7 @@ Widget _scene({
                   onDouble: onDouble ?? () {},
                   onNext: onNext ?? () {},
                   onStarStamp: onStar,
+                  showMilestone: milestone,
                 ),
         ),
       ),
@@ -222,6 +224,23 @@ void main() {
     await tester.tap(find.widgetWithText(GameButton, 'Next'));
     await tester.pump(const Duration(milliseconds: 200));
     expect(nexts, 1);
+  });
+
+  testWidgets('replay of a cleared level: no milestone tube', (tester) async {
+    await tester.pumpWidget(
+      h.wrap(
+        _scene(
+          target: target,
+          coins: 0,
+          reward: reward,
+          doubled: doubled,
+          milestone: false,
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(MilestoneTube), findsNothing);
+    expect(find.widgetWithText(GameButton, 'Next'), findsOneWidget);
   });
 
   testWidgets('Daily: Done, no milestone tube', (tester) async {

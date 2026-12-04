@@ -26,6 +26,7 @@ class WinPanel extends StatefulWidget {
     required this.onDouble,
     required this.onNext,
     this.onStarStamp,
+    this.showMilestone = true,
     super.key,
   });
 
@@ -42,6 +43,10 @@ class WinPanel extends StatefulWidget {
 
   /// Each earned star landing (play the star sound).
   final VoidCallback? onStarStamp;
+
+  /// Off when replaying a cleared level: the bar counts from this level,
+  /// so it would show progress the player already passed.
+  final bool showMilestone;
 
   @override
   State<WinPanel> createState() => _WinPanelState();
@@ -141,7 +146,7 @@ class _WinPanelState extends State<WinPanel> {
                       ),
               ),
             ),
-            if (!daily) ...[
+            if (!daily && widget.showMilestone) ...[
               const SizedBox(height: 8),
               MilestoneTube(levelNumber: widget.levelNumber),
             ],

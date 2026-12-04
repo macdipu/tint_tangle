@@ -21,6 +21,7 @@ class GameOverlay extends StatelessWidget {
     required this.onDouble,
     required this.onNext,
     this.onStarStamp,
+    this.showMilestone = true,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class GameOverlay extends StatelessWidget {
   final GamePressCallback onDouble;
   final VoidCallback onNext;
   final VoidCallback? onStarStamp;
+
+  /// Show the milestone tube on the win panel (off for replays).
+  final bool showMilestone;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +66,7 @@ class GameOverlay extends StatelessWidget {
                   onDouble: onDouble,
                   onNext: onNext,
                   onStarStamp: onStarStamp,
+                  showMilestone: showMilestone,
                 ),
               ),
             ),

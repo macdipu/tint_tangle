@@ -131,12 +131,20 @@ class _LevelViewState extends State<_LevelView> {
   @override
   void initState() {
     super.initState();
+    _firstClear =
+        context.read<LevelBloc>().state.levelNumber >
+        context.read<ProgressCubit>().state.nextLevel - 1;
     unawaited(
       context.read<AnalyticsService>().log(AnalyticsEvents.levelStart, {
         'level': context.read<LevelBloc>().state.levelNumber,
       }),
     );
   }
+
+  /// A first clear counts toward the next milestone; a replay of an
+  /// already cleared level does not (its bar would show stale progress).
+  /// Read at open, before this win is recorded.
+  late final bool _firstClear;
 
   final ValueNotifier<int> _reward = ValueNotifier(0);
   final ValueNotifier<bool> _doubled = ValueNotifier(false);
@@ -391,6 +399,7 @@ class _LevelViewState extends State<_LevelView> {
                   onDouble: () => _watchDouble(context),
                   onNext: () => unawaited(_next(context)),
                   onStarStamp: () => widget.audio.play(Sfx.star),
+                  showMilestone: _firstClear,
                 ),
               ],
             ),
