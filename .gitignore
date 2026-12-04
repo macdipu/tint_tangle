@@ -63,3 +63,4 @@ packages/tint_engine/coverage/
 
 # Gradle root build output
 /android/build/
+test/goldens/failures/
