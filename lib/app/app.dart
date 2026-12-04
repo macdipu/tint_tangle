@@ -30,6 +30,7 @@ import 'package:tint_tangle/ui_kit/feedback/game_feedback_scope.dart';
 import 'package:tint_tangle/ui_kit/motion/game_motion.dart';
 import 'package:tint_tangle/ui_kit/rewards/reward_sounds.dart';
 import 'package:tint_tangle/ui_kit/rewards/reward_sounds_scope.dart';
+import 'package:tint_tangle/ui_kit/screen/game_ui_scale.dart';
 import 'package:tint_tangle/ui_kit/surfaces/game_toast_host.dart';
 import 'package:tint_tangle/ui_kit/theme/game_theme.dart';
 
@@ -124,21 +125,23 @@ class TintTangleApp extends StatelessWidget {
           routerConfig: appRouter,
           // The toast host sits above every page, so GameToast.show works
           // from anywhere.
-          builder: (context, child) =>
-              BlocSelector<SettingsCubit, SettingsState, bool>(
-                selector: (s) => s.reduceMotion,
-                builder: (context, reduce) => GameMotionScope(
-                  reduceMotion: reduce,
-                  child: _KitScopes(
-                    child: GameToastHost(
-                      child: MusicHost(
-                        service: music,
-                        child: _DailyRefresh(child: child!),
-                      ),
+          // GameUiScale outermost: tablets get the phone layout, enlarged.
+          builder: (context, child) => GameUiScale(
+            child: BlocSelector<SettingsCubit, SettingsState, bool>(
+              selector: (s) => s.reduceMotion,
+              builder: (context, reduce) => GameMotionScope(
+                reduceMotion: reduce,
+                child: _KitScopes(
+                  child: GameToastHost(
+                    child: MusicHost(
+                      service: music,
+                      child: _DailyRefresh(child: child!),
                     ),
                   ),
                 ),
               ),
+            ),
+          ),
         ),
       ),
     );

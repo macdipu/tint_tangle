@@ -94,3 +94,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 14:59 · machine: chowdhury · branch: main@3ec8d10
 - **Summary:** In-level save + resume (verified after process kill), board clears HUD on small phones, palette v2 (min gap 29 CIEDE2000, early levels most distinct), music call timeouts
 - **Next:** See palette on device + update goldens; scale HUD on tablets; decide store content timing (M12)
+
+### 2026-12-04 15:08 · machine: chowdhury · branch: main@10c9e69
+- **Summary:** Tablets: GameUiScale scales the phone UI (max 1.6x); overlay edges measured in game coordinates; verified phone, small phone, tablet
+- **Next:** Update goldens; remaining M9 on-device checks (circling sheet, tutorial hand, symbols, daily popup, music); store timing decision

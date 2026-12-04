@@ -152,6 +152,10 @@ class _LevelViewState extends State<_LevelView> {
     audio: widget.audio,
   );
 
+  /// The box the game fills; overlay edges are measured in its
+  /// coordinates, which are the game's own.
+  final GlobalKey _boardSpace = GlobalKey();
+
   /// Set once Next is tapped so a double tap cannot navigate twice.
   bool _leaving = false;
 
@@ -359,12 +363,14 @@ class _LevelViewState extends State<_LevelView> {
               paused ? _game.pauseEngine() : _game.resumeEngine(),
           builder: (context, pause) => GameTips(
             child: Stack(
+              key: _boardSpace,
               children: [
                 GameWidget(game: _game),
                 SafeArea(
                   child: Align(
                     alignment: Alignment.topCenter,
                     child: ReportRect(
+                      relativeTo: _boardSpace,
                       onRect: (r) => _game.setOverlayEdges(hudBottom: r.bottom),
                       child: GameHud(coinTarget: _coinTarget, onPause: pause),
                     ),
@@ -373,6 +379,7 @@ class _LevelViewState extends State<_LevelView> {
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: ReportRect(
+                    relativeTo: _boardSpace,
                     onRect: (r) => _game.setOverlayEdges(barTop: r.top),
                     child: const HelperBar(),
                   ),

@@ -25,6 +25,7 @@ export 'rewards/star_counter.dart';
 export 'rewards/streak_flame.dart';
 export 'screen/game_back_button.dart';
 export 'screen/game_screen.dart';
+export 'screen/game_ui_scale.dart';
 export 'surfaces/game_panel.dart';
 export 'surfaces/game_panel_style.dart';
 export 'surfaces/game_popup.dart';
