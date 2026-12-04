@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/core/config/app_info.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
+import 'package:tint_tangle/features/reminders/reminder_ask.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/settings/view/settings_page.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
 import 'package:tint_tangle/services/links/link_service.dart';
+import 'package:tint_tangle/services/notifications/reminder_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Ads that say the law requires the privacy choices (EEA consent).
@@ -34,6 +37,8 @@ void main() {
     AdsService? ads,
     AppInfo info = AppInfo.unknown,
     LinkService? links,
+    ReminderService? reminders,
+    TipsRepository? tips,
   }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
@@ -53,6 +58,12 @@ void main() {
           RepositoryProvider<AppInfo>.value(value: info),
           RepositoryProvider<LinkService>.value(
             value: links ?? FakeLinkService(),
+          ),
+          RepositoryProvider<ReminderService>.value(
+            value: reminders ?? FakeReminderService(),
+          ),
+          RepositoryProvider<TipsRepository>.value(
+            value: tips ?? FakeTipsRepository(),
           ),
         ],
         child: BlocProvider.value(
@@ -82,12 +93,13 @@ void main() {
 
     expect(find.byType(GameScreen), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.byType(GameToggleRow), findsNWidgets(5));
+    expect(find.byType(GameToggleRow), findsNWidgets(6));
     expect(find.text('Music'), findsOneWidget);
     expect(find.text('Colour-blind symbols'), findsOneWidget);
     expect(find.text('Sound'), findsOneWidget);
     expect(find.text('Vibration'), findsOneWidget);
     expect(find.text('Reduce motion'), findsOneWidget);
+    expect(find.text('Daily reminders'), findsOneWidget);
     expect(find.text('Tint Tangle'), findsOneWidget);
     expect(find.text('Coins have no real-world value.'), findsOneWidget);
     expect(find.text('Ad privacy choices'), findsNothing);
@@ -111,6 +123,36 @@ void main() {
     await tester.tap(find.text('Sound'));
     await tester.pumpAndSettle();
     expect(settings.state.soundOn, isTrue);
+  });
+
+  testWidgets('reminders: on asks the system, off cancels', (tester) async {
+    final reminders = FakeReminderService();
+    final tips = FakeTipsRepository();
+    await pump(tester, reminders: reminders, tips: tips);
+
+    await tester.tap(find.text('Daily reminders'));
+    await tester.pumpAndSettle();
+    expect(reminders.permissionAsked, isTrue);
+    expect(settings.state.remindersOn, isTrue);
+    // Chosen in Settings, so the menu never asks.
+    expect(tips.seen(ReminderAsk.tip), isTrue);
+
+    await tester.tap(find.text('Daily reminders'));
+    await tester.pumpAndSettle();
+    expect(settings.state.remindersOn, isFalse);
+  });
+
+  testWidgets('reminders: a blocked permission keeps the switch off', (
+    tester,
+  ) async {
+    await pump(tester, reminders: FakeReminderService(allowed: false));
+
+    await tester.tap(find.text('Daily reminders'));
+    await tester.pump();
+    expect(settings.state.remindersOn, isFalse);
+    expect(find.textContaining('Notifications are blocked'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('privacy button appears when required and opens the form', (

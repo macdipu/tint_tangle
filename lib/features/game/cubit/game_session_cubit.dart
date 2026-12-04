@@ -8,6 +8,7 @@ import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_state.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -29,6 +30,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     required this._analytics,
     this.challengeDay,
     this.onCoinsIncoming,
+    this._review,
   }) : _progress = progress,
        super(
          GameSessionState(firstClear: level > progress.state.nextLevel - 1),
@@ -51,6 +53,10 @@ class GameSessionCubit extends Cubit<GameSessionState> {
   final AdsService _ads;
   final InterstitialPolicy _policy;
   final AnalyticsService _analytics;
+  final ReviewPrompter? _review;
+
+  /// Stars of this visit's win, for the review prompt on the way out.
+  int _wonStars = 0;
 
   bool get _isDaily => level == 0;
 
@@ -92,6 +98,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
 
   /// Pays the win and records it.
   Future<void> won(LevelPlayState s) async {
+    _wonStars = s.stars;
     _log(AnalyticsEvents.levelComplete, {
       'level': s.levelNumber,
       'stars': s.stars,
@@ -156,6 +163,8 @@ class GameSessionCubit extends Cubit<GameSessionState> {
   /// Leaves after a win: returns the route to go to, or null when already
   /// leaving. A between-levels interstitial may show first, but only when
   /// the policy allows it (never early, never mid-play, never on the Daily).
+  /// Otherwise, after a first 3-star clear, the Play review card may show
+  /// (never both on one way out, and never with a reward).
   Future<String?> next({required int restarts}) async {
     if (state.leaving) return null;
     emit(state.copyWith(leaving: true));
@@ -165,6 +174,12 @@ class GameSessionCubit extends Cubit<GameSessionState> {
         _ads.interstitialReady) {
       await _ads.showInterstitial();
       _policy.shown();
+    } else {
+      await _review?.afterWin(
+        level: level,
+        stars: _wonStars,
+        firstClear: state.firstClear,
+      );
     }
     return '/play/${level + 1}';
   }

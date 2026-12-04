@@ -5,6 +5,7 @@ import 'package:tint_tangle/core/config/app_info.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/settings/widgets/privacy_choices_button.dart';
 import 'package:tint_tangle/features/settings/widgets/privacy_policy_button.dart';
+import 'package:tint_tangle/features/settings/widgets/reminder_toggle_row.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Sound, vibration and motion toggles, the privacy policy link, the app
@@ -56,6 +57,7 @@ class SettingsPage extends StatelessWidget {
                           value: settings.colourBlind,
                           onChanged: (on) => cubit.setColourBlind(on: on),
                         ),
+                        const ReminderToggleRow(),
                       ],
                     );
                   },

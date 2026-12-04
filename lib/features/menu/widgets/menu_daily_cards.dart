@@ -12,6 +12,9 @@ import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/widgets/daily_countdown.dart';
 import 'package:tint_tangle/features/menu/widgets/daily_icon_card.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_streak.dart';
+import 'package:tint_tangle/features/reminders/reminder_ask.dart';
+import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
+import 'package:tint_tangle/services/notifications/reminder_service.dart';
 import 'package:tint_tangle/ui_kit/rewards/reward_art.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
@@ -24,7 +27,8 @@ import 'package:tint_tangle/ui_kit/ui_kit.dart';
 ///
 /// The gift card opens the reward calendar popup, which also opens by
 /// itself once a day when a stamp is ready and the menu is on top. The
-/// first time the gift unlocks, a one-time tip explains it.
+/// first time the gift unlocks, a one-time tip explains it. After level 10,
+/// on a visit with no gift popup, the reminder opt-in asks once.
 class MenuDailyCards extends StatefulWidget {
   const MenuDailyCards({this.clock = DateTime.now, super.key});
 
@@ -45,6 +49,9 @@ class _MenuDailyCardsState extends State<MenuDailyCards> {
   Timer? _timer;
   int _reloadedFor = 0;
   bool _popupOpen = false;
+
+  /// One popup per menu visit: the reminder question never follows the gift.
+  bool _giftShown = false;
   bool _checkScheduled = false;
 
   @override
@@ -101,12 +108,34 @@ class _MenuDailyCardsState extends State<MenuDailyCards> {
         )) {
       unawaited(tips.markSeen(MenuDailyCards.unlockTip));
     }
-    if (daily.calendarPopupDue) unawaited(_openGift());
+    if (daily.calendarPopupDue) {
+      unawaited(_openGift());
+    } else if (!_giftShown &&
+        cleared >= ReminderAsk.afterLevel &&
+        !tips.seen(ReminderAsk.tip) &&
+        !context.read<SettingsCubit>().state.remindersOn) {
+      unawaited(_askReminders());
+    }
+  }
+
+  Future<void> _askReminders() async {
+    if (_popupOpen) return;
+    _popupOpen = true;
+    final tips = context.read<TipsRepository>();
+    final settings = context.read<SettingsCubit>();
+    final service = context.read<ReminderService>();
+    // Marked first: the question is asked once, whatever the answer.
+    await tips.markSeen(ReminderAsk.tip);
+    if (mounted && await ReminderAsk.show(context)) {
+      await ReminderAsk.enable(settings, service);
+    }
+    _popupOpen = false;
   }
 
   Future<void> _openGift() async {
     if (_popupOpen) return;
     _popupOpen = true;
+    _giftShown = true;
     final daily = context.read<DailyCubit>();
     final economy = context.read<EconomyCubit>();
     // Saved before the popup shows, so it cannot race a claim's save.

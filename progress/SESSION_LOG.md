@@ -150,3 +150,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 19:53 · machine: chowdhury · branch: main@f5bcc3f
 - **Summary:** Fizz Bottle: rounder heavier base, heel highlight, grooves run lower
 - **Next:** M12 P5 sources; P0b cloud save needs the owner
+
+### 2026-12-04 20:19 · machine: chowdhury · branch: main@6f1e4cd
+- **Summary:** M7b: opt-in daily reminders (planner, host, ask after L10, Settings switch), Play review after good wins, in-app updates; compileSdk 37; notification verified on emulator
+- **Next:** Owner: test review + flexible update on an internal track; then M7 release tasks or P0b cloud save

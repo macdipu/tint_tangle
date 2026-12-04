@@ -13,21 +13,25 @@ import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_daily_cards.dart';
+import 'package:tint_tangle/features/reminders/reminder_ask.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
+import 'package:tint_tangle/services/notifications/reminder_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// The menu with fake repositories, a settable clock and stub screens for
 /// every route it can open (each stub shows "route" and the path).
 ///
-/// The one-time daily tip counts as seen unless `freshTips`, so tests that
-/// do not look at it get no toast (and no toast timer).
+/// The one-time daily tip and the reminder question count as seen unless
+/// `freshTips`, so tests that do not look at them get no toast or popup.
 class MenuHarness {
   MenuHarness({DateTime? now, this.coins = 100, bool freshTips = false})
     : now = now ?? DateTime(2026, 12, 4, 18, 30) {
-    if (!freshTips) tips.seenIds.add(MenuDailyCards.unlockTip);
+    if (!freshTips) {
+      tips.seenIds.addAll([MenuDailyCards.unlockTip, ReminderAsk.tip]);
+    }
   }
 
   DateTime now;
@@ -39,6 +43,7 @@ class MenuHarness {
   final audio = NoopAudioService();
   final haptics = FakeHapticsService();
   final tips = FakeTipsRepository();
+  final reminders = FakeReminderService();
 
   late final progress = ProgressCubit(progressRepo);
   late final ledger = Ledger(economyRepo);
@@ -93,8 +98,11 @@ class MenuHarness {
     await daily.load();
 
     await tester.pumpWidget(
-      RepositoryProvider<TipsRepository>.value(
-        value: tips,
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<TipsRepository>.value(value: tips),
+          RepositoryProvider<ReminderService>.value(value: reminders),
+        ],
         child: MultiBlocProvider(
           providers: [
             BlocProvider.value(value: progress),

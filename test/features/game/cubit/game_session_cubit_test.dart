@@ -3,6 +3,7 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
+import 'package:tint_tangle/data/repositories/review_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
@@ -11,9 +12,11 @@ import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
+import 'package:tint_tangle/services/review/review_service.dart';
 
 final _board = LevelState.fromLayers(const [
   [1, 1, 1, 1],
@@ -49,6 +52,8 @@ class _Session {
   late final policy = InterstitialPolicy(clock: () => policyNow);
   final analytics = FakeAnalyticsService();
   final incoming = <int>[];
+  final reviews = FakeReviewService();
+  final reviewRepo = MemoryReviewRepository();
   late GameSessionCubit cubit;
 
   Future<GameSessionCubit> start({int? challengeDay}) async {
@@ -64,6 +69,7 @@ class _Session {
       policy: policy,
       analytics: analytics,
       onCoinsIncoming: incoming.add,
+      review: ReviewPrompter(reviews, reviewRepo, clock: () => now),
     );
   }
 
@@ -238,6 +244,39 @@ void main() {
         ..levelCompleted();
       await cubit.next(restarts: 3);
       expect(s.ads.interstitialsShown, 0);
+    });
+  });
+
+  group('review', () {
+    Future<_Session> wonFirstClear(int level, {int stars = 3}) async {
+      final s = _Session(level: level);
+      s.progressRepo.stars.addAll({for (var i = 1; i < level; i++) i: 3});
+      final cubit = await s.start();
+      addTearDown(s.dispose);
+      await cubit.won(_won(level, stars: stars));
+      return s;
+    }
+
+    test('a first 3-star clear asks for a review on the way out', () async {
+      final s = await wonFirstClear(16);
+      expect(await s.cubit.next(restarts: 0), '/play/17');
+      expect(s.reviews.requests, 1);
+    });
+
+    test('not after 2 stars', () async {
+      final s = await wonFirstClear(16, stars: 2);
+      await s.cubit.next(restarts: 0);
+      expect(s.reviews.requests, 0);
+    });
+
+    test('never on the same way out as an interstitial', () async {
+      final s = await wonFirstClear(30);
+      s.policy
+        ..levelCompleted()
+        ..levelCompleted();
+      await s.cubit.next(restarts: 0);
+      expect(s.ads.interstitialsShown, 1);
+      expect(s.reviews.requests, 0);
     });
   });
 

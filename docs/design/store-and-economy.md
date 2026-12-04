@@ -313,7 +313,7 @@ Every new item or rule (from anyone, including the owner) is checked against the
 3. M9 UX essentials (pause, stuck sheet, tutorial, colour-blind, settings, daily popup, music), **built with the kit**.
 4. M12 **P0 Foundations** and **P0b Cloud save (PGS only)** (owner sets up Play Games Services in parallel). Doing this before launch means the first real players are already on the final save format and nobody loses progress.
 5. Play Console decisions: target audience and content rating (keep the Store within §11 so the rating stays general), AdMob max ad content rating, Data safety updated for Play Games Services.
-6. Reminders and engagement basics: local notifications (daily ready, streak at risk; Android 13 permission), in-app review prompt after a good win (**no reward attached**), in-app update prompt.
+6. Reminders and engagement basics: local notifications (daily ready, streak at risk; Android 13 permission), in-app review prompt after a good win (**no reward attached**), in-app update prompt. **Done 2026-12-04 (M7b).**
 7. M7 release tasks (owner: AdMob ids, keystore, privacy policy, screenshots).
 
 **After launch, as updates (each a store-visible "new items" moment):**

@@ -40,4 +40,15 @@ void main() {
     expect(PrefsSettingsRepository(BlobStore(prefs)).vibrationOn, isFalse);
     expect(PrefsSettingsRepository(BlobStore(prefs)).soundOn, isTrue);
   });
+
+  test('prefs: reminders default off and survive a restart', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = PrefsSettingsRepository(BlobStore(prefs));
+    expect(repo.remindersOn, isFalse);
+    expect(SettingsCubit(repo).state.remindersOn, isFalse);
+
+    await SettingsCubit(repo).setReminders(on: true);
+    expect(PrefsSettingsRepository(BlobStore(prefs)).remindersOn, isTrue);
+  });
 }

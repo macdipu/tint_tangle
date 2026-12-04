@@ -155,6 +155,24 @@ void main() {
         );
       }
     }
+    // Status bar icon for reminders: 24 dp, white on transparent (Android
+    // tints it). The flask is cropped out of the 108 dp monochrome layer so
+    // it fills the icon instead of sitting in the adaptive safe zone.
+    for (final e in densities.entries) {
+      final px = e.value / 2;
+      await writePng(
+        '$_res/drawable-${e.key}/ic_stat_flask.png',
+        design: const Size.square(272),
+        out: Size.square(px),
+        paint: (canvas, size) {
+          canvas
+            ..save()
+            ..translate(-80, -84);
+          paintIconMonochrome(canvas, flaskIconDesignSize);
+          canvas.restore();
+        },
+      );
+    }
     // Splash mark: 288 dp at xxxhdpi (Android scales it for other densities).
     await writePng(
       '$_res/drawable-xxxhdpi/splash_icon.png',

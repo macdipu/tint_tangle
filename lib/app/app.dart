@@ -8,15 +8,19 @@ import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
+import 'package:tint_tangle/data/repositories/review_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/reminders/reminder_host.dart';
+import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
+import 'package:tint_tangle/features/updates/update_host.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -25,6 +29,9 @@ import 'package:tint_tangle/services/audio/music_host.dart';
 import 'package:tint_tangle/services/audio/music_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
 import 'package:tint_tangle/services/links/link_service.dart';
+import 'package:tint_tangle/services/notifications/reminder_service.dart';
+import 'package:tint_tangle/services/review/review_service.dart';
+import 'package:tint_tangle/services/updates/update_service.dart';
 import 'package:tint_tangle/ui_kit/feedback/game_feedback.dart';
 import 'package:tint_tangle/ui_kit/feedback/game_feedback_scope.dart';
 import 'package:tint_tangle/ui_kit/motion/game_motion.dart';
@@ -50,6 +57,9 @@ class TintTangleApp extends StatelessWidget {
     this.appInfo = AppInfo.unknown,
     this.links = const UrlLauncherLinkService(),
     this.music,
+    this.reminders = const NoReminderService(),
+    this.updates = const NoUpdateService(),
+    this.review,
     super.key,
   });
 
@@ -74,6 +84,15 @@ class TintTangleApp extends StatelessWidget {
   /// Null plays the generated loop through flame_audio.
   final MusicService? music;
 
+  /// Opt-in daily reminders (local notifications).
+  final ReminderService reminders;
+
+  /// Play in-app updates.
+  final UpdateService updates;
+
+  /// Play review card after a good win; null asks nobody.
+  final ReviewPrompter? review;
+
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
@@ -87,6 +106,13 @@ class TintTangleApp extends StatelessWidget {
         RepositoryProvider<AppInfo>.value(value: appInfo),
         RepositoryProvider<Catalog>.value(value: catalog),
         RepositoryProvider<LinkService>.value(value: links),
+        RepositoryProvider<ReminderService>.value(value: reminders),
+        RepositoryProvider<UpdateService>.value(value: updates),
+        RepositoryProvider<ReviewPrompter>.value(
+          value:
+              review ??
+              ReviewPrompter(const NoReviewService(), MemoryReviewRepository()),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -125,7 +151,9 @@ class TintTangleApp extends StatelessWidget {
                   child: GameToastHost(
                     child: MusicHost(
                       service: music,
-                      child: _DailyRefresh(child: child!),
+                      child: _DailyRefresh(
+                        child: ReminderHost(child: UpdateHost(child: child!)),
+                      ),
                     ),
                   ),
                 ),

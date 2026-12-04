@@ -8,6 +8,7 @@ class SettingsState extends Equatable {
     this.reduceMotion = false,
     this.musicOn = true,
     this.colourBlind = false,
+    this.remindersOn = false,
   });
 
   final bool soundOn;
@@ -24,18 +25,23 @@ class SettingsState extends Equatable {
   /// apart by hue alone.
   final bool colourBlind;
 
+  /// Opt-in daily reminders (also needs the system permission).
+  final bool remindersOn;
+
   SettingsState copyWith({
     bool? soundOn,
     bool? vibrationOn,
     bool? reduceMotion,
     bool? musicOn,
     bool? colourBlind,
+    bool? remindersOn,
   }) => SettingsState(
     soundOn: soundOn ?? this.soundOn,
     vibrationOn: vibrationOn ?? this.vibrationOn,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     musicOn: musicOn ?? this.musicOn,
     colourBlind: colourBlind ?? this.colourBlind,
+    remindersOn: remindersOn ?? this.remindersOn,
   );
 
   @override
@@ -45,5 +51,6 @@ class SettingsState extends Equatable {
     reduceMotion,
     musicOn,
     colourBlind,
+    remindersOn,
   ];
 }

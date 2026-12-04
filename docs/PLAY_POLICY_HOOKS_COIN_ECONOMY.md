@@ -56,7 +56,7 @@ Risk: bright colorful puzzles can be seen as appealing to kids. Mitigation: matu
 | Consent in EEA/UK and other regions | Google UMP consent form before first ad request; "Privacy options" button in Settings |
 | Advertising ID permission (`AD_ID`) declared when used | Declared; used only for ads/analytics |
 | Notification permission (Android 13+) is runtime | Ask after level 10 with a reason screen, never at first launch |
-| Minimal permissions | Only INTERNET, ACCESS_NETWORK_STATE, AD_ID, POST_NOTIFICATIONS, VIBRATE |
+| Minimal permissions | Only INTERNET, ACCESS_NETWORK_STATE, AD_ID, POST_NOTIFICATIONS, VIBRATE, RECEIVE_BOOT_COMPLETED (reminders survive a restart). No exact-alarm permission: reminders are inexact |
 | Account deletion rule applies only if we create accounts | No accounts in v1. If Play Games sign-in is added for cloud save, it uses Google's account (no own accounts) |
 
 ### A.5 Monetization rules without IAP

@@ -26,18 +26,25 @@ if ((project.findProperty("storeBuild") as String?) == "true") {
 
 plugins {
     id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
+    // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
     namespace = "com.chowdhuryelab.tint_tangle"
-    compileSdk = maxOf(flutter.compileSdkVersion, 36)
+    // 37: flutter_local_notifications and androidx.core 1.19 compile against it.
+    // targetSdk (runtime behaviour) stays 36.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications schedules with java.time on API 24+.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -87,4 +94,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

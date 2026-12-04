@@ -17,6 +17,10 @@ abstract interface class SettingsRepository {
 
   bool get colourBlind;
   Future<void> saveColourBlind({required bool value});
+
+  /// Daily reminders; off until the player opts in.
+  bool get remindersOn;
+  Future<void> saveRemindersOn({required bool value});
 }
 
 class PrefsSettingsRepository implements SettingsRepository {
@@ -32,6 +36,7 @@ class PrefsSettingsRepository implements SettingsRepository {
     'reduceMotion': false,
     'music': true,
     'colourBlind': false,
+    'reminders': false,
   };
 
   /// Blob field name to old prefs key, for the one-time import.
@@ -100,6 +105,13 @@ class PrefsSettingsRepository implements SettingsRepository {
   @override
   Future<void> saveColourBlind({required bool value}) =>
       _set('colourBlind', value: value);
+
+  @override
+  bool get remindersOn => _get('reminders');
+
+  @override
+  Future<void> saveRemindersOn({required bool value}) =>
+      _set('reminders', value: value);
 }
 
 /// In-memory repository for tests.
@@ -120,6 +132,9 @@ class FakeSettingsRepository implements SettingsRepository {
   bool colourBlind = false;
 
   @override
+  bool remindersOn = false;
+
+  @override
   Future<void> saveSoundOn({required bool value}) async => soundOn = value;
 
   @override
@@ -136,4 +151,8 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<void> saveColourBlind({required bool value}) async =>
       colourBlind = value;
+
+  @override
+  Future<void> saveRemindersOn({required bool value}) async =>
+      remindersOn = value;
 }

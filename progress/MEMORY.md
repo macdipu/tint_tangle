@@ -30,6 +30,9 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - 2026-12-04: Every screen uses the in-house Game UI kit (`lib/ui_kit/`, M9a, before M9); stock Material widgets banned in screens via a test. Customization lives in the Store, not Settings.
 - 2026-12-04: Kit usage: import `package:tint_tangle/ui_kit/ui_kit.dart`. Messages via `GameToast.show`, choices via `showGamePopup`/`showGameSheet`; popups sit outside Material, so text inside them must set its own style (GameTextStyles). Debug gallery at `/kit`. Never use `Scrollable.ensureVisible` inside a widget that may sit in a scrolling page (it scrolls every ancestor).
 
+- 2026-12-04: Reminders are opt-in (setting off by default, asked once after level 10, never with a reward), inexact, rebuilt on every app hide and cleared on every show (ReminderPlanner is the single place for the rules). Review card only via ReviewPrompter (first 3-star clear from L15, not with an interstitial, 60 days apart, max 3). In-app update: flexible by default, immediate only for Play priority 4+.
+- 2026-12-04: compileSdk is 37 (flutter_local_notifications / androidx.core 1.19 need it); targetSdk stays 36. Core library desugaring is on.
+
 ## Open questions
 - Bottle capacity: fixed 4, or 5-layer tall bottles from level 50? (recommended: 4 for MVP)
 
@@ -38,6 +41,7 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - Flutter via fvm (`C:\Users\dipu\fvm\default\bin`); old Dart 3.4.1 on PATH must not be used. Python not installed.
 
 ## Gotchas
+- in_app_review applies the Kotlin Gradle Plugin; Flutter warns that future versions will refuse such plugins. Upgrade it when a Built-in Kotlin version ships.
 - Use `bash scripts/dart.sh` (fvm Dart) for `packages/tint_engine` and `tool/` scripts.
 - Privacy policy URL is a dart-define (`PRIVACY_POLICY_URL` in config/*.json). Empty in dev, so Settings hides the link; release builds require it.
 - From PowerShell, `bash` is WSL bash and fails on fvm scripts (`$'\r': command not found`). Run scripts from Git Bash.

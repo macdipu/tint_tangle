@@ -77,6 +77,13 @@ One task in progress per machine. Update checkboxes as you go.
   - [x] Release APK builds (lintVital skipped: plugin lint crash)
   - [ ] Owner: real AdMob ids, keystore, host privacy policy, screenshots
 
+## M7b: Reminders, review and update prompts (design §13 item 6, before release)
+**DONE (chowdhury, 2026-12-04)** except a real Play-installed check of review and update (needs an internal test track).
+- [x] Daily reminders (flutter_local_notifications, inexact, no exact-alarm permission): pure ReminderPlanner (max 1 a day at the last play hour kept to 9-21 h; days 1-3, then every 3 days, a "lab misses you" on day 14, then stop; "streak ends tonight" at 20:00 for a 2+ streak; gift and Grand Brew alternate). ReminderHost at app root schedules on hide and cancels on show. Opt-in popup once on the menu after level 10 (never right after the gift popup), Settings switch asks the Android 13 permission; no reward for saying yes. Status icon ic_stat_flask from asset_gen. Verified on emulator: popup, 7 alarms on hide, 0 on resume, notification posted with icon and text after moving the clock
+- [x] In-app review (in_app_review): ReviewPrompter after a first 3-star clear from level 15, on the way out, never with an interstitial, 60 days apart, max 3; no reward. Session cubit tests
+- [x] In-app update (in_app_update): UpdatePolicy picks flexible (background download, then a Restart toast) or immediate only for priority 4+; checked 5 s after launch and on resume. Fails quietly off Play
+- [ ] Owner: check review card and flexible update from an internal test track (they do nothing in debug or sideloaded builds)
+
 ## M8: Audit fixes, correctness and release blockers (docs/audit/AUDIT_2026-12-04.md)
 **IN PROGRESS (chowdhury, 2026-12-04)**. Roadmap approved. Order = implementation order.
 Bugs (P0):

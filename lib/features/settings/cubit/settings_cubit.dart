@@ -15,6 +15,7 @@ class SettingsCubit extends Cubit<SettingsState> {
           reduceMotion: _repo.reduceMotion,
           musicOn: _repo.musicOn,
           colourBlind: _repo.colourBlind,
+          remindersOn: _repo.remindersOn,
         ),
       );
 
@@ -43,5 +44,11 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setColourBlind({required bool on}) async {
     emit(state.copyWith(colourBlind: on));
     await _repo.saveColourBlind(value: on);
+  }
+
+  /// Saves the choice only; the caller asks for the system permission first.
+  Future<void> setReminders({required bool on}) async {
+    emit(state.copyWith(remindersOn: on));
+    await _repo.saveRemindersOn(value: on);
   }
 }

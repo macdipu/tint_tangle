@@ -13,16 +13,23 @@ import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
+import 'package:tint_tangle/data/repositories/review_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/economy/economy_config.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/economy/ledger_calm_store.dart';
+import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
+import 'package:tint_tangle/services/notifications/local_reminder_service.dart';
+import 'package:tint_tangle/services/notifications/reminder_service.dart';
+import 'package:tint_tangle/services/review/review_service.dart';
+import 'package:tint_tangle/services/updates/play_update_service.dart';
+import 'package:tint_tangle/services/updates/update_service.dart';
 import 'package:tint_tangle/ui_kit/theme/game_fonts.dart';
 
 Future<void> main() async {
@@ -59,6 +66,7 @@ Future<void> main() async {
   );
   // Loaded before the first frame so coins, items and Calm Hour are right
   // from the start (Calm Hour is read synchronously by the ad policy).
+  final android = !kIsWeb && Platform.isAndroid;
   final ledger = Ledger(PrefsEconomyRepository(blobs));
   await ledger.load();
   runApp(
@@ -75,6 +83,13 @@ Future<void> main() async {
       tips: PrefsTipsRepository(prefs),
       attempts: PrefsAttemptRepository(prefs),
       appInfo: await AppInfo.load(),
+      // Android only for now, like ads; other platforms get the no-op ones.
+      reminders: android ? LocalReminderService() : const NoReminderService(),
+      updates: android ? const PlayUpdateService() : const NoUpdateService(),
+      review: ReviewPrompter(
+        android ? const PlayReviewService() : const NoReviewService(),
+        PrefsReviewRepository(prefs),
+      ),
     ),
   );
 }
