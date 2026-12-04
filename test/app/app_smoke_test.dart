@@ -7,6 +7,7 @@ import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -31,6 +32,7 @@ void main() {
         interstitials: InterstitialPolicy(),
         analytics: FakeAnalyticsService(),
         settings: FakeSettingsRepository(),
+        tips: FakeTipsRepository(),
       ),
     );
     await tester.pump(const Duration(seconds: 1));

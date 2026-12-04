@@ -9,6 +9,7 @@ import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
@@ -38,6 +39,7 @@ class TintTangleApp extends StatelessWidget {
     required this.interstitials,
     required this.analytics,
     required this.settings,
+    required this.tips,
     super.key,
   });
 
@@ -50,6 +52,7 @@ class TintTangleApp extends StatelessWidget {
   final InterstitialPolicy interstitials;
   final AnalyticsService analytics;
   final SettingsRepository settings;
+  final TipsRepository tips;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +62,7 @@ class TintTangleApp extends StatelessWidget {
         RepositoryProvider<AdsService>.value(value: ads),
         RepositoryProvider<InterstitialPolicy>.value(value: interstitials),
         RepositoryProvider<AnalyticsService>.value(value: analytics),
+        RepositoryProvider<TipsRepository>.value(value: tips),
       ],
       child: MultiBlocProvider(
         providers: [

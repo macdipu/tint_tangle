@@ -12,6 +12,7 @@ import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
@@ -51,6 +52,7 @@ Future<void> main() async {
       interstitials: InterstitialPolicy(store: PrefsCalmStore(prefs)),
       analytics: analytics,
       settings: PrefsSettingsRepository(prefs),
+      tips: PrefsTipsRepository(prefs),
     ),
   );
 }
