@@ -23,8 +23,10 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     this.wallet = const FreeWallet(),
     HintFinder? findHint,
     LoopDetector? loops,
-  }) : _loops = loops ?? LoopDetector(level.board.canonicalKey),
-       super(LevelPlayState.start(level)) {
+    LevelPlayState? resume,
+  }) : _loops =
+           loops ?? LoopDetector((resume?.board ?? level.board).canonicalKey),
+       super(resume ?? LevelPlayState.start(level)) {
     // The solver can take a while on big boards: keep it off the UI thread.
     // Copy to a local so the isolate closure does not capture the bloc.
     final hintSolver = solver;

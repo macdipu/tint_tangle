@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/app/app.dart';
+import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
@@ -34,6 +35,7 @@ void main() {
         analytics: FakeAnalyticsService(),
         settings: FakeSettingsRepository(),
         tips: FakeTipsRepository(),
+        attempts: FakeAttemptRepository(),
         music: FakeMusicService(),
       ),
     );

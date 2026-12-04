@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/router/app_router.dart';
 import 'package:tint_tangle/core/config/app_info.dart';
+import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
@@ -44,6 +45,7 @@ class TintTangleApp extends StatelessWidget {
     required this.analytics,
     required this.settings,
     required this.tips,
+    required this.attempts,
     this.appInfo = AppInfo.unknown,
     this.links = const UrlLauncherLinkService(),
     this.music,
@@ -60,6 +62,7 @@ class TintTangleApp extends StatelessWidget {
   final AnalyticsService analytics;
   final SettingsRepository settings;
   final TipsRepository tips;
+  final AttemptRepository attempts;
   final AppInfo appInfo;
   final LinkService links;
 
@@ -75,6 +78,7 @@ class TintTangleApp extends StatelessWidget {
         RepositoryProvider<InterstitialPolicy>.value(value: interstitials),
         RepositoryProvider<AnalyticsService>.value(value: analytics),
         RepositoryProvider<TipsRepository>.value(value: tips),
+        RepositoryProvider<AttemptRepository>.value(value: attempts),
         RepositoryProvider<AppInfo>.value(value: appInfo),
         RepositoryProvider<LinkService>.value(value: links),
       ],

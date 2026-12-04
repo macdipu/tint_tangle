@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_engine/tint_engine.dart';
@@ -9,6 +10,7 @@ import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/components/board_component.dart';
 import 'package:tint_tangle/features/game/flame/components/tutorial_hand_component.dart';
 import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
+import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
@@ -167,6 +169,43 @@ void main() {
       await _settle(game);
       _render(game);
       expect(drawn(), 0);
+    },
+  );
+
+  testWithGame<TintTangleGame>(
+    'the board stays between the measured HUD and helper bar',
+    () => _game(
+      LevelBloc(
+        level: LevelData(
+          number: 11,
+          board: LevelState.fromLayers(const [
+            [1, 2, 3, 1],
+            [2, 3, 1, 2],
+            [3, 1, 2, 3],
+            [],
+            [],
+            [],
+          ]),
+          par: 9,
+        ),
+      ),
+    ),
+    (game) async {
+      // A small phone: 360 x 640 with a tall HUD and helper bar.
+      game.onGameResize(Vector2(360, 640));
+      const hudBottom = 130.0;
+      const barTop = 520.0;
+      game.setOverlayEdges(hudBottom: hudBottom, barTop: barTop);
+      await _settle(game);
+
+      final bottles = _board(game).bottles;
+      expect(bottles, hasLength(6));
+      for (final b in bottles) {
+        final top = b.restMouth.dy - BoardLayout.mouthInset * b.restScale;
+        final bottom = top + BoardLayout.contentHeight * b.restScale;
+        expect(top, greaterThanOrEqualTo(hudBottom));
+        expect(bottom, lessThanOrEqualTo(barTop));
+      }
     },
   );
 }

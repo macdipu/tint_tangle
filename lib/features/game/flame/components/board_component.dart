@@ -30,7 +30,8 @@ class BoardComponent extends PositionComponent
 
   final AudioService audio;
 
-  /// Fraction of the screen kept free for the HUD (top, bottom).
+  /// Fraction of the screen kept free for the HUD (top, bottom) until the
+  /// real overlay edges are known.
   static const topInset = 0.15;
   static const bottomInset = 0.13;
 
@@ -79,7 +80,7 @@ class BoardComponent extends PositionComponent
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
-    if (isMounted && _bottles.isNotEmpty) _layout();
+    relayout();
   }
 
   @override
@@ -130,10 +131,25 @@ class BoardComponent extends PositionComponent
     _sync(state);
   }
 
+  /// Gap kept between the board and the HUD / helper bar.
+  static const overlayGap = 6.0;
+
+  /// Lays the bottles out again (screen or overlay size changed).
+  void relayout() {
+    if (isMounted && _bottles.isNotEmpty) _layout();
+  }
+
   void _layout() {
     final w = game.size.x;
     final h = game.size.y;
-    final area = Rect.fromLTRB(8, h * topInset, w - 8, h * (1 - bottomInset));
+    var top = (game.hudBottom ?? h * topInset) + overlayGap;
+    var bottom = (game.barTop ?? h * (1 - bottomInset)) - overlayGap;
+    // Overlays that leave almost no room (tiny window): use the fractions.
+    if (bottom - top < h * 0.4) {
+      top = h * topInset;
+      bottom = h * (1 - bottomInset);
+    }
+    final area = Rect.fromLTRB(8, top, w - 8, bottom);
     final slots = BoardLayout.compute(area: area, count: _bottles.length);
     for (var i = 0; i < _bottles.length; i++) {
       _bottles[i].place(slots[i]);

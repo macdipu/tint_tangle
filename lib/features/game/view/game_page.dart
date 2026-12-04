@@ -5,13 +5,16 @@ import 'package:flame/game.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/game/attempt/level_attempt.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
+import 'package:tint_tangle/features/game/widgets/attempt_keeper.dart';
 import 'package:tint_tangle/features/game/widgets/game_hud.dart';
 import 'package:tint_tangle/features/game/widgets/game_load_error_view.dart';
 import 'package:tint_tangle/features/game/widgets/game_loading_view.dart';
@@ -19,6 +22,7 @@ import 'package:tint_tangle/features/game/widgets/game_overlay.dart';
 import 'package:tint_tangle/features/game/widgets/game_pause_scope.dart';
 import 'package:tint_tangle/features/game/widgets/game_tips.dart';
 import 'package:tint_tangle/features/game/widgets/helper_bar.dart';
+import 'package:tint_tangle/features/game/widgets/report_rect.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
@@ -77,12 +81,23 @@ class _GamePageState extends State<GamePage> {
           if (!snap.hasData) {
             return GameLoadingView(levelNumber: widget.level);
           }
+          final slot = LevelAttempt.slotFor(
+            level: widget.level,
+            challengeDay: _challengeDay,
+          );
           return BlocProvider(
             create: (context) => LevelBloc(
               level: snap.data!,
               wallet: context.read<EconomyCubit>(),
+              resume: context
+                  .read<AttemptRepository>()
+                  .load(slot)
+                  ?.restore(snap.data!),
             ),
-            child: _LevelView(audio: _audio, challengeDay: _challengeDay),
+            child: AttemptKeeper(
+              slot: slot,
+              child: _LevelView(audio: _audio, challengeDay: _challengeDay),
+            ),
           );
         },
       ),
@@ -349,12 +364,18 @@ class _LevelViewState extends State<_LevelView> {
                 SafeArea(
                   child: Align(
                     alignment: Alignment.topCenter,
-                    child: GameHud(coinTarget: _coinTarget, onPause: pause),
+                    child: ReportRect(
+                      onRect: (r) => _game.setOverlayEdges(hudBottom: r.bottom),
+                      child: GameHud(coinTarget: _coinTarget, onPause: pause),
+                    ),
                   ),
                 ),
-                const Align(
+                Align(
                   alignment: Alignment.bottomCenter,
-                  child: HelperBar(),
+                  child: ReportRect(
+                    onRect: (r) => _game.setOverlayEdges(barTop: r.top),
+                    child: const HelperBar(),
+                  ),
                 ),
                 GameOverlay(
                   reward: _reward,
