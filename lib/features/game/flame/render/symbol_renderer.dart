@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
 import 'package:tint_tangle/features/game/flame/render/colour_symbols.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
+import 'package:tint_tangle/features/game/flame/render/tilted_liquid.dart';
 
 typedef _G = BottleGeometry;
 
@@ -37,21 +38,22 @@ class SymbolRenderer {
   }) {
     lastDrawn = 0;
     if (layers.isEmpty) return;
+    final tilted = counterRotation != 0;
+    if (tilted) _tilt.tilt(counterRotation);
     canvas
       ..save()
       ..clipPath(_glass);
-    if (counterRotation != 0) {
+    if (tilted) {
       canvas
         ..translate(_cx, _columnMidY)
         ..rotate(counterRotation)
         ..translate(-_cx, -_columnMidY);
     }
-    var yBottom = _G.liquidBottom;
+    var units = 0.0;
     for (var i = 0; i < layers.length; i++) {
       final layer = layers[i];
       final amount = layer.amount;
       if (amount <= 0) continue;
-      final height = amount * _G.layerHeight;
       final id = ColourSymbols.idOf(layer.color);
       // Merged runs of one colour get one symbol per whole layer.
       final bands = amount < 1.5 ? 1 : amount.round();
@@ -59,11 +61,20 @@ class SymbolRenderer {
       if (id != null && bandUnits >= minBand) {
         final s = bandUnits >= 0.7 ? 1.0 : bandUnits / 0.7;
         final path = ColourSymbols.forId(id);
-        final bandH = height / bands;
         for (var b = 0; b < bands; b++) {
+          // Middle of the band, measured in liquid units from the bottom.
+          final mid = units + (b + 0.5) * bandUnits;
+          var x = _cx;
+          var y = _G.liquidBottom - mid * _G.layerHeight;
+          if (tilted) {
+            // Ride on the tilted liquid: same level rule, centred across
+            // the glass at that level.
+            y = _tilt.levelFor(mid);
+            if (_tilt.spanAt(y, _span)) x = (_span[0] + _span[1]) / 2;
+          }
           canvas
             ..save()
-            ..translate(_cx, yBottom - (b + 0.5) * bandH)
+            ..translate(x, y)
             ..scale(s)
             ..drawPath(path, _outline)
             ..drawPath(path, _fill)
@@ -71,8 +82,11 @@ class SymbolRenderer {
           lastDrawn++;
         }
       }
-      yBottom -= height;
+      units += amount;
     }
     canvas.restore();
   }
+
+  final TiltedLiquid _tilt = TiltedLiquid();
+  final List<double> _span = [0, 0];
 }

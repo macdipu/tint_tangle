@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
+import 'package:tint_tangle/features/game/flame/render/tilted_liquid.dart';
 
 typedef _G = BottleGeometry;
 
@@ -40,28 +41,21 @@ class LiquidRenderer {
   /// Draws [layers] (bottom to top) in the bottle's design space.
   ///
   /// [counterRotation] (radians) keeps the surface level while the bottle
-  /// tilts: pass the negative of the bottle's angle.
+  /// tilts: pass the negative of the bottle's angle. Tilted liquid keeps its
+  /// volume, so it runs toward the neck ([TiltedLiquid]).
   void paint(
     Canvas canvas,
     List<LiquidLayer> layers, {
     double counterRotation = 0,
   }) {
     if (layers.isEmpty) return;
+    if (counterRotation != 0) {
+      _paintTilted(canvas, layers, counterRotation);
+      return;
+    }
     canvas
       ..save()
       ..clipPath(_glass);
-
-    final tilted = counterRotation != 0;
-    if (tilted) {
-      canvas
-        ..translate(_cx, _columnMidY)
-        ..rotate(counterRotation)
-        ..translate(-_cx, -_columnMidY);
-    }
-    // When tilted the column can leave the glass corners; overdraw and let
-    // the clip trim it.
-    final padX = tilted ? 90.0 : 0.0;
-    final padBottom = tilted ? 90.0 : 0.0;
 
     var yBottom = _G.liquidBottom;
     var drawn = 0;
@@ -71,14 +65,8 @@ class LiquidRenderer {
       if (height <= 0.01) continue;
       final yTop = yBottom - height;
       final paints = _paintsFor(layer.color);
-      final bottomExtra = drawn == 0 ? padBottom : 0.0;
 
-      final body = Rect.fromLTRB(
-        _G.liquidLeft - padX,
-        yTop,
-        _G.liquidRight + padX,
-        yBottom + bottomExtra,
-      );
+      final body = Rect.fromLTRB(_G.liquidLeft, yTop, _G.liquidRight, yBottom);
       final lowerEllipse = Rect.fromCenter(
         center: Offset(_cx, yBottom),
         width: _rx * 2,
@@ -115,6 +103,71 @@ class LiquidRenderer {
         ..drawOval(surface, _paintsFor(topColor).surface)
         ..drawOval(surface, _surfaceEdge)
         ..restore();
+    }
+    canvas.restore();
+  }
+
+  static final Rect _bottleBounds = Offset.zero & _G.designSize;
+  final TiltedLiquid _tilt = TiltedLiquid();
+  final List<double> _span = [0, 0];
+
+  void _paintTilted(
+    Canvas canvas,
+    List<LiquidLayer> layers,
+    double counterRotation,
+  ) {
+    final tilt = _tilt..tilt(counterRotation);
+    canvas
+      ..save()
+      ..clipPath(_glass)
+      ..clipPath(TiltedLiquid.insidePath)
+      ..translate(_cx, _columnMidY)
+      ..rotate(counterRotation)
+      ..translate(-_cx, -_columnMidY);
+
+    // Wide enough for any tilt; the clips trim it to the glass.
+    const left = -400.0;
+    const right = 656.0;
+    var units = 0.0;
+    var yBottom = tilt.bottomY + 4;
+    var drawn = 0;
+    Color? topColor;
+    for (var i = 0; i < layers.length; i++) {
+      final layer = layers[i];
+      if (layer.amount * _G.layerHeight <= 0.01) continue;
+      units += layer.amount;
+      final yTop = tilt.levelFor(units);
+      final paints = _paintsFor(layer.color);
+      // Cut the band in the level frame, but shade it in the bottle's own
+      // frame: the cylinder highlight belongs to the glass, not to gravity.
+      canvas
+        ..save()
+        ..clipRect(Rect.fromLTRB(left, yTop, right, yBottom))
+        ..translate(_cx, _columnMidY)
+        ..rotate(-counterRotation)
+        ..translate(-_cx, -_columnMidY)
+        ..drawRect(_bottleBounds, paints.body)
+        ..drawRect(_bottleBounds, _depth)
+        ..restore();
+      if (drawn > 0) {
+        canvas.drawLine(Offset(left, yBottom), Offset(right, yBottom), _seam);
+      }
+      drawn++;
+      topColor = layer.color;
+      yBottom = yTop;
+    }
+
+    if (topColor != null && tilt.spanAt(yBottom, _span)) {
+      // The surface stays a flat ellipse as wide as the glass at that level.
+      final surface = Rect.fromLTRB(
+        _span[0],
+        yBottom - _G.surfaceRadiusY,
+        _span[1],
+        yBottom + _G.surfaceRadiusY,
+      );
+      canvas
+        ..drawOval(surface, _paintsFor(topColor).surface)
+        ..drawOval(surface, _surfaceEdge);
     }
     canvas.restore();
   }
