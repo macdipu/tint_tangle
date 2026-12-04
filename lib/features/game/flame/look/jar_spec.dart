@@ -154,7 +154,7 @@ class JarSpec extends Equatable {
     frontKey: 'bottles/fizz_front.png',
     bodyLeft: 40,
     bodyRight: 216,
-    cornerRadius: 40,
+    cornerRadius: 64,
     neckLeft: 96,
     neckRight: 160,
     shoulderStart: 150,

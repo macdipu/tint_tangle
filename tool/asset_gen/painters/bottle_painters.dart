@@ -56,12 +56,12 @@ void paintBottleBack(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
       ..save()
       ..clipPath(path)
       ..drawRect(
-        Rect.fromLTRB(j.bodyLeft, j.bottom - 30, j.bodyRight, j.bottom),
+        Rect.fromLTRB(j.bodyLeft, j.bottom - 44, j.bodyRight, j.bottom),
         Paint()
           ..shader = Gradient.linear(
-            Offset(0, j.bottom - 30),
+            Offset(0, j.bottom - 44),
             Offset(0, j.bottom),
-            [alpha(j.glassTint, 0.15), alpha(darken(j.glassTint, 0.4), 0.6)],
+            [alpha(j.glassTint, 0.1), alpha(darken(j.glassTint, 0.4), 0.7)],
           ),
       )
       ..restore();
@@ -243,6 +243,37 @@ void _paintSodaDetails(Canvas canvas, JarSpec j) {
   }
   canvas.restore();
 
+  // Heel: the thick rounded glass at the base catches a band of light.
+  final heel = Rect.fromLTRB(
+    j.bodyLeft + 6,
+    j.bottom - 40,
+    j.bodyRight - 6,
+    j.bottom - 4,
+  );
+  canvas
+    ..drawArc(
+      heel,
+      math.pi * 0.08,
+      math.pi * 0.84,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 8
+        ..strokeCap = StrokeCap.round
+        ..color = alpha(lighten(j.glassTint, 0.6), 0.75),
+    )
+    ..drawArc(
+      heel.deflate(8),
+      math.pi * 0.15,
+      math.pi * 0.7,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round
+        ..color = alpha(darken(j.glassTint, 0.5), 0.6),
+    );
+
   // Tinted glass edge, so the bottle reads green even when empty.
   canvas.drawPath(
     j.glass,
@@ -288,7 +319,7 @@ void _paintSodaDetails(Canvas canvas, JarSpec j) {
 /// ends, clipped to the glass and kept faint so the liquid reads clearly.
 void _paintRibs(Canvas canvas, JarSpec j) {
   final top = j.shoulderEnd + 24;
-  final bottom = j.bottom - 46;
+  final bottom = j.bottom - (j.sodaGlass ? 30 : 46);
   final gap = (j.bodyRight - j.bodyLeft) / (j.ribs + 1);
   Paint line(Color c, double peak) => Paint()
     ..strokeWidth = 3

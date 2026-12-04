@@ -146,3 +146,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 19:43 · machine: chowdhury · branch: main@8528602
 - **Summary:** Fizz Bottle made more soda-like (green glass, bead, fluted shoulder, heavy base) plus Red Crown Cap
 - **Next:** M12 P5 sources; P0b cloud save needs the owner
+
+### 2026-12-04 19:53 · machine: chowdhury · branch: main@f5bcc3f
+- **Summary:** Fizz Bottle: rounder heavier base, heel highlight, grooves run lower
+- **Next:** M12 P5 sources; P0b cloud save needs the owner
