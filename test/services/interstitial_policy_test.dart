@@ -55,4 +55,32 @@ void main() {
     expect(policy.calmActive, isFalse);
     expect(policy.canShow(nextLevel: 50), isTrue);
   });
+
+  void readyAfterThreeLevels() {
+    policy
+      ..levelCompleted()
+      ..levelCompleted()
+      ..levelCompleted();
+  }
+
+  test('no interstitial within 3 minutes of a rewarded ad', () {
+    readyAfterThreeLevels();
+    policy.rewardedShown();
+    now = now.add(const Duration(minutes: 2));
+    expect(policy.canShow(nextLevel: 50), isFalse);
+    now = now.add(const Duration(minutes: 1));
+    expect(policy.canShow(nextLevel: 50), isTrue);
+  });
+
+  test('no interstitial after a level restarted 3 times', () {
+    readyAfterThreeLevels();
+    expect(policy.canShow(nextLevel: 50, restarts: 2), isTrue);
+    expect(policy.canShow(nextLevel: 50, restarts: 3), isFalse);
+  });
+
+  test('moving the clock back cannot stretch Calm Hour', () async {
+    await policy.startCalm();
+    now = now.subtract(const Duration(hours: 2));
+    expect(policy.calmActive, isFalse);
+  });
 }

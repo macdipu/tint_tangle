@@ -124,7 +124,9 @@ class _BonusCoinsBar extends StatelessWidget {
     final daily = context.read<DailyCubit>();
     final economy = context.read<EconomyCubit>();
     final analytics = context.read<AnalyticsService>();
+    final policy = context.read<InterstitialPolicy>();
     if (!await ads.showRewarded(AdPlacement.bonusCoins)) return;
+    policy.rewardedShown();
     unawaited(
       analytics.log(AnalyticsEvents.rewardedAd, {'placement': 'bonus_coins'}),
     );

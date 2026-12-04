@@ -36,13 +36,15 @@ class FakeCalmStore implements CalmStore {
 /// Rules (LEVEL_PLAN 5, PLAY_POLICY D): never before level 21, never in
 /// Zen Mode or the Daily Challenge (callers simply do not ask), never
 /// mid-play, at least [minLevelsBetween] levels and [minGap] apart, and not
-/// during Calm Hour (bought with coins).
+/// during Calm Hour (bought with coins), not within [rewardedGap] of a
+/// rewarded ad, and not after a level the player had to restart 3+ times.
 class InterstitialPolicy {
   InterstitialPolicy({
     this.store,
     DateTime Function()? clock,
     this.minLevelsBetween = 3,
     this.minGap = const Duration(seconds: 90),
+    this.rewardedGap = const Duration(minutes: 3),
   }) : _clock = clock ?? DateTime.now;
 
   /// First level that may be preceded by an interstitial.
@@ -56,7 +58,14 @@ class InterstitialPolicy {
   final int minLevelsBetween;
   final Duration minGap;
 
+  /// Quiet time after a rewarded ad (PLAY_POLICY_HOOKS_COIN_ECONOMY).
+  final Duration rewardedGap;
+
+  /// Restarts on a level that mark it as frustrating: no ad after it.
+  static const frustratedRestarts = 3;
+
   DateTime? _lastShown;
+  DateTime? _lastRewarded;
   int _levelsSinceAd = 0;
 
   DateTime? get calmUntil {
@@ -64,7 +73,14 @@ class InterstitialPolicy {
     return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
   }
 
-  bool get calmActive => calmUntil?.isAfter(_clock()) ?? false;
+  /// Active while the end time is ahead, but never longer than one Calm Hour
+  /// from now, so moving the clock back cannot stretch it.
+  bool get calmActive {
+    final until = calmUntil;
+    if (until == null) return false;
+    final left = until.difference(_clock());
+    return left > Duration.zero && left <= calmDuration;
+  }
 
   /// Minutes of Calm Hour left (0 when inactive).
   int get calmMinutesLeft =>
@@ -79,10 +95,19 @@ class InterstitialPolicy {
   /// Call when a regular level is finished.
   void levelCompleted() => _levelsSinceAd++;
 
-  /// May an interstitial show before [nextLevel] starts?
-  bool canShow({required int nextLevel}) {
+  /// Call after the player watched a rewarded ad.
+  void rewardedShown() => _lastRewarded = _clock();
+
+  /// May an interstitial show before [nextLevel] starts? [restarts] is how
+  /// often the level just finished was restarted.
+  bool canShow({required int nextLevel, int restarts = 0}) {
     if (nextLevel < firstAdLevel) return false;
     if (calmActive) return false;
+    if (restarts >= frustratedRestarts) return false;
+    final rewarded = _lastRewarded;
+    if (rewarded != null && _clock().difference(rewarded) < rewardedGap) {
+      return false;
+    }
     if (_levelsSinceAd < minLevelsBetween) return false;
     final last = _lastShown;
     return last == null || _clock().difference(last) >= minGap;

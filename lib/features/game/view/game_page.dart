@@ -134,7 +134,9 @@ class _LevelViewState extends State<_LevelView> {
     }
     final ads = context.read<AdsService>();
     final policy = context.read<InterstitialPolicy>()..levelCompleted();
-    if (policy.canShow(nextLevel: level + 1) && ads.interstitialReady) {
+    final restarts = bloc.state.restarts;
+    if (policy.canShow(nextLevel: level + 1, restarts: restarts) &&
+        ads.interstitialReady) {
       await ads.showInterstitial();
       policy.shown();
     }
@@ -149,7 +151,9 @@ class _LevelViewState extends State<_LevelView> {
     if (_doubled.value || _doubling || _reward.value == 0) return;
     _doubling = true;
     try {
+      final policy = context.read<InterstitialPolicy>();
       if (await ads.showRewarded(AdPlacement.doubleReward)) {
+        policy.rewardedShown();
         unawaited(
           analytics.log(AnalyticsEvents.rewardedAd, {
             'placement': 'double_reward',
@@ -196,6 +200,7 @@ class _LevelViewState extends State<_LevelView> {
         // Short on coins: the player may watch an ad instead. Never forced.
         final ads = context.read<AdsService>();
         final bloc = context.read<LevelBloc>();
+        final policy = context.read<InterstitialPolicy>();
         messenger.showSnackBar(
           SnackBar(
             content: const Text('Not enough coins'),
@@ -206,6 +211,7 @@ class _LevelViewState extends State<_LevelView> {
                       if (!await ads.showRewarded(AdPlacement.freeHelper)) {
                         return;
                       }
+                      policy.rewardedShown();
                       // The player may have left the level during the ad.
                       if (bloc.isClosed) return;
                       bloc.add(
