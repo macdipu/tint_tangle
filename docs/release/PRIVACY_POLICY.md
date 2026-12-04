@@ -1,11 +1,11 @@
-# Tint Tangle: Privacy Policy (draft)
+# Tint Tangle: Privacy Policy
 
-> Draft for the owner to review, fill in the bracketed parts, host on a public URL
-> and link in the Play Console. Not legal advice.
+> Published version: `site/privacy/index.html`, live at
+> https://macdipu.github.io/tint_tangle/privacy/ . Edit both together. Not legal advice.
 
-**Effective date:** [DATE]
-**Developer:** [LEGAL NAME / STUDIO], [COUNTRY]
-**Contact:** [SUPPORT EMAIL]
+**Effective date:** 4 December 2026
+**Developer:** macdipu
+**Contact:** c.dipu0@gmail.com
 
 Tint Tangle is a puzzle game for people aged 13 and over. This policy explains what
 the app does with information.
@@ -19,8 +19,6 @@ phone number, contacts, photos or precise location.**
 |---|---|---|
 | Game progress (levels, stars, coins, purchases made with coins, settings) | So your game continues | **Only on your device.** Not sent to us |
 | Ad data (advertising ID, approximate location from IP, device and app info, ad interactions) | Show ads and measure them | Collected by Google AdMob, according to Google's policy and your consent choices |
-| Anonymous gameplay events (for example: level finished, stars earned, ad watched) | Improve difficulty and fix problems | [ONLY IF ANALYTICS IS ENABLED: sent to Firebase Analytics, no personal identifiers added by us] |
-| Crash reports | Fix crashes | [ONLY IF CRASHLYTICS IS ENABLED: sent to Firebase Crashlytics] |
 
 ## Ads
 
@@ -43,14 +41,14 @@ from them. If you believe a child has used the app, contact us and we will help.
 
 ## Sharing
 
-We do not sell your data. Data goes only to the service providers above (Google AdMob
-and, if enabled, Firebase) so they can provide their services.
+We do not sell your data. Data goes only to the service provider above (Google AdMob)
+so it can provide its service. If Firebase is added later, update this page and site/privacy/index.html.
 
 ## Retention and deletion
 
 Game progress is stored only on your device: uninstalling the app deletes it.
 For data held by Google services, see Google's policies. To ask about data we may
-hold, contact [SUPPORT EMAIL].
+hold, contact c.dipu0@gmail.com.
 
 ## Security
 
