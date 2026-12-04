@@ -40,7 +40,23 @@ const stoneFinish = ShelfFinish(
   dark: Color(0xFF45405A),
 );
 
-const shelfFinishes = [brassFinish, stoneFinish];
+/// Turned warm wood (shelf.wood).
+const woodFinish = ShelfFinish(
+  id: 'wood',
+  light: Color(0xFFC89463),
+  mid: Color(0xFF8E5D35),
+  dark: Color(0xFF52341C),
+);
+
+/// Polished green jade (shelf.jade).
+const jadeFinish = ShelfFinish(
+  id: 'jade',
+  light: Color(0xFF9FE6C6),
+  mid: Color(0xFF3FA37E),
+  dark: Color(0xFF1C5A45),
+);
+
+const shelfFinishes = [brassFinish, stoneFinish, woodFinish, jadeFinish];
 
 /// Two-tier pedestal with a soft contact shadow.
 void paintPedestal(

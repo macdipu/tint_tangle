@@ -133,6 +133,80 @@ void main() {
     );
   });
 
+  testWidgets('round flask with luminous liquid and glass stopper', (
+    tester,
+  ) async {
+    const jar = JarSpec.round;
+    final liquid = const LuminousLiquid().createRenderer(jar);
+    await _golden(
+      tester,
+      'jar_round',
+      (c, s) {
+        paintBottleBack(c, s, jar);
+        liquid.paint(c, [
+          for (final k in [0, 1, 2, 3]) LiquidLayer(colors[k], 1),
+        ]);
+        paintBottleFront(c, s, jar);
+        const GlassStopper().paint(c, jar);
+      },
+      jar.designSize,
+      const Size(128, 320),
+    );
+  });
+
+  testWidgets('test tube with glossy liquid and gold cap', (tester) async {
+    const jar = JarSpec.tube;
+    final liquid = const GlossyLiquid().createRenderer(jar);
+    await _golden(
+      tester,
+      'jar_tube',
+      (c, s) {
+        paintBottleBack(c, s, jar);
+        liquid.paint(c, [
+          for (final k in [0, 1, 2, 3]) LiquidLayer(colors[k], 1),
+        ]);
+        paintBottleFront(c, s, jar);
+        const GoldCap().paint(c, jar);
+      },
+      jar.designSize,
+      const Size(128, 320),
+    );
+  });
+
+  testWidgets('wood pedestal', (tester) async {
+    await _golden(
+      tester,
+      'pedestal_wood',
+      (c, s) => paintPedestal(c, s, woodFinish),
+      pedestalDesignSize,
+      const Size(150, 70),
+    );
+  });
+
+  testWidgets('jade pedestal', (tester) async {
+    await _golden(
+      tester,
+      'pedestal_jade',
+      (c, s) => paintPedestal(c, s, jadeFinish),
+      pedestalDesignSize,
+      const Size(150, 70),
+    );
+  });
+
+  testWidgets('crystal cave background', (tester) async {
+    await _golden(
+      tester,
+      'background_cave',
+      (c, s) => paintBackground(
+        c,
+        s,
+        theme: backgroundThemes.firstWhere((t) => t.id == 'cave'),
+      ),
+      backgroundDesignSize,
+      const Size(270, 480),
+    );
+  });
+
   testWidgets('pedestal', (tester) async {
     await _golden(
       tester,

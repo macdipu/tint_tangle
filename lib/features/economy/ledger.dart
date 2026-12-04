@@ -79,6 +79,25 @@ class Ledger extends ChangeNotifier {
     return true;
   }
 
+  /// Buys several items (a bundle) for [price] and equips [equip] (slot to
+  /// item id), in one write.
+  Future<bool> buyItems(
+    Iterable<String> itemIds, {
+    required int price,
+    Map<String, String> equip = const {},
+  }) async {
+    if (price < 0 || price > coins) return false;
+    await _commit(
+      _save.copyWith(
+        coins: coins - price,
+        owned: {..._save.owned, ...itemIds},
+        equipped: {..._save.equipped, ...equip},
+        stats: _stat(LedgerReason.buyBundle, price),
+      ),
+    );
+    return true;
+  }
+
   /// Buys a timed entitlement (an ad-free pass) ending at [untilMillis], in
   /// one write.
   Future<bool> buyEntitlement(

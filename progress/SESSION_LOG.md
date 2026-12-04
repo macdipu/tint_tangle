@@ -134,3 +134,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 18:46 · machine: chowdhury · branch: main@013eb2d
 - **Summary:** M12 P3 vertical slice: apothecary jar, stone shelf, velvet liquid, wax seal, silk pour, library background; painters take specs (old art byte-identical); store cards drawn; preview mid-pour; verified on device
 - **Next:** M12 P4 content fill (remaining items + bundles + asset size budget), or M10 strings to ARB; P0b cloud save waits on owner PGS setup
+
+### 2026-12-04 19:00 · machine: chowdhury · branch: main@bee6c8b
+- **Summary:** M12 P4 content fill: 2 jars, 2 shelves, luminous liquid, glass/gold corks, sparkle pour, Crystal Cave, Alchemist's Kit bundle with fair partial price, stricter validator, asset budget test; verified bundle buy and tube pour on device
+- **Next:** M12 P5 sources (chests, daily missions, win streak, achievement coins, return gift, economy simulation); P0b cloud save still needs the owner

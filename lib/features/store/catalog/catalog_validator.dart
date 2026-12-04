@@ -39,6 +39,10 @@ abstract final class CatalogValidator {
           problems.add('$id: level unlock needs min >= 1');
         }
       }
+      // Coins are the only currency in v1.x: no IAP (design §1).
+      if (item.price case final p? when p.currency != 'coins') {
+        problems.add('$id: unknown currency ${p.currency}');
+      }
       final sellsForCoins = item.unlock.any((u) => u.type == 'coins');
       final price = Catalog.coinPrice(item);
       if (sellsForCoins && (price == null || price <= 0)) {
@@ -66,10 +70,29 @@ abstract final class CatalogValidator {
       }
     }
     for (final item in catalog.items) {
+      var listed = 0;
       for (final c in item.contains) {
-        if (catalog.byId(c) == null) {
+        final content = catalog.byId(c);
+        if (content == null) {
           problems.add('${item.id}: bundle item $c does not exist');
+          continue;
         }
+        if (!content.slot.isCosmetic) {
+          problems.add('${item.id}: bundle item $c is not a cosmetic');
+        }
+        if (content.isDefault) {
+          problems.add('${item.id}: bundle item $c is free for everyone');
+        }
+        listed += Catalog.coinPrice(content) ?? 0;
+      }
+      // A bundle must really save coins against buying its items one by
+      // one; no fake discounts (design §11).
+      final price = Catalog.coinPrice(item);
+      if (item.slot == CatalogSlot.bundle &&
+          price != null &&
+          item.contains.isNotEmpty &&
+          price >= listed) {
+        problems.add('${item.id}: bundle price $price is not below $listed');
       }
     }
     for (final slot in CatalogSlot.values.where((s) => s.isCosmetic)) {

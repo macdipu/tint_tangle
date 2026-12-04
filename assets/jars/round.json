@@ -1,0 +1,16 @@
+{
+  "id": "jar.round",
+  "back": "bottles/round_back.png",
+  "front": "bottles/round_front.png",
+  "bodyLeft": 20,
+  "bodyRight": 236,
+  "cornerRadius": 80,
+  "neckLeft": 98,
+  "neckRight": 158,
+  "shoulderStart": 140,
+  "shoulderEnd": 290,
+  "liquidLeft": 34,
+  "liquidRight": 222,
+  "liquidTop": 290,
+  "cork": [90, 18, 166, 60]
+}

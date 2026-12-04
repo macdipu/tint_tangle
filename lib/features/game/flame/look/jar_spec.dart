@@ -98,10 +98,48 @@ class JarSpec extends Equatable {
     corkRect: Rect.fromLTRB(56, 16, 200, 60),
   );
 
+  /// A round-bellied flask with a slim neck and long sloping shoulders.
+  static const round = JarSpec(
+    id: 'jar.round',
+    backKey: 'bottles/round_back.png',
+    frontKey: 'bottles/round_front.png',
+    bodyLeft: 20,
+    bodyRight: 236,
+    cornerRadius: 80,
+    neckLeft: 98,
+    neckRight: 158,
+    shoulderStart: 140,
+    shoulderEnd: 290,
+    liquidLeft: 34,
+    liquidRight: 222,
+    liquidTop: 290,
+    corkRect: Rect.fromLTRB(90, 18, 166, 60),
+  );
+
+  /// A tall test tube: straight sides and a fully round bottom.
+  static const tube = JarSpec(
+    id: 'jar.tube',
+    backKey: 'bottles/tube_back.png',
+    frontKey: 'bottles/tube_front.png',
+    bodyLeft: 56,
+    bodyRight: 200,
+    cornerRadius: 72,
+    neckLeft: 62,
+    neckRight: 194,
+    shoulderStart: 120,
+    shoulderEnd: 160,
+    liquidLeft: 68,
+    liquidRight: 188,
+    surfaceRadiusY: 10,
+    corkRect: Rect.fromLTRB(54, 18, 202, 60),
+  );
+
   /// Every jar the game can draw, by catalog id.
   static const Map<String, JarSpec> all = {
     'jar.flask': flask,
     'jar.apothecary': apothecary,
+    'jar.round': round,
+    'jar.tube': tube,
   };
 
   final String id;

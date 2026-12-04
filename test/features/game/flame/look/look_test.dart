@@ -115,6 +115,31 @@ void main() {
       }
     });
 
+    test('content-fill items resolve to their styles', () {
+      final look = resolver.resolve(const {
+        'jar': 'jar.round',
+        'liquid': 'liquid.luminous',
+        'cork': 'cork.glass',
+        'pour': 'pour.sparkle',
+        'shelf': 'shelf.jade',
+        'background': 'bg.cave',
+      });
+      expect(look.jar, JarSpec.round);
+      expect(look.liquid, isA<LuminousLiquid>());
+      expect(look.cork, isA<GlassStopper>());
+      expect(look.pour.sparkles, isTrue);
+      final more = resolver.resolve(const {
+        'jar': 'jar.tube',
+        'cork': 'cork.gold',
+        'shelf': 'shelf.wood',
+      });
+      expect(more.jar, JarSpec.tube);
+      expect(more.cork, isA<GoldCap>());
+      for (final key in [...look.imageKeys, ...more.imageKeys]) {
+        expect(File('assets/images/$key').existsSync(), isTrue, reason: key);
+      }
+    });
+
     test('image keys cover the jar, shelf and background', () {
       expect(Look.standard.imageKeys, [
         'backgrounds/bg_lab.png',

@@ -34,7 +34,7 @@ void main() {
       );
     });
 
-    test('sells five backgrounds, lab free by default', () {
+    test('sells six backgrounds, lab free by default', () {
       final sold = catalog.forSale(CatalogSlot.background);
       expect(sold.map((i) => i.id), [
         'bg.lab',
@@ -42,8 +42,9 @@ void main() {
         'bg.ocean',
         'bg.sunset',
         'bg.library',
+        'bg.cave',
       ]);
-      expect(sold.map(Catalog.coinPrice), [null, 500, 1000, 1500, 1200]);
+      expect(sold.map(Catalog.coinPrice), [null, 500, 1000, 1500, 1200, 1500]);
       expect(catalog.defaultFor(CatalogSlot.background)?.id, 'bg.lab');
     });
 
@@ -165,6 +166,73 @@ void main() {
         check([lab, bundle]),
         contains('bundle.x: bundle item jar.ghost does not exist'),
       );
+    });
+
+    test('bundles hold paid cosmetics and really cost less', () {
+      final jar = _item(
+        'jar.a',
+        CatalogSlot.jar,
+        extra: {
+          'price': {'amount': 500},
+          'unlock': [
+            {'type': 'coins'},
+          ],
+        },
+      );
+      Map<String, Object?> bundle(int amount, List<String> ids) => {
+        'price': {'amount': amount},
+        'unlock': [
+          {'type': 'coins'},
+        ],
+        'contains': ids,
+      };
+      expect(
+        check([
+          jar,
+          _item(
+            'bundle.dear',
+            CatalogSlot.bundle,
+            extra: bundle(500, ['jar.a']),
+          ),
+        ]),
+        contains('bundle.dear: bundle price 500 is not below 500'),
+      );
+      final calm = _item(
+        'pass.p',
+        CatalogSlot.pass,
+        extra: {
+          'grants': {'entitlement': 'no_interstitials', 'durationMinutes': 60},
+        },
+      );
+      final mixed = check([
+        lab,
+        jar,
+        calm,
+        _item(
+          'bundle.mix',
+          CatalogSlot.bundle,
+          extra: bundle(100, ['jar.a', 'pass.p', 'bg.lab']),
+        ),
+      ]);
+      expect(
+        mixed,
+        contains('bundle.mix: bundle item pass.p is not a cosmetic'),
+      );
+      expect(
+        mixed,
+        contains('bundle.mix: bundle item bg.lab is free for everyone'),
+      );
+    });
+
+    test('coins are the only currency', () {
+      final gems = _item(
+        'bg.g',
+        CatalogSlot.background,
+        extra: {
+          'price': {'currency': 'gems', 'amount': 5},
+        },
+      );
+      expect(check([lab, gems]), contains('bg.g: unknown currency gems'));
     });
 
     test('unknown slots are rejected while parsing', () {

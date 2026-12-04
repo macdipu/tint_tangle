@@ -771,3 +771,167 @@ void _candle(Canvas canvas, Offset base) {
       Paint()..color = const Color(0xFFFFD27A),
     );
 }
+
+/// Crystal Cave: jagged rock walls, hanging stalactites and glowing crystal
+/// clusters along the walls and floor, with a cool mist in the middle.
+void paintCaveScene(Canvas canvas, Size size, Color glow) {
+  final w = size.width;
+  final h = size.height;
+  final rng = SeededRng(3131);
+
+  // Far crystals glinting in the dark, high up.
+  for (var i = 0; i < 40; i++) {
+    final c = Offset(
+      140 + rng.nextDouble() * (w - 280),
+      h * (0.04 + rng.nextDouble() * 0.25),
+    );
+    canvas.drawCircle(
+      c,
+      1.5 + rng.nextDouble() * 2.5,
+      Paint()
+        ..color = alpha(const Color(0xFFB8F2FF), 0.3 + rng.nextDouble() * 0.5),
+    );
+  }
+
+  _mist(canvas, Rect.fromLTWH(0, h * 0.45, w, h * 0.3), glow, 0.18);
+
+  // Rock walls: jagged edges stepping in and out down both sides.
+  const rock = [Color(0xFF1E1638), Color(0xFF0C0818)];
+  for (final left in [true, false]) {
+    final wall = Path();
+    final edge = left ? 0.0 : w;
+    wall.moveTo(edge, -10);
+    for (var y = -10.0; y <= h + 10; y += 120) {
+      final depth = 150 + rng.nextDouble() * 90;
+      wall.lineTo(left ? depth : w - depth, y);
+    }
+    wall
+      ..lineTo(edge, h + 10)
+      ..close();
+    canvas
+      ..drawPath(
+        wall,
+        Paint()
+          ..shader = Gradient.linear(
+            Offset(left ? 0 : w, 0),
+            Offset(left ? 260 : w - 260, 0),
+            rock,
+          ),
+      )
+      ..drawPath(
+        wall,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4
+          ..color = alpha(glow, 0.35),
+      );
+  }
+
+  // Stalactites along the ceiling.
+  final drip = Paint()..color = const Color(0xFF17112C);
+  for (var x = 60.0; x < w; x += 70 + rng.nextDouble() * 60) {
+    final len = 60 + rng.nextDouble() * 150;
+    final half = 16 + rng.nextDouble() * 16;
+    canvas.drawPath(
+      Path()
+        ..moveTo(x - half, -4)
+        ..lineTo(x + half, -4)
+        ..lineTo(x + rng.nextDouble() * 6 - 3, len)
+        ..close(),
+      drip,
+    );
+  }
+
+  // Cave floor.
+  final floorTop = h - 190;
+  canvas.drawPath(
+    Path()
+      ..moveTo(0, floorTop + 30)
+      ..quadraticBezierTo(w * 0.3, floorTop - 20, w * 0.55, floorTop + 10)
+      ..quadraticBezierTo(w * 0.8, floorTop + 35, w, floorTop)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close(),
+    Paint()
+      ..shader = Gradient.linear(Offset(0, floorTop), Offset(0, h), const [
+        Color(0xFF221A40),
+        Color(0xFF0A0716),
+      ]),
+  );
+
+  // Glowing crystal clusters on the walls and the floor.
+  const crystalColors = [
+    Color(0xFF7BE0FF),
+    Color(0xFFB57BFF),
+    Color(0xFF7BFFC8),
+  ];
+  final clusters = [
+    Offset(150, h * 0.22),
+    Offset(w - 160, h * 0.3),
+    Offset(130, h * 0.62),
+    Offset(w - 140, h * 0.7),
+    Offset(220, h - 150),
+    Offset(w - 250, h - 140),
+    Offset(w * 0.5, h - 120),
+  ];
+  for (var i = 0; i < clusters.length; i++) {
+    _crystalCluster(
+      canvas,
+      clusters[i],
+      crystalColors[i % crystalColors.length],
+      rng,
+      scale: i >= 4 ? 1.2 : 0.9,
+    );
+  }
+}
+
+void _crystalCluster(
+  Canvas canvas,
+  Offset base,
+  Color color,
+  SeededRng rng, {
+  double scale = 1,
+}) {
+  canvas.drawCircle(
+    base.translate(0, -40 * scale),
+    110 * scale,
+    Paint()
+      ..color = alpha(color, 0.22)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 40),
+  );
+  for (var k = 0; k < 4; k++) {
+    final tilt = (k - 1.5) * 0.32 + (rng.nextDouble() - 0.5) * 0.2;
+    final len = (70 + rng.nextDouble() * 70) * scale;
+    final half = (13 + rng.nextDouble() * 8) * scale;
+    canvas
+      ..save()
+      ..translate(base.dx + (k - 1.5) * 16 * scale, base.dy)
+      ..rotate(tilt);
+    final shard = Path()
+      ..moveTo(-half, 0)
+      ..lineTo(-half, -len * 0.75)
+      ..lineTo(0, -len)
+      ..lineTo(half, -len * 0.75)
+      ..lineTo(half, 0)
+      ..close();
+    canvas
+      ..drawPath(
+        shard,
+        Paint()
+          ..shader = Gradient.linear(
+            Offset(-half, 0),
+            Offset(half, 0),
+            [darken(color, 0.35), lighten(color, 0.35), color],
+            const [0, 0.45, 1],
+          ),
+      )
+      ..drawLine(
+        Offset(0, -len),
+        Offset.zero,
+        Paint()
+          ..strokeWidth = 2
+          ..color = alpha(white, 0.55),
+      )
+      ..restore();
+  }
+}

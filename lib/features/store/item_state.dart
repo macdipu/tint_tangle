@@ -37,6 +37,32 @@ String? equippedId(Catalog catalog, EconomySave save, CatalogSlot slot) {
   return catalog.defaultFor(slot)?.id;
 }
 
+/// The catalog items [bundle] hands out, unknown ids left out.
+List<CatalogItem> bundleContents(Catalog catalog, CatalogItem bundle) => [
+  for (final id in bundle.contains) ?catalog.byId(id),
+];
+
+bool _ownedBy(EconomySave save, CatalogItem item) =>
+    item.isDefault || save.owned.contains(item.id);
+
+/// Coins [bundle] costs this player now: its catalog price scaled by the
+/// listed value of the items not owned yet, so nobody pays twice for an
+/// item (rounded to 10 coins). Null when it is not sold for coins.
+int? bundlePrice(Catalog catalog, EconomySave save, CatalogItem bundle) {
+  final price = Catalog.coinPrice(bundle);
+  if (price == null) return null;
+  var listed = 0;
+  var missing = 0;
+  for (final item in bundleContents(catalog, bundle)) {
+    final value = Catalog.coinPrice(item) ?? 0;
+    listed += value;
+    if (!_ownedBy(save, item)) missing += value;
+  }
+  if (listed == 0 || missing == listed) return price;
+  final scaled = (price * missing / listed / 10).round() * 10;
+  return scaled < 10 ? 10 : scaled;
+}
+
 /// One pure function for every card, so the rules are unit-tested in one
 /// place. [clearedLevel] is the highest level the player has finished.
 ItemState itemState(
@@ -45,14 +71,22 @@ ItemState itemState(
   required EconomySave save,
   required int clearedLevel,
 }) {
-  final price = Catalog.coinPrice(item);
-  final owned = item.isDefault || save.owned.contains(item.id);
+  final isBundle = item.slot == CatalogSlot.bundle;
+  final contents = isBundle ? bundleContents(catalog, item) : <CatalogItem>[];
+  final price = isBundle
+      ? bundlePrice(catalog, save, item)
+      : Catalog.coinPrice(item);
+  if (isBundle && contents.every((c) => _ownedBy(save, c))) {
+    return const ItemState(ItemStatus.owned);
+  }
+  final owned = _ownedBy(save, item);
   if (owned && item.slot.isCosmetic) {
     return equippedId(catalog, save, item.slot) == item.id
         ? const ItemState(ItemStatus.equipped)
         : const ItemState(ItemStatus.owned);
   }
-  for (final rule in item.unlock) {
+  // A bundle waits for the highest level any of its items needs.
+  for (final rule in [...item.unlock, for (final c in contents) ...c.unlock]) {
     final min = rule.min;
     if (rule.type == 'level' && min != null && clearedLevel < min) {
       return ItemState(ItemStatus.locked, price: price, level: min);

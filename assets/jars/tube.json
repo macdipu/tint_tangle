@@ -1,0 +1,16 @@
+{
+  "id": "jar.tube",
+  "back": "bottles/tube_back.png",
+  "front": "bottles/tube_front.png",
+  "bodyLeft": 56,
+  "bodyRight": 200,
+  "cornerRadius": 72,
+  "neckLeft": 62,
+  "neckRight": 194,
+  "shoulderStart": 120,
+  "shoulderEnd": 160,
+  "liquidLeft": 68,
+  "liquidRight": 188,
+  "surfaceRadiusY": 10,
+  "cork": [54, 18, 202, 60]
+}

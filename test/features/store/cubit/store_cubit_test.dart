@@ -32,6 +32,7 @@ void main() {
       CatalogSlot.liquid,
       CatalogSlot.cork,
       CatalogSlot.pour,
+      CatalogSlot.bundle,
       CatalogSlot.pass,
     ]);
     expect(store.state.tab, CatalogSlot.jar);

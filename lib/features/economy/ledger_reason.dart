@@ -11,6 +11,7 @@ abstract final class LedgerReason {
   static const extraBottle = 'extra_bottle';
   static const refund = 'refund';
   static const buyItem = 'buy_item';
+  static const buyBundle = 'buy_bundle';
   static const calmHour = 'calm_hour';
   static const other = 'other';
 }

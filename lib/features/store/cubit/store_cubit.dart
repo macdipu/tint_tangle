@@ -52,10 +52,25 @@ class StoreCubit extends Cubit<StoreState> {
   void selectTab(CatalogSlot tab) =>
       emit(state.copyWith(tab: tab, previewId: () => null));
 
-  /// Tries [item] on in the preview (cosmetics only).
+  /// Tries [item] on in the preview (cosmetics and bundles).
   void preview(CatalogItem item) {
-    if (!item.slot.isCosmetic) return;
+    if (!_wearable(item)) return;
     emit(state.copyWith(previewId: () => item.id));
+  }
+
+  static bool _wearable(CatalogItem item) =>
+      item.slot.isCosmetic || item.slot == CatalogSlot.bundle;
+
+  /// Slot to item id that wearing [item] sets: the item itself, or every
+  /// cosmetic a bundle holds.
+  Map<String, String> _wear(CatalogItem item) {
+    final worn = item.slot == CatalogSlot.bundle
+        ? bundleContents(catalog, item)
+        : [item];
+    return {
+      for (final c in worn)
+        if (c.slot.isCosmetic) c.slot.name: c.id,
+    };
   }
 
   /// The equipped look with the previewed item swapped in.
@@ -65,17 +80,18 @@ class StoreCubit extends Cubit<StoreState> {
         : catalog.byId(state.previewId!);
     return resolver.resolve({
       ...state.save.equipped,
-      if (item != null) item.slot.name: item.id,
+      if (item != null) ..._wear(item),
     });
   }
 
   /// Equipped look with [item] in its slot (for the buy popup).
   Look lookWith(CatalogItem item) =>
-      resolver.resolve({...state.save.equipped, item.slot.name: item.id});
+      resolver.resolve({...state.save.equipped, ..._wear(item)});
 
   /// Buys [item] for its coin price and equips it, in one ledger write.
   /// False when it is not for sale or no longer affordable.
   Future<bool> buy(CatalogItem item) async {
+    if (item.slot == CatalogSlot.bundle) return await _buyBundle(item);
     final price = Catalog.coinPrice(item);
     if (price == null || !item.slot.isCosmetic) return false;
     final ok = await _ledger.buyItem(
@@ -87,9 +103,40 @@ class StoreCubit extends Cubit<StoreState> {
     return ok;
   }
 
-  /// Equips an owned (or default) item. Free and instant.
+  /// A bundle grants the items not owned yet, at the partial price, and
+  /// equips all of them, in one ledger write.
+  Future<bool> _buyBundle(CatalogItem bundle) async {
+    final save = state.save;
+    final price = bundlePrice(catalog, save, bundle);
+    if (price == null) return false;
+    final missing = [
+      for (final c in bundleContents(catalog, bundle))
+        if (!c.isDefault && !save.owned.contains(c.id)) c.id,
+    ];
+    if (missing.isEmpty) return true;
+    final ok = await _ledger.buyItems(
+      missing,
+      price: price,
+      equip: _wear(bundle),
+    );
+    if (ok && !isClosed) emit(state.copyWith(previewId: () => null));
+    return ok;
+  }
+
+  /// Equips an owned (or default) item, or every item of an owned bundle.
+  /// Free and instant.
   Future<void> equip(CatalogItem item) async {
-    if (!item.isDefault && !state.save.owned.contains(item.id)) return;
+    final owned = state.save.owned;
+    if (item.slot == CatalogSlot.bundle) {
+      final contents = bundleContents(catalog, item);
+      if (!contents.every((c) => c.isDefault || owned.contains(c.id))) return;
+      emit(state.copyWith(previewId: () => null));
+      for (final e in _wear(item).entries) {
+        await _ledger.equip(e.key, e.value);
+      }
+      return;
+    }
+    if (!item.isDefault && !owned.contains(item.id)) return;
     emit(state.copyWith(previewId: () => null));
     await _ledger.equip(item.slot.name, item.id);
   }

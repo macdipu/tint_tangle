@@ -18,6 +18,22 @@
       "sort": 10
     },
     {
+      "id": "jar.tube",
+      "slot": "jar",
+      "name": "store.jar.tube",
+      "price": {"currency": "coins", "amount": 600},
+      "unlock": [{"type": "coins"}],
+      "sort": 20
+    },
+    {
+      "id": "jar.round",
+      "slot": "jar",
+      "name": "store.jar.round",
+      "price": {"currency": "coins", "amount": 1200},
+      "unlock": [{"type": "level", "min": 20}, {"type": "coins"}],
+      "sort": 30
+    },
+    {
       "id": "bg.lab",
       "slot": "background",
       "name": "store.bg.lab",
@@ -63,6 +79,15 @@
       "sort": 40
     },
     {
+      "id": "bg.cave",
+      "slot": "background",
+      "name": "store.bg.cave",
+      "price": {"currency": "coins", "amount": 1500},
+      "unlock": [{"type": "level", "min": 40}, {"type": "coins"}],
+      "assets": {"image": "assets/images/backgrounds/bg_cave.png"},
+      "sort": 50
+    },
+    {
       "id": "shelf.pedestal",
       "slot": "shelf",
       "name": "store.shelf.pedestal",
@@ -77,6 +102,22 @@
       "price": {"currency": "coins", "amount": 400},
       "unlock": [{"type": "coins"}],
       "sort": 10
+    },
+    {
+      "id": "shelf.wood",
+      "slot": "shelf",
+      "name": "store.shelf.wood",
+      "price": {"currency": "coins", "amount": 300},
+      "unlock": [{"type": "coins"}],
+      "sort": 20
+    },
+    {
+      "id": "shelf.jade",
+      "slot": "shelf",
+      "name": "store.shelf.jade",
+      "price": {"currency": "coins", "amount": 700},
+      "unlock": [{"type": "level", "min": 30}, {"type": "coins"}],
+      "sort": 30
     },
     {
       "id": "liquid.glossy",
@@ -95,6 +136,14 @@
       "sort": 10
     },
     {
+      "id": "liquid.luminous",
+      "slot": "liquid",
+      "name": "store.liquid.luminous",
+      "price": {"currency": "coins", "amount": 500},
+      "unlock": [{"type": "coins"}],
+      "sort": 20
+    },
+    {
       "id": "cork.wood",
       "slot": "cork",
       "name": "store.cork.wood",
@@ -111,6 +160,22 @@
       "sort": 10
     },
     {
+      "id": "cork.glass",
+      "slot": "cork",
+      "name": "store.cork.glass",
+      "price": {"currency": "coins", "amount": 400},
+      "unlock": [{"type": "coins"}],
+      "sort": 20
+    },
+    {
+      "id": "cork.gold",
+      "slot": "cork",
+      "name": "store.cork.gold",
+      "price": {"currency": "coins", "amount": 600},
+      "unlock": [{"type": "coins"}],
+      "sort": 30
+    },
+    {
       "id": "pour.stream",
       "slot": "pour",
       "name": "store.pour.stream",
@@ -125,6 +190,23 @@
       "price": {"currency": "coins", "amount": 350},
       "unlock": [{"type": "coins"}],
       "sort": 10
+    },
+    {
+      "id": "pour.sparkle",
+      "slot": "pour",
+      "name": "store.pour.sparkle",
+      "price": {"currency": "coins", "amount": 450},
+      "unlock": [{"type": "coins"}],
+      "sort": 20
+    },
+    {
+      "id": "bundle.alchemist",
+      "slot": "bundle",
+      "name": "store.bundle.alchemist",
+      "price": {"currency": "coins", "amount": 1350},
+      "unlock": [{"type": "coins"}],
+      "contains": ["jar.tube", "shelf.wood", "cork.glass", "liquid.luminous"],
+      "sort": 0
     },
     {
       "id": "pass.calm_hour",

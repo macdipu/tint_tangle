@@ -135,7 +135,9 @@ class _StoreView extends StatelessWidget {
         final yes = await showBuyConfirm(
           context,
           title: StoreStrings.name(item),
-          message: 'Add this to your lab? It is equipped right away.',
+          message: item.slot == CatalogSlot.bundle
+              ? '${_includes(store, item)}\nEverything is equipped right away.'
+              : 'Add this to your lab? It is equipped right away.',
           price: state.price!,
           preview: LookPreview(look: store.lookWith(item), height: 160),
         );
@@ -150,6 +152,17 @@ class _StoreView extends StatelessWidget {
 
   void _toast(BuildContext context, String message) =>
       GameToast.show(context, message: message, icon: GameToastIcon.coin);
+}
+
+/// "Includes: A, B (owned), C." so a bundle shows what is inside before
+/// anything is bought (design §11).
+String _includes(StoreCubit store, CatalogItem bundle) {
+  final owned = store.state.save.owned;
+  final names = [
+    for (final c in bundleContents(store.catalog, bundle))
+      '${StoreStrings.name(c)}${owned.contains(c.id) ? ' (owned)' : ''}',
+  ];
+  return 'Includes: ${names.join(', ')}.';
 }
 
 /// A cosmetic without its own image (jar, shelf, liquid, cork, pour) is
@@ -196,6 +209,12 @@ class _PreviewPanel extends StatelessWidget {
               textAlign: TextAlign.center,
               style: GameTextStyles.body.copyWith(fontWeight: FontWeight.w700),
             ),
+            if (item.slot == CatalogSlot.bundle)
+              Text(
+                _includes(store, item),
+                textAlign: TextAlign.center,
+                style: GameTextStyles.body,
+              ),
           ],
         ],
       ),

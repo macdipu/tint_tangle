@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:equatable/equatable.dart';
@@ -29,7 +30,17 @@ class VelvetLiquid extends LiquidStyle {
   const VelvetLiquid() : super('liquid.velvet');
 
   @override
-  LiquidRenderer createRenderer(JarSpec jar) => LiquidRenderer(jar, true);
+  LiquidRenderer createRenderer(JarSpec jar) =>
+      LiquidRenderer(jar, LiquidFinish.velvet);
+}
+
+/// Bright, softly glowing liquid (same palette).
+class LuminousLiquid extends LiquidStyle {
+  const LuminousLiquid() : super('liquid.luminous');
+
+  @override
+  LiquidRenderer createRenderer(JarSpec jar) =>
+      LiquidRenderer(jar, LiquidFinish.luminous);
 }
 
 /// The stopper drawn on a finished bottle.
@@ -147,6 +158,119 @@ class WaxSeal extends CorkStyle {
   }
 }
 
+/// A clear glass stopper: a short plug under a round knob.
+class GlassStopper extends CorkStyle {
+  const GlassStopper() : super('cork.glass');
+
+  static final Map<JarSpec, (RRect, Rect, Paint, Paint)> _cache = {};
+  static final Paint _edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 3
+    ..color = const Color(0xCCEAF2FF);
+  static final Paint _shine = Paint()..color = const Color(0xCCFFFFFF);
+
+  static (RRect, Rect, Paint, Paint) _build(JarSpec jar) {
+    final r = jar.corkRect;
+    final plug = RRect.fromLTRBR(
+      r.left + 8,
+      r.bottom - 22,
+      r.right - 8,
+      r.bottom + 6,
+      const Radius.circular(6),
+    );
+    final knobR = math.min(r.width * 0.32, 30).toDouble();
+    final knob = Rect.fromCircle(
+      center: Offset(r.center.dx, r.bottom - 22 - knobR * 0.8),
+      radius: knobR,
+    );
+    final plugFill = Paint()
+      ..shader = Gradient.linear(
+        plug.outerRect.topLeft,
+        plug.outerRect.topRight,
+        const [Color(0x99B9D4FF), Color(0x55FFFFFF), Color(0x99B9D4FF)],
+        const [0, 0.5, 1],
+      );
+    final knobFill = Paint()
+      ..shader = Gradient.radial(
+        knob.center.translate(-knobR * 0.35, -knobR * 0.35),
+        knobR * 1.2,
+        const [Color(0xDDFFFFFF), Color(0x88A9C8FF), Color(0x993E6FC4)],
+        const [0, 0.5, 1],
+      );
+    return (plug, knob, plugFill, knobFill);
+  }
+
+  @override
+  void paint(Canvas canvas, JarSpec jar) {
+    final (plug, knob, plugFill, knobFill) = _cache.putIfAbsent(
+      jar,
+      () => _build(jar),
+    );
+    canvas
+      ..drawRRect(plug, plugFill)
+      ..drawRRect(plug, _edge)
+      ..drawOval(knob, knobFill)
+      ..drawOval(knob, _edge)
+      ..drawCircle(
+        knob.center.translate(-knob.width * 0.18, -knob.height * 0.2),
+        knob.width * 0.1,
+        _shine,
+      );
+  }
+}
+
+/// A ribbed brass cap.
+class GoldCap extends CorkStyle {
+  const GoldCap() : super('cork.gold');
+
+  static final Map<JarSpec, Paint> _paints = {};
+  static final Paint _rib = Paint()
+    ..strokeWidth = 3
+    ..color = const Color(0x66704A10);
+  static final Paint _shine = Paint()..color = const Color(0x88FFFFFF);
+  static final Paint _edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 3
+    ..color = const Color(0xAA5A3A08);
+
+  @override
+  void paint(Canvas canvas, JarSpec jar) {
+    final r = jar.corkRect.inflate(4);
+    final gold = _paints.putIfAbsent(
+      jar,
+      () => Paint()
+        ..shader = Gradient.linear(
+          r.topLeft,
+          r.topRight,
+          const [
+            Color(0xFF8A5E14),
+            Color(0xFFF6D57A),
+            Color(0xFFD9A43A),
+            Color(0xFF8A5E14),
+          ],
+          const [0, 0.3, 0.6, 1],
+        ),
+    );
+    final cap = RRect.fromRectAndRadius(r, const Radius.circular(8));
+    canvas
+      ..drawRRect(cap, gold)
+      ..drawRRect(cap, _edge);
+    for (var x = r.left + 14; x < r.right - 8; x += 14) {
+      canvas.drawLine(Offset(x, r.top + 10), Offset(x, r.bottom - 6), _rib);
+    }
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        r.left + 6,
+        r.top + 4,
+        r.right - 6,
+        r.top + 9,
+        const Radius.circular(3),
+      ),
+      _shine,
+    );
+  }
+}
+
 /// How the falling stream looks.
 class PourStyle extends Equatable {
   const PourStyle({
@@ -155,6 +279,7 @@ class PourStyle extends Equatable {
     this.splash = true,
     this.widthScale = 1,
     this.glow = false,
+    this.sparkles = false,
   });
 
   static const standard = PourStyle(id: 'pour.stream');
@@ -182,8 +307,21 @@ class PourStyle extends Equatable {
   /// Soft coloured halo around the stream.
   final bool glow;
 
+  /// Glitter drifting down the stream (still with reduce motion).
+  final bool sparkles;
+
+  /// A glittering stream with a splash.
+  static const sparkle = PourStyle(id: 'pour.sparkle', sparkles: true);
+
   @override
-  List<Object?> get props => [id, shineOpacity, splash, widthScale, glow];
+  List<Object?> get props => [
+    id,
+    shineOpacity,
+    splash,
+    widthScale,
+    glow,
+    sparkles,
+  ];
 }
 
 /// What each bottle stands on.
@@ -193,6 +331,18 @@ class ShelfStyle extends Equatable {
   static const standard = ShelfStyle(
     id: 'shelf.pedestal',
     imageKey: 'bottles/pedestal.png',
+  );
+
+  /// Turned wooden pedestal.
+  static const wood = ShelfStyle(
+    id: 'shelf.wood',
+    imageKey: 'bottles/pedestal_wood.png',
+  );
+
+  /// Polished jade pedestal.
+  static const jade = ShelfStyle(
+    id: 'shelf.jade',
+    imageKey: 'bottles/pedestal_jade.png',
   );
 
   /// Carved stone pedestal.
@@ -260,15 +410,24 @@ class LookResolver {
     this.liquids = const {
       'liquid.glossy': GlossyLiquid(),
       'liquid.velvet': VelvetLiquid(),
+      'liquid.luminous': LuminousLiquid(),
     },
-    this.corks = const {'cork.wood': WoodCork(), 'cork.wax': WaxSeal()},
+    this.corks = const {
+      'cork.wood': WoodCork(),
+      'cork.wax': WaxSeal(),
+      'cork.glass': GlassStopper(),
+      'cork.gold': GoldCap(),
+    },
     this.pours = const {
       'pour.stream': PourStyle.standard,
       'pour.silk': PourStyle.silk,
+      'pour.sparkle': PourStyle.sparkle,
     },
     this.shelves = const {
       'shelf.pedestal': ShelfStyle.standard,
       'shelf.stone': ShelfStyle.stone,
+      'shelf.wood': ShelfStyle.wood,
+      'shelf.jade': ShelfStyle.jade,
     },
   });
 

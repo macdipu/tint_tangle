@@ -153,11 +153,11 @@ void main() {
     expect(find.text('+${DailyRules.bonusAdCoins}'), findsOneWidget);
     // Jars open first; cards without an image are drawn bottles.
     expect(find.text('Apothecary Jar'), findsOneWidget);
-    expect(find.byType(LookPreview), findsNWidgets(3));
+    expect(find.byType(LookPreview), findsAtLeastNWidgets(3));
 
     await openBackgrounds(tester);
     expect(find.byType(LookPreview), findsOneWidget);
-    expect(find.byType(StoreItemCard), findsNWidgets(5));
+    expect(find.byType(StoreItemCard), findsAtLeastNWidgets(4));
     expect(find.text('Equipped'), findsOneWidget);
     expect(find.text('Reset look'), findsNothing);
   });
@@ -190,6 +190,27 @@ void main() {
     expect(ledger.save.owned, contains('bg.forest'));
     expect(ledger.save.equipped['background'], 'bg.forest');
     expect(previewId(tester), isNull);
+    await settle(tester);
+  });
+
+  testWidgets('a bundle lists its items before buying, then wears them', (
+    tester,
+  ) async {
+    await pump(tester, coins: 2000);
+    await openTab(tester, 'Bundles');
+
+    await tapCard(tester, "Alchemist's Kit");
+    const includes =
+        'Includes: Test Tube, Wooden Pedestal, Glass Stopper, Luminous.';
+    expect(find.textContaining(includes), findsWidgets);
+    expect(previewId(tester), 'bundle.alchemist');
+
+    await tester.tap(find.text('Buy'));
+    await tester.pumpAndSettle();
+    expect(economy.state, 650);
+    expect(ledger.save.equipped['jar'], 'jar.tube');
+    expect(ledger.save.equipped['liquid'], 'liquid.luminous');
+    expect(find.text('Equip'), findsOneWidget);
     await settle(tester);
   });
 

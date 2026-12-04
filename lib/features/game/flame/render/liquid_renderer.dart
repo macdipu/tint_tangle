@@ -5,12 +5,24 @@ import 'package:tint_tangle/features/game/flame/look/jar_spec.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/tilted_liquid.dart';
 
+/// Shading of the liquid. The palette colour itself never changes (D11).
+enum LiquidFinish {
+  /// Glossy cylinder with a bright centre band (default).
+  glossy,
+
+  /// Soft matte, lit from the rim.
+  velvet,
+
+  /// Bright glowing core, as if lit from inside.
+  luminous,
+}
+
 /// Draws liquid inside a bottle with a 3D cylinder look.
 ///
 /// Paints and shaders are built once per color and reused, so drawing a frame
 /// allocates no paints. Used by the game and by the offline asset tool.
 class LiquidRenderer {
-  LiquidRenderer([this.jar = JarSpec.flask, this.velvet = false])
+  LiquidRenderer([this.jar = JarSpec.flask, this.finish = LiquidFinish.glossy])
     : _cx = jar.columnCenterX,
       _rx = jar.columnRadiusX,
       _columnMidY = jar.columnMidY,
@@ -27,9 +39,8 @@ class LiquidRenderer {
 
   final JarSpec jar;
 
-  /// Soft matte finish: gentle edge shading, no bright band (liquid.velvet).
-  /// Colours stay the palette's; only the shading changes.
-  final bool velvet;
+  /// How the liquid is shaded; colours stay the palette's.
+  final LiquidFinish finish;
   final double _cx;
   final double _rx;
   final double _columnMidY;
@@ -190,7 +201,11 @@ class LiquidRenderer {
 
   _ColorPaints _paintsFor(Color c) => _byColor.putIfAbsent(
     c,
-    () => velvet ? _ColorPaints.velvet(c, jar) : _ColorPaints(c, jar),
+    () => switch (finish) {
+      LiquidFinish.glossy => _ColorPaints(c, jar),
+      LiquidFinish.velvet => _ColorPaints.velvet(c, jar),
+      LiquidFinish.luminous => _ColorPaints.luminous(c, jar),
+    },
   );
 }
 
@@ -233,6 +248,28 @@ class _ColorPaints {
           const [0, 0.14, 0.5, 0.86, 1],
         ),
       surface = Paint()..color = _mix(c, 0xFFFFFFFF, 0.35);
+
+  // Luminous: a bright core fading to deeper edges, and a glowing top.
+  _ColorPaints.luminous(Color c, JarSpec jar)
+    : body = Paint()
+        ..shader = Gradient.linear(
+          Offset(jar.liquidLeft, 0),
+          Offset(jar.liquidRight, 0),
+          [
+            _mix(c, 0xFF000000, 0.3),
+            _mix(c, 0xFFFFFFFF, 0.12),
+            _mix(c, 0xFFFFFFFF, 0.42),
+            _mix(c, 0xFFFFFFFF, 0.12),
+            _mix(c, 0xFF000000, 0.3),
+          ],
+          const [0, 0.28, 0.5, 0.72, 1],
+        ),
+      surface = Paint()
+        ..shader = Gradient.radial(
+          Offset(jar.columnCenterX, 0),
+          jar.columnRadiusX,
+          [_mix(c, 0xFFFFFFFF, 0.8), _mix(c, 0xFFFFFFFF, 0.3)],
+        );
 
   final Paint body;
   final Paint surface;

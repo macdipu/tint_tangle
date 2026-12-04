@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:tint_tangle/features/game/flame/look/look.dart';
@@ -23,6 +24,9 @@ class StreamPainter {
     ..strokeCap = StrokeCap.round
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
   final Paint _drop = Paint();
+  final Paint _glint = Paint();
+
+  static const _glints = 6;
   Color? _dropFor;
   Color _dropColor = const Color(0xFFFFFFFF);
 
@@ -61,6 +65,20 @@ class StreamPainter {
         Offset(x - w * 0.18, toY),
         _shine,
       );
+    if (style.sparkles) {
+      // Glints ride down the stream, each on its own phase and side.
+      final length = toY - fromY;
+      _glint.color = const Color(0xFFFFFFFF).withValues(alpha: 0.9 * opacity);
+      for (var i = 0; i < _glints; i++) {
+        final k = (time * 1.4 + i / _glints) % 1.0;
+        final gx = x + math.sin(i * 1.9) * w * 0.32;
+        canvas.drawCircle(
+          Offset(gx, fromY + k * length),
+          w * (0.16 + 0.08 * (i % 3)),
+          _glint,
+        );
+      }
+    }
     if (!splash || !style.splash) return 0;
     if (color != _dropFor) {
       _dropFor = color;
