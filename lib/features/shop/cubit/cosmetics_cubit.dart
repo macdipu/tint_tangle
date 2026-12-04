@@ -1,43 +1,60 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
-import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/economy_save.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
+import 'package:tint_tangle/features/shop/cosmetics_save.dart';
 
-/// What the player owns and has equipped. Buying goes through
-/// [EconomyCubit] so coins can never go negative.
+export 'package:tint_tangle/features/shop/cosmetics_save.dart';
+
+/// What the player owns and has equipped, read from the [Ledger]. Buying
+/// debits, grants and equips in one ledger write, and coins can never go
+/// negative.
 class CosmeticsCubit extends Cubit<CosmeticsSave> {
-  CosmeticsCubit(this._repo, this._economy) : super(const CosmeticsSave());
+  CosmeticsCubit(this._ledger) : super(_fromSave(_ledger.save)) {
+    _ledger.addListener(_sync);
+  }
 
-  final CosmeticsRepository _repo;
-  final EconomyCubit _economy;
+  final Ledger _ledger;
 
-  Future<void> load() async => emit(await _repo.load());
+  static const _slot = 'background';
+  static const _prefix = 'bg.';
+
+  static CosmeticsSave _fromSave(EconomySave save) {
+    final equipped = save.equipped[_slot];
+    return CosmeticsSave(
+      ownedBackgrounds: {
+        Cosmetics.defaultBackgroundId,
+        for (final id in save.owned)
+          if (id.startsWith(_prefix)) id.substring(_prefix.length),
+      },
+      background: equipped != null && equipped.startsWith(_prefix)
+          ? equipped.substring(_prefix.length)
+          : Cosmetics.defaultBackgroundId,
+    );
+  }
+
+  void _sync() {
+    if (!isClosed) emit(_fromSave(_ledger.save));
+  }
 
   /// Buys and equips [item]. Returns false if it was not affordable.
   Future<bool> buy(BackgroundItem item) async {
     if (state.ownedBackgrounds.contains(item.id)) return true;
-    if (!await _economy.trySpend(item.price)) return false;
-    await _commit(
-      CosmeticsSave(
-        ownedBackgrounds: {...state.ownedBackgrounds, item.id},
-        background: item.id,
-      ),
+    return await _ledger.buyItem(
+      '$_prefix${item.id}',
+      price: item.price,
+      equipSlot: _slot,
     );
-    return true;
   }
 
   Future<void> equip(BackgroundItem item) async {
     if (!state.ownedBackgrounds.contains(item.id)) return;
-    await _commit(
-      CosmeticsSave(
-        ownedBackgrounds: state.ownedBackgrounds,
-        background: item.id,
-      ),
-    );
+    await _ledger.equip(_slot, '$_prefix${item.id}');
   }
 
-  Future<void> _commit(CosmeticsSave next) async {
-    emit(next);
-    await _repo.save(next);
+  @override
+  Future<void> close() {
+    _ledger.removeListener(_sync);
+    return super.close();
   }
 }

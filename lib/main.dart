@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tint_tangle/app/app.dart';
 import 'package:tint_tangle/core/config/app_info.dart';
+import 'package:tint_tangle/data/persistence/blob_store.dart';
 import 'package:tint_tangle/data/repositories/attempt_repository.dart';
-import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
@@ -16,6 +16,8 @@ import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/economy/economy_config.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
+import 'package:tint_tangle/features/economy/ledger_calm_store.dart';
 import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
@@ -33,6 +35,11 @@ Future<void> main() async {
   };
   await EconomyConfig.load();
   final prefs = await SharedPreferences.getInstance();
+  final blobs = BlobStore(prefs);
+  // Loaded before the first frame so coins, items and Calm Hour are right
+  // from the start (Calm Hour is read synchronously by the ad policy).
+  final ledger = Ledger(PrefsEconomyRepository(blobs));
+  await ledger.load();
   // Rewarded ads only exist on Android for now. Starting them must never
   // block or break launch, so init runs in the background.
   final ads = !kIsWeb && Platform.isAndroid
@@ -49,11 +56,10 @@ Future<void> main() async {
     TintTangleApp(
       levels: PackLevelRepository(),
       progress: PrefsProgressRepository(prefs),
-      economy: PrefsEconomyRepository(prefs),
+      ledger: ledger,
       daily: PrefsDailyRepository(prefs),
-      cosmetics: PrefsCosmeticsRepository(prefs),
       ads: ads,
-      interstitials: InterstitialPolicy(store: PrefsCalmStore(prefs)),
+      interstitials: InterstitialPolicy(store: LedgerCalmStore(ledger)),
       analytics: analytics,
       settings: PrefsSettingsRepository(prefs),
       tips: PrefsTipsRepository(prefs),

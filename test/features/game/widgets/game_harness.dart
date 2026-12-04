@@ -5,6 +5,7 @@ import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
@@ -27,7 +28,7 @@ LevelData puzzle({int number = 7}) => LevelData(
 /// reward sounds, a root overlay for coin bursts.
 class GameHarness {
   GameHarness({int coins = 500, bool adsReady = true})
-    : economy = EconomyCubit(FakeEconomyRepository(coins)),
+    : economy = EconomyCubit(Ledger(FakeEconomyRepository(coins))),
       ads = FakeAdsService(ready: adsReady);
 
   final EconomyCubit economy;

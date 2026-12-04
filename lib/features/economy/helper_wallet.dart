@@ -4,7 +4,7 @@
 /// when the board changed while it was paying.
 abstract interface class HelperWallet {
   /// Spends [price] if the balance allows. Returns whether it did.
-  Future<bool> trySpend(int price);
+  Future<bool> trySpend(int price, {required String reason});
 
   /// Gives back [amount] that was spent on a helper that could not be used.
   Future<void> refund(int amount);
@@ -15,7 +15,7 @@ class FreeWallet implements HelperWallet {
   const FreeWallet();
 
   @override
-  Future<bool> trySpend(int price) async => true;
+  Future<bool> trySpend(int price, {required String reason}) async => true;
 
   @override
   Future<void> refund(int amount) async {}
@@ -28,7 +28,7 @@ class FakeWallet implements HelperWallet {
   int coins;
 
   @override
-  Future<bool> trySpend(int price) async {
+  Future<bool> trySpend(int price, {required String reason}) async {
     if (price > coins) return false;
     coins -= price;
     return true;

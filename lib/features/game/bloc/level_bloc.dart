@@ -6,6 +6,7 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/helper_wallet.dart';
+import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/features/game/bloc/loop_detector.dart';
 
 part 'level_event.dart';
@@ -196,7 +197,8 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     try {
       const kind = HelperKind.extraBottle;
       final price = CoinRules.extraBottlePrice;
-      if (!event.free && !await wallet.trySpend(price)) {
+      if (!event.free &&
+          !await wallet.trySpend(price, reason: LedgerReason.extraBottle)) {
         emit(
           state.copyWith(
             helperResult: () => _result(kind, HelperOutcome.shortOfCoins),
@@ -253,7 +255,11 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
         );
         return;
       }
-      if (!event.free && !await wallet.trySpend(CoinRules.hintPrice)) {
+      if (!event.free &&
+          !await wallet.trySpend(
+            CoinRules.hintPrice,
+            reason: LedgerReason.hint,
+          )) {
         emit(
           state.copyWith(
             helperResult: () => _result(kind, HelperOutcome.shortOfCoins),

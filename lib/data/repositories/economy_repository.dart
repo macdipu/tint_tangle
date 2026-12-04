@@ -1,38 +1,47 @@
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/data/persistence/blob_store.dart';
+import 'package:tint_tangle/features/economy/economy_save.dart';
 
-/// Saved coin balance. Coins have no real-money value (Play policy).
+/// Saved economy (coins, items, entitlements). Coins have no real-money
+/// value (Play policy).
 abstract interface class EconomyRepository {
-  Future<int> loadCoins();
-  Future<void> saveCoins(int coins);
+  Future<EconomySave> load();
+  Future<void> save(EconomySave save);
 }
 
+/// The economy blob in shared preferences, imported once from the old keys.
 class PrefsEconomyRepository implements EconomyRepository {
-  PrefsEconomyRepository(this._prefs);
+  PrefsEconomyRepository(this._store);
 
-  static const _key = 'coins_v1';
-
-  final SharedPreferences _prefs;
+  final BlobStore _store;
 
   @override
-  Future<int> loadCoins() async =>
-      _prefs.getInt(_key) ?? CoinRules.starterCoins;
-
-  @override
-  Future<void> saveCoins(int coins) async {
-    await _prefs.setInt(_key, coins);
+  Future<EconomySave> load() async {
+    final blob = _store.read(EconomySave.spec);
+    return blob == null ? EconomySave.fresh() : EconomySave.fromJson(blob);
   }
+
+  @override
+  Future<void> save(EconomySave save) =>
+      _store.write(EconomySave.spec, save.toJson());
 }
 
 /// In-memory repository for tests.
 class FakeEconomyRepository implements EconomyRepository {
-  FakeEconomyRepository([int? coins]) : coins = coins ?? CoinRules.starterCoins;
+  FakeEconomyRepository([int? coins])
+    : saved = coins == null ? EconomySave.fresh() : EconomySave(coins: coins);
 
-  int coins;
+  EconomySave saved;
+  int saves = 0;
+
+  int get coins => saved.coins;
+  set coins(int value) => saved = saved.copyWith(coins: value);
 
   @override
-  Future<int> loadCoins() async => coins;
+  Future<EconomySave> load() async => saved;
 
   @override
-  Future<void> saveCoins(int value) async => coins = value;
+  Future<void> save(EconomySave save) async {
+    saves++;
+    saved = save;
+  }
 }

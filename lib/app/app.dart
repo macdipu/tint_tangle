@@ -5,15 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/router/app_router.dart';
 import 'package:tint_tangle/core/config/app_info.dart';
 import 'package:tint_tangle/data/repositories/attempt_repository.dart';
-import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
-import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
@@ -38,9 +37,8 @@ class TintTangleApp extends StatelessWidget {
   const TintTangleApp({
     required this.levels,
     required this.progress,
-    required this.economy,
+    required this.ledger,
     required this.daily,
-    required this.cosmetics,
     required this.ads,
     required this.interstitials,
     required this.analytics,
@@ -55,9 +53,10 @@ class TintTangleApp extends StatelessWidget {
 
   final LevelRepository levels;
   final ProgressRepository progress;
-  final EconomyRepository economy;
+
+  /// Coins, items and passes; loaded before the app starts.
+  final Ledger ledger;
   final DailyRepository daily;
-  final CosmeticsRepository cosmetics;
   final AdsService ads;
   final InterstitialPolicy interstitials;
   final AnalyticsService analytics;
@@ -100,23 +99,8 @@ class TintTangleApp extends StatelessWidget {
               return cubit;
             },
           ),
-          BlocProvider(
-            create: (_) {
-              final cubit = EconomyCubit(economy);
-              unawaited(cubit.load());
-              return cubit;
-            },
-          ),
-          BlocProvider(
-            create: (context) {
-              final cubit = CosmeticsCubit(
-                cosmetics,
-                context.read<EconomyCubit>(),
-              );
-              unawaited(cubit.load());
-              return cubit;
-            },
-          ),
+          BlocProvider(create: (_) => EconomyCubit(ledger)),
+          BlocProvider(create: (_) => CosmeticsCubit(ledger)),
         ],
         child: MaterialApp.router(
           title: 'Tint Tangle',

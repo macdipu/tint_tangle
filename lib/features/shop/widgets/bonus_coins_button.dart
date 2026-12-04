@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -54,7 +55,7 @@ class _BonusCoinsButtonState extends State<BonusCoinsButton> {
         ),
       );
     }
-    await economy.earn(amount);
+    await economy.earn(amount, reason: LedgerReason.rewardedAd);
   }
 
   @override

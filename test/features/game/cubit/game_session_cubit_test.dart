@@ -7,6 +7,7 @@ import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
@@ -33,7 +34,7 @@ LevelPlayState _won(int level, {int stars = 3, int restarts = 0}) =>
 /// One level visit with fake services, a fixed clock and recorded calls.
 class _Session {
   _Session({this.level = 7, int coins = 100, bool adsReady = true})
-    : economy = EconomyCubit(FakeEconomyRepository(coins)),
+    : economy = EconomyCubit(Ledger(FakeEconomyRepository(coins))),
       ads = FakeAdsService(ready: adsReady);
 
   final int level;

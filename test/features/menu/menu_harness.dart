@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
@@ -10,6 +9,7 @@ import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_daily_cards.dart';
@@ -41,9 +41,10 @@ class MenuHarness {
   final tips = FakeTipsRepository();
 
   late final progress = ProgressCubit(progressRepo);
-  late final economy = EconomyCubit(economyRepo);
+  late final ledger = Ledger(economyRepo);
+  late final economy = EconomyCubit(ledger);
   late final daily = DailyCubit(dailyRepo, clock: () => now);
-  late final cosmetics = CosmeticsCubit(FakeCosmeticsRepository(), economy);
+  late final cosmetics = CosmeticsCubit(ledger);
   late final settings = SettingsCubit(FakeSettingsRepository());
 
   /// Marks levels 1..[count] as cleared with [stars] each.
@@ -90,7 +91,6 @@ class MenuHarness {
     await progress.load();
     await economy.load();
     await daily.load();
-    await cosmetics.load();
 
     await tester.pumpWidget(
       RepositoryProvider<TipsRepository>.value(

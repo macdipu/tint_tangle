@@ -3,6 +3,7 @@ import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/daily/widgets/calendar_strip.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Opens the daily reward calendar: the week's 7 bottles on a shelf and a
@@ -96,7 +97,7 @@ class _DailyRewardPopupState extends State<DailyRewardPopup>
       return;
     }
     if (!mounted) {
-      await economy.earn(coins);
+      await economy.earn(coins, reason: LedgerReason.dailyCalendar);
       return;
     }
     setState(() => _claimed = true);
@@ -120,7 +121,7 @@ class _DailyRewardPopupState extends State<DailyRewardPopup>
         from: box.localToGlobal(Offset.zero) & box.size,
       );
     }
-    await economy.earn(coins);
+    await economy.earn(coins, reason: LedgerReason.dailyCalendar);
     if (flight != null) await flight;
     if (mounted) navigator.pop();
   }

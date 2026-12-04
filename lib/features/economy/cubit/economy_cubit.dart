@@ -1,30 +1,38 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/features/economy/helper_wallet.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 
-/// Coin balance. State is just the number of coins.
+/// Coin balance for widgets. State is just the number of coins; every
+/// change goes through the [ledger] with a reason code.
 class EconomyCubit extends Cubit<int> implements HelperWallet {
-  EconomyCubit(this._repo) : super(0);
-
-  final EconomyRepository _repo;
-
-  Future<void> load() async => emit(await _repo.loadCoins());
-
-  Future<void> earn(int amount) async {
-    if (amount <= 0) return;
-    emit(state + amount);
-    await _repo.saveCoins(state);
+  EconomyCubit(this.ledger) : super(ledger.coins) {
+    ledger.addListener(_sync);
   }
 
+  final Ledger ledger;
+
+  // The ledger notifies synchronously, so the balance shown changes in the
+  // same frame as the change itself (the HUD counter relies on this).
+  void _sync() {
+    if (!isClosed && state != ledger.coins) emit(ledger.coins);
+  }
+
+  Future<void> load() => ledger.load();
+
+  Future<void> earn(int amount, {required String reason}) =>
+      ledger.earn(amount, reason);
+
   @override
-  Future<void> refund(int amount) => earn(amount);
+  Future<void> refund(int amount) => ledger.earn(amount, LedgerReason.refund);
 
   /// Spends [price] if the balance allows. Returns whether it did.
   @override
-  Future<bool> trySpend(int price) async {
-    if (price > state) return false;
-    emit(state - price);
-    await _repo.saveCoins(state);
-    return true;
+  Future<bool> trySpend(int price, {required String reason}) =>
+      ledger.spend(price, reason);
+
+  @override
+  Future<void> close() {
+    ledger.removeListener(_sync);
+    return super.close();
   }
 }

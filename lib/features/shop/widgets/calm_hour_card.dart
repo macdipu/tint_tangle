@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/economy_save.dart';
+import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/features/shop/widgets/buy_confirm_popup.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
@@ -35,8 +37,14 @@ class _CalmHourCardState extends State<CalmHourCard> {
       price: _price,
     );
     if (!yes) return;
-    if (await economy.trySpend(_price)) {
-      await policy.startCalm();
+    // One ledger write: the coins and the pass can never come apart.
+    final bought = await economy.ledger.buyEntitlement(
+      EconomySave.noInterstitials,
+      price: _price,
+      untilMillis: policy.calmEndMillis(),
+      reason: LedgerReason.calmHour,
+    );
+    if (bought) {
       if (mounted) setState(() {});
     } else if (mounted) {
       _notEnough();

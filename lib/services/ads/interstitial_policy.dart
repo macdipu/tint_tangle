@@ -1,25 +1,7 @@
-import 'package:shared_preferences/shared_preferences.dart';
-
-/// Persists when Calm Hour ends.
+/// Persists when Calm Hour ends (the app uses LedgerCalmStore).
 abstract interface class CalmStore {
   int? get calmUntilMillis;
   Future<void> saveCalmUntil(int millis);
-}
-
-class PrefsCalmStore implements CalmStore {
-  PrefsCalmStore(this._prefs);
-
-  static const _key = 'calm_until_ms';
-
-  final SharedPreferences _prefs;
-
-  @override
-  int? get calmUntilMillis => _prefs.getInt(_key);
-
-  @override
-  Future<void> saveCalmUntil(int millis) async {
-    await _prefs.setInt(_key, millis);
-  }
 }
 
 /// In-memory store for tests.
@@ -86,10 +68,11 @@ class InterstitialPolicy {
   int get calmMinutesLeft =>
       calmActive ? (calmUntil!.difference(_clock()).inSeconds + 59) ~/ 60 : 0;
 
+  /// When a Calm Hour bought now would end (ms since epoch).
+  int calmEndMillis() => _clock().add(calmDuration).millisecondsSinceEpoch;
+
   Future<void> startCalm() async {
-    await store?.saveCalmUntil(
-      _clock().add(calmDuration).millisecondsSinceEpoch,
-    );
+    await store?.saveCalmUntil(calmEndMillis());
   }
 
   /// Call when a regular level is finished.

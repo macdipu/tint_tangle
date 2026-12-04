@@ -2,13 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/app/app.dart';
 import 'package:tint_tangle/data/repositories/attempt_repository.dart';
-import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -27,9 +27,8 @@ void main() {
       TintTangleApp(
         levels: const RuntimeLevelRepository(),
         progress: FakeProgressRepository(),
-        economy: FakeEconomyRepository(),
+        ledger: Ledger(FakeEconomyRepository()),
         daily: FakeDailyRepository(),
-        cosmetics: FakeCosmeticsRepository(),
         ads: FakeAdsService(),
         interstitials: InterstitialPolicy(),
         analytics: FakeAnalyticsService(),

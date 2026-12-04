@@ -1,13 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
+import 'package:tint_tangle/features/economy/ledger_calm_store.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/features/shop/view/shop_page.dart';
@@ -39,18 +40,18 @@ void main() {
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
 
-    economy = EconomyCubit(FakeEconomyRepository(coins));
-    cosmetics = CosmeticsCubit(FakeCosmeticsRepository(), economy);
+    final ledger = Ledger(FakeEconomyRepository(coins));
+    economy = EconomyCubit(ledger);
+    cosmetics = CosmeticsCubit(ledger);
     daily = DailyCubit(FakeDailyRepository());
     ads = FakeAdsService(ready: adReady);
     analytics = FakeAnalyticsService();
-    policy = InterstitialPolicy(store: FakeCalmStore());
+    policy = InterstitialPolicy(store: LedgerCalmStore(ledger));
     addTearDown(economy.close);
     addTearDown(cosmetics.close);
     addTearDown(daily.close);
     await tester.runAsync(() async {
       await economy.load();
-      await cosmetics.load();
       await daily.load();
     });
 

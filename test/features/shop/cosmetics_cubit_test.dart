@@ -1,25 +1,29 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tint_tangle/data/repositories/cosmetics_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 
 void main() {
-  late FakeEconomyRepository coinsRepo;
+  late FakeEconomyRepository repo;
+  late Ledger ledger;
   late EconomyCubit economy;
-  late FakeCosmeticsRepository repo;
   late CosmeticsCubit cubit;
 
   final forest = Cosmetics.backgroundById('forest');
 
   setUp(() async {
-    coinsRepo = FakeEconomyRepository(600);
-    economy = EconomyCubit(coinsRepo);
-    await economy.load();
-    repo = FakeCosmeticsRepository();
-    cubit = CosmeticsCubit(repo, economy);
-    await cubit.load();
+    repo = FakeEconomyRepository(600);
+    ledger = Ledger(repo);
+    await ledger.load();
+    economy = EconomyCubit(ledger);
+    cubit = CosmeticsCubit(ledger);
+  });
+
+  tearDown(() async {
+    await cubit.close();
+    await economy.close();
   });
 
   test('starts with the lab background owned and equipped', () {
@@ -27,11 +31,14 @@ void main() {
     expect(cubit.state.ownedBackgrounds, {'lab'});
   });
 
-  test('buying spends coins, unlocks and equips', () async {
+  test('buying spends coins, unlocks and equips in one save', () async {
+    final before = repo.saves;
     expect(await cubit.buy(forest), isTrue);
     expect(economy.state, 100);
     expect(cubit.state.background, 'forest');
-    expect(repo.saved.ownedBackgrounds, contains('forest'));
+    expect(repo.saved.owned, {'bg.forest'});
+    expect(repo.saved.equipped['background'], 'bg.forest');
+    expect(repo.saves, before + 1);
   });
 
   test('cannot buy without enough coins', () async {

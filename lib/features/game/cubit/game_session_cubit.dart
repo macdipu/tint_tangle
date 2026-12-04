@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_state.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
@@ -105,19 +106,23 @@ class GameSessionCubit extends Cubit<GameSessionState> {
       final coins = await _daily.completeChallenge(dayKey: challengeDay);
       _incoming(coins);
       _emitIfOpen(state.copyWith(reward: coins));
-      await _economy.earn(coins);
+      await _economy.earn(coins, reason: LedgerReason.dailyChallenge);
       return;
     }
+    final previous = _progress.state.stars[s.levelNumber] ?? 0;
     final reward = CoinRules.levelReward(
       s.levelNumber,
       s.stars,
-      previousStars: _progress.state.stars[s.levelNumber] ?? 0,
+      previousStars: previous,
     );
     _incoming(reward);
     _emitIfOpen(state.copyWith(reward: reward));
     // Coins first: if the app dies between the two writes, the stars are not
     // saved either and a replay pays again, so nothing is lost.
-    await _economy.earn(reward);
+    await _economy.earn(
+      reward,
+      reason: previous > 0 ? LedgerReason.starBonus : LedgerReason.levelWin,
+    );
     await _progress.levelCompleted(s.levelNumber, s.stars);
   }
 
@@ -132,7 +137,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
       final bonus = state.reward;
       _incoming(bonus);
       _emitIfOpen(state.copyWith(doubled: true, reward: bonus * 2));
-      await _economy.earn(bonus);
+      await _economy.earn(bonus, reason: LedgerReason.doubleReward);
     } finally {
       _emitIfOpen(state.copyWith(doubling: false));
     }
