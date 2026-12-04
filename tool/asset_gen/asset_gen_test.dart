@@ -13,6 +13,7 @@ import 'painters/app_icon_painter.dart';
 import 'painters/background_painter.dart';
 import 'painters/bottle_painters.dart';
 import 'painters/button_painters.dart';
+import 'painters/flask_icon_painter.dart';
 import 'painters/icon_painters.dart';
 import 'painters/pedestal_painter.dart';
 
@@ -96,8 +97,9 @@ void main() {
   test('app icon and store graphics', () async {
     await writePng(
       '$_store/play_icon_512.png',
-      design: appIconDesignSize,
-      paint: paintAppIcon,
+      design: flaskIconDesignSize,
+      out: const Size.square(512),
+      paint: paintFlaskAppIcon,
     );
     await writePng(
       '$_store/feature_graphic_1024x500.png',
@@ -115,11 +117,43 @@ void main() {
     for (final e in densities.entries) {
       await writePng(
         '$_res/mipmap-${e.key}/ic_launcher.png',
-        design: appIconDesignSize,
+        design: flaskIconDesignSize,
         out: Size.square(e.value.toDouble()),
-        paint: paintAppIcon,
+        paint: paintFlaskAppIcon,
       );
+      // Adaptive layers are 108 dp: 2.25x the 48 dp legacy icon.
+      final layer = Size.square(e.value * 2.25);
+      final layers = {
+        'ic_launcher_foreground': paintIconForeground,
+        'ic_launcher_background': paintIconBackground,
+        'ic_launcher_monochrome': paintIconMonochrome,
+      };
+      for (final l in layers.entries) {
+        await writePng(
+          '$_res/mipmap-${e.key}/${l.key}.png',
+          design: flaskIconDesignSize,
+          out: layer,
+          paint: l.value,
+        );
+      }
     }
+    // Splash mark: 288 dp at xxxhdpi (Android scales it for other densities).
+    await writePng(
+      '$_res/drawable-xxxhdpi/splash_icon.png',
+      design: flaskIconDesignSize,
+      out: const Size.square(1152),
+      paint: paintIconForeground,
+    );
+    // Store preview of the new icon at launcher size, masked to a circle.
+    await writePng(
+      'build/icon_preview.png',
+      design: flaskIconDesignSize,
+      paint: (canvas, size) {
+        canvas.clipPath(Path()..addOval(Offset.zero & size));
+        paintIconBackground(canvas, size);
+        paintIconForeground(canvas, size);
+      },
+    );
   });
 
   test('preview sheet (not shipped)', () async {
