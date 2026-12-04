@@ -69,7 +69,8 @@ android {
             create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
+                // Relative paths resolve from android/, next to key.properties.
+                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
@@ -82,6 +83,12 @@ android {
             } else {
                 signingConfigs.getByName("release")
             }
+            // R8 strips Room's generated WorkDatabase_Impl (WorkManager, via the
+            // ads SDK), and the release build crashes on start. Keep rules in file.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

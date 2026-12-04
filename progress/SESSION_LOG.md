@@ -154,3 +154,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 20:19 · machine: chowdhury · branch: main@6f1e4cd
 - **Summary:** M7b: opt-in daily reminders (planner, host, ask after L10, Settings switch), Play review after good wins, in-app updates; compileSdk 37; notification verified on emulator
 - **Next:** Owner: test review + flexible update on an internal track; then M7 release tasks or P0b cloud save
+
+### 2026-12-04 21:50 · machine: chowdhury · branch: main@f986634
+- **Summary:** Play Console setup: declarations, Data safety, listing draft; release crash fix; titled feature graphic; screenshots
+- **Next:** Owner accepts IARC terms and enables GitHub Pages; then content rating, store settings, internal testing upload

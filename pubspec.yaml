@@ -30,6 +30,7 @@ environment:
 dependencies:
   bloc: ^9.2.2
   equatable: ^3.0.0
+  firebase_core: ^5.2.0
   flame: ^1.38.2
   flame_audio: ^2.12.2
   flame_bloc: ^1.12.24

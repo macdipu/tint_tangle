@@ -75,7 +75,13 @@ One task in progress per machine. Update checkboxes as you go.
 - [ ] Short closed test for quality (12-tester rule not required: account from 2020), staged rollout
   - [x] Release signing config (key.properties, gitignored), app label, release docs in docs/release
   - [x] Release APK builds (lintVital skipped: plugin lint crash)
-  - [ ] Owner: real AdMob ids, keystore, host privacy policy, screenshots
+  - [x] Real AdMob ids and keystore in place; signed AAB builds (2026-12-04)
+  - [x] Release start crash fixed: R8 kept Room's WorkDatabase_Impl (proguard-rules.pro); firebase_core added so lib/firebase_options.dart analyzes
+  - [x] Feature graphic now has the title (Fredoka loaded in asset_gen); 7 phone screenshots 1080x1920 (build/store_screenshots, not committed)
+  - [x] Play Console: 9 of 10 App content declarations saved (privacy URL, ads, sign-in none, ad ID, target 13+, Data safety AdMob-only, government/finance/health none); default store listing draft (text, icon, feature graphic, 7 screenshots)
+  - [ ] Owner: accept IARC terms so the content rating questionnaire can be filled
+  - [ ] Owner: enable GitHub Pages (Settings > Pages > GitHub Actions); privacy URL returns 404
+  - [ ] Store settings (category Puzzle, contact email), upload AAB to internal testing, send for review
 
 ## M7b: Reminders, review and update prompts (design §13 item 6, before release)
 **DONE (chowdhury, 2026-12-04)** except a real Play-installed check of review and update (needs an internal test track).

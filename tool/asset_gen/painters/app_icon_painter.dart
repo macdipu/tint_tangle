@@ -105,23 +105,80 @@ void paintAppIcon(Canvas canvas, Size size) {
   );
 }
 
-/// Play Store feature graphic (no text yet: add the title once a font is bundled).
+/// Font family the store graphics use for text. The generator test loads
+/// assets/fonts/Fredoka-Bold.ttf under this name before painting.
+const storeTitleFont = 'FredokaStore';
+
+/// Play Store feature graphic: title on the left, a bottle trio on the right.
+///
+/// Text stays in the left half so Play's centred play-button overlay and
+/// the rounded crop never hide the title.
 void paintFeatureGraphic(Canvas canvas, Size size) {
   _glowBackground(canvas, size);
-  const spots = <(double, double, double, int)>[
-    (170, 270, -0.12, 0),
-    (850, 270, 0.12, 2),
-    (340, 250, -0.05, 1),
-    (680, 250, 0.05, 3),
-    (512, 250, 0, 1),
+  const spots = <(double, double, double, double, int)>[
+    (690, 285, -0.10, 300, 0),
+    (930, 285, 0.10, 300, 3),
+    (810, 255, 0, 380, 1),
   ];
-  for (final (x, y, tilt, i) in spots) {
+  for (final (x, y, tilt, h, i) in spots) {
     _bottleAt(
       canvas,
       center: Offset(x, y),
-      height: x == 512 ? 420 : 340,
+      height: h,
       tilt: tilt,
       layers: _icon3[i],
     );
   }
+  _text(
+    canvas,
+    'Tint Tangle',
+    at: const Offset(60, 140),
+    width: 580,
+    fontSize: 100,
+    color: white,
+    shadow: true,
+  );
+  _text(
+    canvas,
+    'Pour, sort and unmix potions',
+    at: const Offset(66, 280),
+    width: 580,
+    fontSize: 36,
+    color: const Color(0xFFFFE14D),
+  );
+}
+
+void _text(
+  Canvas canvas,
+  String text, {
+  required Offset at,
+  required double width,
+  required double fontSize,
+  required Color color,
+  bool shadow = false,
+}) {
+  final builder =
+      ParagraphBuilder(
+          ParagraphStyle(fontFamily: storeTitleFont, fontSize: fontSize),
+        )
+        ..pushStyle(
+          TextStyle(
+            color: color,
+            fontFamily: storeTitleFont,
+            fontSize: fontSize,
+            fontWeight: FontWeight.w700,
+            shadows: shadow
+                ? [
+                    Shadow(
+                      color: alpha(black, 0.45),
+                      offset: const Offset(0, 6),
+                      blurRadius: 10,
+                    ),
+                  ]
+                : null,
+          ),
+        )
+        ..addText(text);
+  final paragraph = builder.build()..layout(ParagraphConstraints(width: width));
+  canvas.drawParagraph(paragraph, at);
 }

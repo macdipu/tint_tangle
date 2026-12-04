@@ -2,7 +2,10 @@
 //
 // Deterministic: same code produces the same files. Never edit generated
 // files by hand; change the painters and rerun.
+import 'dart:io';
 import 'dart:ui';
+
+import 'package:flutter/services.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/core/constants/palette.dart';
@@ -113,6 +116,14 @@ void main() {
   });
 
   test('app icon and store graphics', () async {
+    // flutter test has no app fonts, so load the bundled one from disk.
+    final font = FontLoader(storeTitleFont)
+      ..addFont(
+        File('assets/fonts/Fredoka-Bold.ttf')
+            .readAsBytes()
+            .then(ByteData.sublistView),
+      );
+    await font.load();
     await writePng(
       '$_store/play_icon_512.png',
       design: flaskIconDesignSize,
