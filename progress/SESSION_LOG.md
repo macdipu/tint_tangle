@@ -110,3 +110,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 16:27 · machine: chowdhury · branch: main@a245336
 - **Summary:** M10: hint arrow, confetti, volume-true tilted pour, splash droplets
 - **Next:** M10: background scenes or GamePage session cubit; store decision pending
+
+### 2026-12-04 16:35 · machine: chowdhury · branch: main@2ac84cb
+- **Summary:** M10: GameSessionCubit split out of GamePage (win pay-out, x2/free-helper ads, interstitial, analytics), 16 tests, verified on device
+- **Next:** M10: background scenes, or strings to ARB; store timing decision (M12) pending
