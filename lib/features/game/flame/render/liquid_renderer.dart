@@ -1,32 +1,39 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
+import 'package:tint_tangle/features/game/flame/look/jar_spec.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/tilted_liquid.dart';
-
-typedef _G = BottleGeometry;
 
 /// Draws liquid inside a bottle with a 3D cylinder look.
 ///
 /// Paints and shaders are built once per color and reused, so drawing a frame
 /// allocates no paints. Used by the game and by the offline asset tool.
 class LiquidRenderer {
-  static const double _cx = (_G.liquidLeft + _G.liquidRight) / 2;
-  static const double _rx = (_G.liquidRight - _G.liquidLeft) / 2;
-  static const double _columnMidY = (_G.liquidTop + _G.liquidBottom) / 2;
+  LiquidRenderer([this.jar = JarSpec.flask])
+    : _cx = jar.columnCenterX,
+      _rx = jar.columnRadiusX,
+      _columnMidY = jar.columnMidY,
+      _glass = jar.glass,
+      _bottleBounds = Offset.zero & jar.designSize,
+      _tilt = TiltedLiquid(jar),
+      _depth = Paint()
+        ..shader = Gradient.linear(
+          Offset(0, jar.liquidTop),
+          Offset(0, jar.liquidBottom + jar.surfaceRadiusY),
+          const [Color(0x1AFFFFFF), Color(0x00000000), Color(0x2E000000)],
+          const [0, 0.5, 1],
+        );
 
-  static final Path _glass = BottleGeometry.glassPath();
+  final JarSpec jar;
+  final double _cx;
+  final double _rx;
+  final double _columnMidY;
+  final Path _glass;
 
   final Map<Color, _ColorPaints> _byColor = {};
 
-  final Paint _depth = Paint()
-    ..shader = Gradient.linear(
-      const Offset(0, _G.liquidTop),
-      const Offset(0, _G.liquidBottom + _G.surfaceRadiusY),
-      const [Color(0x1AFFFFFF), Color(0x00000000), Color(0x2E000000)],
-      const [0, 0.5, 1],
-    );
+  final Paint _depth;
 
   final Paint _seam = Paint()
     ..style = PaintingStyle.stroke
@@ -57,20 +64,25 @@ class LiquidRenderer {
       ..save()
       ..clipPath(_glass);
 
-    var yBottom = _G.liquidBottom;
+    var yBottom = jar.liquidBottom;
     var drawn = 0;
     for (var i = 0; i < layers.length; i++) {
       final layer = layers[i];
-      final height = layer.amount * _G.layerHeight;
+      final height = layer.amount * jar.layerHeight;
       if (height <= 0.01) continue;
       final yTop = yBottom - height;
       final paints = _paintsFor(layer.color);
 
-      final body = Rect.fromLTRB(_G.liquidLeft, yTop, _G.liquidRight, yBottom);
+      final body = Rect.fromLTRB(
+        jar.liquidLeft,
+        yTop,
+        jar.liquidRight,
+        yBottom,
+      );
       final lowerEllipse = Rect.fromCenter(
         center: Offset(_cx, yBottom),
         width: _rx * 2,
-        height: _G.surfaceRadiusY * 2,
+        height: jar.surfaceRadiusY * 2,
       );
 
       canvas
@@ -90,12 +102,12 @@ class LiquidRenderer {
     if (drawn > 0) {
       // yBottom is now the surface of the top layer.
       final surface = Rect.fromCenter(
-        center: const Offset(_cx, 0),
+        center: Offset(_cx, 0),
         width: _rx * 2,
-        height: _G.surfaceRadiusY * 2,
+        height: jar.surfaceRadiusY * 2,
       );
       final topColor = layers
-          .lastWhere((l) => l.amount * _G.layerHeight > 0.01)
+          .lastWhere((l) => l.amount * jar.layerHeight > 0.01)
           .color;
       canvas
         ..save()
@@ -107,8 +119,8 @@ class LiquidRenderer {
     canvas.restore();
   }
 
-  static final Rect _bottleBounds = Offset.zero & _G.designSize;
-  final TiltedLiquid _tilt = TiltedLiquid();
+  final Rect _bottleBounds;
+  final TiltedLiquid _tilt;
   final List<double> _span = [0, 0];
 
   void _paintTilted(
@@ -120,7 +132,7 @@ class LiquidRenderer {
     canvas
       ..save()
       ..clipPath(_glass)
-      ..clipPath(TiltedLiquid.insidePath)
+      ..clipPath(jar.inside)
       ..translate(_cx, _columnMidY)
       ..rotate(counterRotation)
       ..translate(-_cx, -_columnMidY);
@@ -134,7 +146,7 @@ class LiquidRenderer {
     Color? topColor;
     for (var i = 0; i < layers.length; i++) {
       final layer = layers[i];
-      if (layer.amount * _G.layerHeight <= 0.01) continue;
+      if (layer.amount * jar.layerHeight <= 0.01) continue;
       units += layer.amount;
       final yTop = tilt.levelFor(units);
       final paints = _paintsFor(layer.color);
@@ -161,9 +173,9 @@ class LiquidRenderer {
       // The surface stays a flat ellipse as wide as the glass at that level.
       final surface = Rect.fromLTRB(
         _span[0],
-        yBottom - _G.surfaceRadiusY,
+        yBottom - jar.surfaceRadiusY,
         _span[1],
-        yBottom + _G.surfaceRadiusY,
+        yBottom + jar.surfaceRadiusY,
       );
       canvas
         ..drawOval(surface, _paintsFor(topColor).surface)
@@ -173,15 +185,15 @@ class LiquidRenderer {
   }
 
   _ColorPaints _paintsFor(Color c) =>
-      _byColor.putIfAbsent(c, () => _ColorPaints(c));
+      _byColor.putIfAbsent(c, () => _ColorPaints(c, jar));
 }
 
 class _ColorPaints {
-  _ColorPaints(Color c)
+  _ColorPaints(Color c, JarSpec jar)
     : body = Paint()
         ..shader = Gradient.linear(
-          const Offset(_G.liquidLeft, 0),
-          const Offset(_G.liquidRight, 0),
+          Offset(jar.liquidLeft, 0),
+          Offset(jar.liquidRight, 0),
           [
             _mix(c, 0xFF000000, 0.38),
             c,
@@ -193,8 +205,8 @@ class _ColorPaints {
         ),
       surface = Paint()
         ..shader = Gradient.radial(
-          const Offset(LiquidRenderer._cx - 30, -2),
-          LiquidRenderer._rx,
+          Offset(jar.columnCenterX - 30, -2),
+          jar.columnRadiusX,
           [_mix(c, 0xFFFFFFFF, 0.55), _mix(c, 0xFFFFFFFF, 0.15)],
         );
 

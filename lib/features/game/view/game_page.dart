@@ -13,6 +13,7 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/attempt/level_attempt.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_cubit.dart';
+import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/features/game/widgets/attempt_keeper.dart';
 import 'package:tint_tangle/features/game/widgets/game_hud.dart';
@@ -25,8 +26,6 @@ import 'package:tint_tangle/features/game/widgets/helper_bar.dart';
 import 'package:tint_tangle/features/game/widgets/report_rect.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
-import 'package:tint_tangle/features/shop/cosmetics.dart';
-import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -121,9 +120,9 @@ class _LevelViewState extends State<_LevelView> {
   late final TintTangleGame _game = TintTangleGame(
     bloc: context.read<LevelBloc>(),
     audio: widget.audio,
-    backgroundKey: Cosmetics.backgroundById(
-      context.read<CosmeticsCubit>().state.background,
-    ).flameKey,
+    look: const LookResolver().resolve(
+      context.read<EconomyCubit>().ledger.save.equipped,
+    ),
     settings: context.read<SettingsCubit>(),
     tutorialHand: true,
   );

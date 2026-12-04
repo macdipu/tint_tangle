@@ -1,0 +1,22 @@
+{
+  "id": "jar.flask",
+  "back": "bottles/bottle_back.png",
+  "front": "bottles/bottle_front.png",
+  "width": 256,
+  "height": 640,
+  "bodyLeft": 24,
+  "bodyRight": 232,
+  "bottom": 612,
+  "cornerRadius": 46,
+  "neckLeft": 84,
+  "neckRight": 172,
+  "neckTop": 44,
+  "shoulderStart": 150,
+  "shoulderEnd": 236,
+  "liquidLeft": 38,
+  "liquidRight": 218,
+  "liquidBottom": 594,
+  "liquidTop": 234,
+  "surfaceRadiusY": 12,
+  "cork": [80, 20, 176, 62]
+}

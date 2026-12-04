@@ -78,6 +78,7 @@ flutter:
     - assets/levels/
     - assets/config/
     - assets/catalog/
+    - assets/jars/
     - assets/fonts/OFL.txt
 
   shaders:

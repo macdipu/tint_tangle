@@ -3,13 +3,11 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
+import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
-import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
 import 'package:tint_tangle/features/game/flame/render/symbol_renderer.dart';
-
-typedef _G = BottleGeometry;
 
 /// One glass bottle with liquid. Anchored at its mouth so tilting to pour
 /// pivots around the lip.
@@ -22,9 +20,11 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     required this.onTap,
     required this.layers,
     this.symbols,
+    this.jar = JarSpec.flask,
+    this.cork = const WoodCork(),
   }) : super(
-         size: Vector2(_G.designSize.width, _G.designSize.height),
-         anchor: const Anchor(0.5, _G.neckTop / 640),
+         size: Vector2(jar.width, jar.height),
+         anchor: Anchor(0.5, jar.neckTop / jar.height),
        );
 
   /// Pixels (design space) a selected bottle rises.
@@ -35,6 +35,12 @@ class BottleComponent extends PositionComponent with TapCallbacks {
   final Sprite front;
   final LiquidRenderer renderer;
   final void Function(int index) onTap;
+
+  /// Shape of the glass; the art in [back] and [front] matches it.
+  final JarSpec jar;
+
+  /// Stopper drawn when [completed].
+  final CorkStyle cork;
 
   /// Colour-blind symbols, drawn over the glass when [showSymbols] is on.
   final SymbolRenderer? symbols;
@@ -77,22 +83,6 @@ class BottleComponent extends PositionComponent with TapCallbacks {
   final Paint _hintRing = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 7;
-  static final Path _glass = BottleGeometry.glassPath();
-  static final _corkRect = RRect.fromLTRBR(
-    80,
-    20,
-    176,
-    62,
-    const Radius.circular(12),
-  );
-  static final Paint _cork = Paint()
-    ..shader = Gradient.linear(
-      const Offset(0, 20),
-      const Offset(0, 62),
-      const [Color(0xFFE3B779), Color(0xFFB4824A), Color(0xFF8A5E32)],
-      const [0, 0.5, 1],
-    );
-  static final Paint _corkShine = Paint()..color = const Color(0x40FFFFFF);
   static final Paint _doneGlow = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 18
@@ -178,9 +168,9 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     final pulse = 0.5 + 0.5 * math.sin(_time * 6);
     if (highlighted) {
       _glow.color = Color.fromRGBO(255, 205, 70, 0.55 + 0.35 * pulse);
-      canvas.drawPath(_glass, _glow);
+      canvas.drawPath(jar.glass, _glow);
     }
-    if (completed) canvas.drawPath(_glass, _doneGlow);
+    if (completed) canvas.drawPath(jar.glass, _doneGlow);
     back.render(canvas, size: size, overridePaint: _spritePaint);
     renderer.paint(canvas, layers, counterRotation: -angle);
     front.render(canvas, size: size, overridePaint: _spritePaint);
@@ -193,16 +183,9 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     }
     if (highlighted) {
       _hintRing.color = Color.fromRGBO(255, 222, 120, 0.6 + 0.4 * pulse);
-      canvas.drawPath(_glass, _hintRing);
+      canvas.drawPath(jar.glass, _hintRing);
     }
-    if (completed) {
-      canvas
-        ..drawRRect(_corkRect, _cork)
-        ..drawRRect(
-          RRect.fromLTRBR(88, 26, 168, 34, const Radius.circular(4)),
-          _corkShine,
-        );
-    }
+    if (completed) cork.paint(canvas, jar);
   }
 
   @override
@@ -234,12 +217,16 @@ class PedestalComponent extends PositionComponent {
 
 /// The falling liquid between a pouring bottle and its target.
 class StreamComponent extends Component {
-  StreamComponent({this.reduceMotion = _never}) : super(priority: 40);
+  StreamComponent({this.reduceMotion = _never, this.style = PourStyle.standard})
+    : super(priority: 40);
 
   static bool _never() => false;
 
   /// Read every frame; no splash when motion is reduced.
   final bool Function() reduceMotion;
+
+  /// Equipped stream finish.
+  final PourStyle style;
 
   double fromX = 0;
   double fromY = 0;
@@ -280,7 +267,8 @@ class StreamComponent extends Component {
       ..color = color.withValues(alpha: opacity)
       ..strokeWidth = width;
     _shine
-      ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.35 * opacity)
+      ..color = const Color(0xFFFFFFFF)
+          .withValues(alpha: style.shineOpacity * opacity)
       ..strokeWidth = width * 0.3;
     canvas
       ..drawLine(Offset(fromX, fromY), Offset(fromX, toY), _body)
@@ -289,7 +277,7 @@ class StreamComponent extends Component {
         Offset(fromX - width * 0.18, toY),
         _shine,
       );
-    if (reduceMotion()) return;
+    if (!style.splash || reduceMotion()) return;
     if (color != _dropFor) {
       _dropFor = color;
       // Lighter than the liquid, or drops vanish against the same colour.

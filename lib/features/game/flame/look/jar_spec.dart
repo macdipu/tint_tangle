@@ -1,0 +1,221 @@
+import 'dart:ui';
+
+import 'package:equatable/equatable.dart';
+import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
+
+/// One jar shape as data (design §3, ADR-0003 D12): the numbers that shape
+/// the glass and the liquid column, plus the glass art. Renderers and the
+/// bottle component read a JarSpec instead of constants, so a new jar is a
+/// new JSON file and generated art, not new code.
+///
+/// Cosmetics never change gameplay (D11): every jar holds
+/// [BottleGeometry.layerCount] layers and keeps the touch target of the
+/// default flask.
+class JarSpec extends Equatable {
+  const JarSpec({
+    required this.id,
+    required this.backKey,
+    required this.frontKey,
+    this.width = 256,
+    this.height = 640,
+    this.bodyLeft = BottleGeometry.bodyLeft,
+    this.bodyRight = BottleGeometry.bodyRight,
+    this.bottom = BottleGeometry.bottom,
+    this.cornerRadius = BottleGeometry.cornerRadius,
+    this.neckLeft = BottleGeometry.neckLeft,
+    this.neckRight = BottleGeometry.neckRight,
+    this.neckTop = BottleGeometry.neckTop,
+    this.shoulderStart = BottleGeometry.shoulderStart,
+    this.shoulderEnd = BottleGeometry.shoulderEnd,
+    this.liquidLeft = BottleGeometry.liquidLeft,
+    this.liquidRight = BottleGeometry.liquidRight,
+    this.liquidBottom = BottleGeometry.liquidBottom,
+    this.liquidTop = BottleGeometry.liquidTop,
+    this.surfaceRadiusY = BottleGeometry.surfaceRadiusY,
+    this.corkRect = const Rect.fromLTRB(80, 20, 176, 62),
+  });
+
+  factory JarSpec.fromJson(Map<String, Object?> json) {
+    double n(String key, double fallback) =>
+        (json[key] as num?)?.toDouble() ?? fallback;
+    const d = flask;
+    final cork = json['cork'];
+    return JarSpec(
+      id: json['id']! as String,
+      backKey: json['back']! as String,
+      frontKey: json['front']! as String,
+      width: n('width', d.width),
+      height: n('height', d.height),
+      bodyLeft: n('bodyLeft', d.bodyLeft),
+      bodyRight: n('bodyRight', d.bodyRight),
+      bottom: n('bottom', d.bottom),
+      cornerRadius: n('cornerRadius', d.cornerRadius),
+      neckLeft: n('neckLeft', d.neckLeft),
+      neckRight: n('neckRight', d.neckRight),
+      neckTop: n('neckTop', d.neckTop),
+      shoulderStart: n('shoulderStart', d.shoulderStart),
+      shoulderEnd: n('shoulderEnd', d.shoulderEnd),
+      liquidLeft: n('liquidLeft', d.liquidLeft),
+      liquidRight: n('liquidRight', d.liquidRight),
+      liquidBottom: n('liquidBottom', d.liquidBottom),
+      liquidTop: n('liquidTop', d.liquidTop),
+      surfaceRadiusY: n('surfaceRadiusY', d.surfaceRadiusY),
+      corkRect: cork is List && cork.length == 4
+          ? Rect.fromLTRB(
+              (cork[0] as num).toDouble(),
+              (cork[1] as num).toDouble(),
+              (cork[2] as num).toDouble(),
+              (cork[3] as num).toDouble(),
+            )
+          : d.corkRect,
+    );
+  }
+
+  /// Today's flask: the free default jar.
+  static const flask = JarSpec(
+    id: 'jar.flask',
+    backKey: 'bottles/bottle_back.png',
+    frontKey: 'bottles/bottle_front.png',
+  );
+
+  final String id;
+
+  /// Flame image keys of the glass behind and in front of the liquid.
+  final String backKey;
+  final String frontKey;
+
+  /// Design space of the art.
+  final double width;
+  final double height;
+
+  final double bodyLeft;
+  final double bodyRight;
+  final double bottom;
+  final double cornerRadius;
+  final double neckLeft;
+  final double neckRight;
+  final double neckTop;
+  final double shoulderStart;
+  final double shoulderEnd;
+
+  /// Liquid column inside the glass, holding [layerCount] layers when full.
+  final double liquidLeft;
+  final double liquidRight;
+  final double liquidBottom;
+  final double liquidTop;
+
+  /// Vertical squash of liquid surfaces (the 3D top-down look).
+  final double surfaceRadiusY;
+
+  /// Where the cork sits on a finished bottle.
+  final Rect corkRect;
+
+  /// Capacity is fixed for every jar (D11).
+  static const int layerCount = BottleGeometry.layerCount;
+
+  Size get designSize => Size(width, height);
+  double get layerHeight => (liquidBottom - liquidTop) / layerCount;
+  double get columnCenterX => (liquidLeft + liquidRight) / 2;
+  double get columnRadiusX => (liquidRight - liquidLeft) / 2;
+  double get columnMidY => (liquidTop + liquidBottom) / 2;
+
+  static final Map<JarSpec, Path> _glass = {};
+  static final Map<JarSpec, Path> _inside = {};
+
+  /// The glass outline, built once per jar.
+  Path get glass => _glass.putIfAbsent(this, _glassPath);
+
+  /// Inside of the glass where liquid can be, built once per jar.
+  Path get inside => _inside.putIfAbsent(this, _insidePath);
+
+  /// Neck, curved shoulders, straight body, round base.
+  Path _glassPath() => Path()
+    ..moveTo(neckLeft, neckTop)
+    ..lineTo(neckLeft, shoulderStart)
+    ..cubicTo(
+      neckLeft,
+      shoulderStart + 52,
+      bodyLeft,
+      shoulderEnd - 56,
+      bodyLeft,
+      shoulderEnd,
+    )
+    ..lineTo(bodyLeft, bottom - cornerRadius)
+    ..quadraticBezierTo(bodyLeft, bottom, bodyLeft + cornerRadius, bottom)
+    ..lineTo(bodyRight - cornerRadius, bottom)
+    ..quadraticBezierTo(bodyRight, bottom, bodyRight, bottom - cornerRadius)
+    ..lineTo(bodyRight, shoulderEnd)
+    ..cubicTo(
+      bodyRight,
+      shoulderEnd - 56,
+      neckRight,
+      shoulderStart + 52,
+      neckRight,
+      shoulderStart,
+    )
+    ..lineTo(neckRight, neckTop)
+    ..close();
+
+  /// The liquid column, rounded at the base, narrowing through the
+  /// shoulders into the neck.
+  Path _insidePath() {
+    final inset = liquidLeft - bodyLeft;
+    final left = liquidLeft;
+    final right = liquidRight;
+    final base = liquidBottom + surfaceRadiusY;
+    final r = cornerRadius - inset;
+    final neckL = neckLeft + 8;
+    final neckR = neckRight - 8;
+    final top = neckTop + 6;
+    return Path()
+      ..moveTo(neckL, top)
+      ..lineTo(neckL, shoulderStart)
+      ..cubicTo(
+        neckL,
+        shoulderStart + 52,
+        left,
+        shoulderEnd - 56,
+        left,
+        shoulderEnd,
+      )
+      ..lineTo(left, base - r)
+      ..quadraticBezierTo(left, base, left + r, base)
+      ..lineTo(right - r, base)
+      ..quadraticBezierTo(right, base, right, base - r)
+      ..lineTo(right, shoulderEnd)
+      ..cubicTo(
+        right,
+        shoulderEnd - 56,
+        neckR,
+        shoulderStart + 52,
+        neckR,
+        shoulderStart,
+      )
+      ..lineTo(neckR, top)
+      ..close();
+  }
+
+  @override
+  List<Object?> get props => [
+    id,
+    backKey,
+    frontKey,
+    width,
+    height,
+    bodyLeft,
+    bodyRight,
+    bottom,
+    cornerRadius,
+    neckLeft,
+    neckRight,
+    neckTop,
+    shoulderStart,
+    shoulderEnd,
+    liquidLeft,
+    liquidRight,
+    liquidBottom,
+    liquidTop,
+    surfaceRadiusY,
+    corkRect,
+  ];
+}

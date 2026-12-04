@@ -11,6 +11,7 @@ import 'package:tint_tangle/features/game/flame/components/bottle_component.dart
 import 'package:tint_tangle/features/game/flame/components/hint_arrow_component.dart';
 import 'package:tint_tangle/features/game/flame/components/tutorial_hand_component.dart';
 import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
+import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
@@ -36,12 +37,14 @@ class BoardComponent extends PositionComponent
   static const topInset = 0.15;
   static const bottomInset = 0.13;
 
-  final LiquidRenderer _renderer = LiquidRenderer();
-  final SymbolRenderer _symbols = SymbolRenderer();
+  Look get _look => game.look;
+  late final LiquidRenderer _renderer = _look.liquid.createRenderer(_look.jar);
+  late final SymbolRenderer _symbols = SymbolRenderer(_look.jar);
   final List<BottleComponent> _bottles = [];
   final List<PedestalComponent> _pedestals = [];
   late final StreamComponent _stream = StreamComponent(
     reduceMotion: () => game.reduceMotion,
+    style: _look.pour,
   );
 
   int _lastInvalidTick = 0;
@@ -118,9 +121,10 @@ class BoardComponent extends PositionComponent
       ..forEach((p) => p.removeFromParent())
       ..clear();
 
-    final back = Sprite(game.images.fromCache('bottles/bottle_back.png'));
-    final front = Sprite(game.images.fromCache('bottles/bottle_front.png'));
-    final pedestal = Sprite(game.images.fromCache('bottles/pedestal.png'));
+    final look = _look;
+    final back = Sprite(game.images.fromCache(look.jar.backKey));
+    final front = Sprite(game.images.fromCache(look.jar.frontKey));
+    final pedestal = Sprite(game.images.fromCache(look.shelf.imageKey));
 
     for (var i = 0; i < state.board.bottleCount; i++) {
       final ped = PedestalComponent(sprite: pedestal)..priority = -10;
@@ -130,6 +134,8 @@ class BoardComponent extends PositionComponent
         front: front,
         renderer: _renderer,
         symbols: _symbols,
+        jar: look.jar,
+        cork: look.cork,
         onTap: (index) => bloc.add(BottleTapped(index)),
         layers: _layersOf(state.board.bottles[i]),
       );

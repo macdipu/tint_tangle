@@ -122,3 +122,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 17:29 · machine: chowdhury · branch: main@228c701
 - **Summary:** M12 P0 foundations done: backup off, EconomyConfig, catalog + validator, BlobStore, economy blob + Ledger (atomic purchases, reasons, Calm Hour entitlement), progress/daily/settings blobs; old saves import verified on device
 - **Next:** M12 P0b cloud save (needs owner: PGS + Saved Games + SHA-1s) or P1 Look pipeline (JarSpec, goldens identical)
+
+### 2026-12-04 18:13 · machine: chowdhury · branch: main@17cda79
+- **Summary:** M12 P1 Look pipeline: JarSpec, Look + LookResolver, styles wired through renderers/bottle/stream/board/game; pixel-identical, emulator-checked
+- **Next:** M12 P2 Store UI (catalog tabs, preview, buy+equip, remove old shop); P0b cloud save waits on owner PGS setup

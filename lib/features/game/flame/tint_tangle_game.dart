@@ -6,6 +6,7 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/components/background_component.dart';
 import 'package:tint_tangle/features/game/flame/components/board_component.dart';
+import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 
@@ -14,13 +15,14 @@ class TintTangleGame extends FlameGame {
   TintTangleGame({
     required this.bloc,
     required this.audio,
-    this.backgroundKey = 'backgrounds/bg_lab.png',
+    this.look = Look.standard,
     this.settings,
     this.tutorialHand = false,
   });
 
-  /// Flame image-cache key of the equipped background.
-  final String backgroundKey;
+  /// Everything equipped (jar, liquid, cork, pour, shelf, background),
+  /// resolved before the game starts.
+  final Look look;
 
   final LevelBloc bloc;
   final AudioService audio;
@@ -65,13 +67,8 @@ class TintTangleGame extends FlameGame {
 
   @override
   Future<void> onLoad() async {
-    await images.loadAll([
-      backgroundKey,
-      'bottles/bottle_back.png',
-      'bottles/bottle_front.png',
-      'bottles/pedestal.png',
-    ]);
-    await add(BackgroundComponent(image: images.fromCache(backgroundKey)));
+    await images.loadAll(look.imageKeys);
+    await add(BackgroundComponent(image: images.fromCache(look.backgroundKey)));
     await add(
       FlameBlocProvider<LevelBloc, LevelPlayState>.value(
         value: bloc,

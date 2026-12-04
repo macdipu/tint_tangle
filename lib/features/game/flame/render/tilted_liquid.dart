@@ -2,9 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
-import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
-
-typedef _G = BottleGeometry;
+import 'package:tint_tangle/features/game/flame/look/jar_spec.dart';
 
 /// Where liquid sits in a tilted bottle: each layer boundary is the level
 /// that holds the same amount as when upright, so liquid runs toward the
@@ -16,23 +14,37 @@ typedef _G = BottleGeometry;
 /// are found by bisection. Buffers are allocated once, so a frame
 /// allocates nothing.
 class TiltedLiquid {
-  TiltedLiquid() {
+  TiltedLiquid([this.jar = JarSpec.flask])
+    : pivotX = jar.columnCenterX,
+      pivotY = jar.columnMidY,
+      _upright = _uprightFor(jar),
+      _uprightTotal = _totalFor(jar) {
     final n = _upright.length ~/ 2;
     _rotated = Float64List(n * 2);
     // Clipping a polygon against a line adds at most one point per edge.
     _clipped = Float64List((n * 2 + 4) * 2);
   }
 
+  final JarSpec jar;
+
   /// Pivot of the counter-rotation (same as the renderers').
-  static const double pivotX = (_G.liquidLeft + _G.liquidRight) / 2;
-  static const double pivotY = (_G.liquidTop + _G.liquidBottom) / 2;
+  final double pivotX;
+  final double pivotY;
 
-  /// Inside of the glass where liquid can be: the liquid column, rounded at
-  /// the base, narrowing through the shoulders into the neck.
-  static final Path insidePath = _insidePath();
+  // The flattened inside of each jar, shared by every TiltedLiquid of it.
+  static final Map<JarSpec, Float64List> _uprightCache = {};
+  static final Map<JarSpec, double> _totalCache = {};
 
-  static final Float64List _upright = _flatten(insidePath, 5);
-  static final double _uprightTotal = _area(_upright, _upright.length ~/ 2);
+  static Float64List _uprightFor(JarSpec jar) =>
+      _uprightCache.putIfAbsent(jar, () => _flatten(jar.inside, 5));
+
+  static double _totalFor(JarSpec jar) => _totalCache.putIfAbsent(jar, () {
+    final p = _uprightFor(jar);
+    return _area(p, p.length ~/ 2);
+  });
+
+  final Float64List _upright;
+  final double _uprightTotal;
 
   late final Float64List _rotated;
   late final Float64List _clipped;
@@ -69,11 +81,11 @@ class TiltedLiquid {
   }
 
   /// Level (y in the tilted frame) under which [units] layers of liquid
-  /// fit, measured like the upright column ([_G.layerHeight] per unit).
+  /// fit, measured like the upright column (the jar's layer height per unit).
   double levelFor(double units) {
     if (units <= 0) return _maxY;
     final target = math.min(
-      _uprightAreaBelow(_G.liquidBottom - units * _G.layerHeight),
+      _uprightAreaBelow(jar.liquidBottom - units * jar.layerHeight),
       _uprightTotal,
     );
     var lo = _minY;
@@ -168,42 +180,5 @@ class TiltedLiquid {
       }
     }
     return Float64List.fromList(points);
-  }
-
-  static Path _insidePath() {
-    const inset = _G.liquidLeft - _G.bodyLeft;
-    const left = _G.liquidLeft;
-    const right = _G.liquidRight;
-    const bottom = _G.liquidBottom + _G.surfaceRadiusY;
-    const r = _G.cornerRadius - inset;
-    const neckL = _G.neckLeft + 8;
-    const neckR = _G.neckRight - 8;
-    const top = _G.neckTop + 6;
-    return Path()
-      ..moveTo(neckL, top)
-      ..lineTo(neckL, _G.shoulderStart)
-      ..cubicTo(
-        neckL,
-        _G.shoulderStart + 52,
-        left,
-        _G.shoulderEnd - 56,
-        left,
-        _G.shoulderEnd,
-      )
-      ..lineTo(left, bottom - r)
-      ..quadraticBezierTo(left, bottom, left + r, bottom)
-      ..lineTo(right - r, bottom)
-      ..quadraticBezierTo(right, bottom, right, bottom - r)
-      ..lineTo(right, _G.shoulderEnd)
-      ..cubicTo(
-        right,
-        _G.shoulderEnd - 56,
-        neckR,
-        _G.shoulderStart + 52,
-        neckR,
-        _G.shoulderStart,
-      )
-      ..lineTo(neckR, top)
-      ..close();
   }
 }

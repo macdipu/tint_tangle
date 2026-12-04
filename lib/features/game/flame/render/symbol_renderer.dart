@@ -1,11 +1,9 @@
 import 'dart:ui';
 
-import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
+import 'package:tint_tangle/features/game/flame/look/jar_spec.dart';
 import 'package:tint_tangle/features/game/flame/render/colour_symbols.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/tilted_liquid.dart';
-
-typedef _G = BottleGeometry;
 
 /// Draws a colour-blind symbol in every liquid layer band.
 ///
@@ -13,13 +11,20 @@ typedef _G = BottleGeometry;
 /// while tilting) so symbols ride on the liquid during a pour. Meant to be
 /// drawn after the glass so the glass shine never hides them.
 class SymbolRenderer {
-  static const double _cx = (_G.liquidLeft + _G.liquidRight) / 2;
-  static const double _columnMidY = (_G.liquidTop + _G.liquidBottom) / 2;
+  SymbolRenderer([this.jar = JarSpec.flask])
+    : _cx = jar.columnCenterX,
+      _columnMidY = jar.columnMidY,
+      _glass = jar.glass,
+      _tilt = TiltedLiquid(jar);
+
+  final JarSpec jar;
+  final double _cx;
+  final double _columnMidY;
 
   /// Below this share of a layer a band is too thin for a readable symbol.
   static const minBand = 0.25;
 
-  static final Path _glass = BottleGeometry.glassPath();
+  final Path _glass;
 
   final Paint _outline = Paint()
     ..style = PaintingStyle.stroke
@@ -65,7 +70,7 @@ class SymbolRenderer {
           // Middle of the band, measured in liquid units from the bottom.
           final mid = units + (b + 0.5) * bandUnits;
           var x = _cx;
-          var y = _G.liquidBottom - mid * _G.layerHeight;
+          var y = jar.liquidBottom - mid * jar.layerHeight;
           if (tilted) {
             // Ride on the tilted liquid: same level rule, centred across
             // the glass at that level.
@@ -87,6 +92,6 @@ class SymbolRenderer {
     canvas.restore();
   }
 
-  final TiltedLiquid _tilt = TiltedLiquid();
+  final TiltedLiquid _tilt;
   final List<double> _span = [0, 0];
 }
