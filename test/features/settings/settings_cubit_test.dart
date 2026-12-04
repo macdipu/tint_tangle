@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tint_tangle/data/persistence/blob_store.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 
@@ -31,12 +32,12 @@ void main() {
   test('prefs: vibration defaults on and survives a restart', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final repo = PrefsSettingsRepository(prefs);
+    final repo = PrefsSettingsRepository(BlobStore(prefs));
     expect(repo.vibrationOn, isTrue);
     expect(repo.soundOn, isTrue);
 
     await repo.saveVibrationOn(value: false);
-    expect(PrefsSettingsRepository(prefs).vibrationOn, isFalse);
-    expect(PrefsSettingsRepository(prefs).soundOn, isTrue);
+    expect(PrefsSettingsRepository(BlobStore(prefs)).vibrationOn, isFalse);
+    expect(PrefsSettingsRepository(BlobStore(prefs)).soundOn, isTrue);
   });
 }

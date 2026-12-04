@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tint_tangle/data/persistence/blob_store.dart';
 
 /// Player settings that survive restarts.
 abstract interface class SettingsRepository {
@@ -19,55 +20,86 @@ abstract interface class SettingsRepository {
 }
 
 class PrefsSettingsRepository implements SettingsRepository {
-  PrefsSettingsRepository(this._prefs);
+  PrefsSettingsRepository(this._store)
+    : _values = {..._defaults, ...?_store.read(spec)};
 
-  static const _soundKey = 'sound_on';
-  static const _vibrationKey = 'vibration_on';
-  static const _reduceMotionKey = 'reduce_motion';
-  static const _musicKey = 'music_on';
-  static const _colourBlindKey = 'colour_blind';
+  final BlobStore _store;
+  final Map<String, Object?> _values;
 
-  final SharedPreferences _prefs;
+  static const _defaults = <String, bool>{
+    'sound': true,
+    'vibration': true,
+    'reduceMotion': false,
+    'music': true,
+    'colourBlind': false,
+  };
 
-  @override
-  bool get soundOn => _prefs.getBool(_soundKey) ?? true;
+  /// Blob field name to old prefs key, for the one-time import.
+  static const _legacy = {
+    'sound': 'sound_on',
+    'vibration': 'vibration_on',
+    'reduceMotion': 'reduce_motion',
+    'music': 'music_on',
+    'colourBlind': 'colour_blind',
+  };
 
-  @override
-  Future<void> saveSoundOn({required bool value}) async {
-    await _prefs.setBool(_soundKey, value);
+  /// Settings stay on this device; they are not part of cloud save.
+  static const spec = BlobSpec(
+    key: 'settings',
+    version: 1,
+    importLegacy: _importLegacy,
+  );
+
+  static Map<String, Object?>? _importLegacy(SharedPreferences prefs) {
+    if (!_legacy.values.any(prefs.containsKey)) return null;
+    return {
+      for (final e in _legacy.entries)
+        e.key: prefs.getBool(e.value) ?? _defaults[e.key],
+    };
+  }
+
+  bool _get(String key) =>
+      _values[key] is bool ? _values[key]! as bool : _defaults[key]!;
+
+  Future<void> _set(String key, {required bool value}) {
+    _values[key] = value;
+    return _store.write(spec, {for (final k in _defaults.keys) k: _get(k)});
   }
 
   @override
-  bool get vibrationOn => _prefs.getBool(_vibrationKey) ?? true;
+  bool get soundOn => _get('sound');
 
   @override
-  Future<void> saveVibrationOn({required bool value}) async {
-    await _prefs.setBool(_vibrationKey, value);
-  }
+  Future<void> saveSoundOn({required bool value}) =>
+      _set('sound', value: value);
 
   @override
-  bool get reduceMotion => _prefs.getBool(_reduceMotionKey) ?? false;
+  bool get vibrationOn => _get('vibration');
 
   @override
-  Future<void> saveReduceMotion({required bool value}) async {
-    await _prefs.setBool(_reduceMotionKey, value);
-  }
+  Future<void> saveVibrationOn({required bool value}) =>
+      _set('vibration', value: value);
 
   @override
-  bool get musicOn => _prefs.getBool(_musicKey) ?? true;
+  bool get reduceMotion => _get('reduceMotion');
 
   @override
-  Future<void> saveMusicOn({required bool value}) async {
-    await _prefs.setBool(_musicKey, value);
-  }
+  Future<void> saveReduceMotion({required bool value}) =>
+      _set('reduceMotion', value: value);
 
   @override
-  bool get colourBlind => _prefs.getBool(_colourBlindKey) ?? false;
+  bool get musicOn => _get('music');
 
   @override
-  Future<void> saveColourBlind({required bool value}) async {
-    await _prefs.setBool(_colourBlindKey, value);
-  }
+  Future<void> saveMusicOn({required bool value}) =>
+      _set('music', value: value);
+
+  @override
+  bool get colourBlind => _get('colourBlind');
+
+  @override
+  Future<void> saveColourBlind({required bool value}) =>
+      _set('colourBlind', value: value);
 }
 
 /// In-memory repository for tests.

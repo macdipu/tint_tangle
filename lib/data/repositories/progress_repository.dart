@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tint_tangle/data/persistence/blob_store.dart';
 
 /// Saved player progress: best stars per level.
 abstract interface class ProgressRepository {
@@ -7,24 +8,40 @@ abstract interface class ProgressRepository {
 }
 
 class PrefsProgressRepository implements ProgressRepository {
-  PrefsProgressRepository(this._prefs);
+  PrefsProgressRepository(this._store);
 
-  static const _key = 'stars_v1';
+  final BlobStore _store;
 
-  final SharedPreferences _prefs;
+  /// `{levels: {"1": 3, ...}}`; imported once from the old `stars_v1` list.
+  static const spec = BlobSpec(
+    key: 'progress',
+    version: 1,
+    importLegacy: _importLegacy,
+  );
 
-  @override
-  Future<Map<int, int>> loadStars() async {
-    final raw = _prefs.getStringList(_key) ?? const [];
-    final result = <int, int>{};
+  static Map<String, Object?>? _importLegacy(SharedPreferences prefs) {
+    final raw = prefs.getStringList('stars_v1');
+    if (raw == null) return null;
+    final levels = <String, int>{};
     for (final item in raw) {
       final parts = item.split(':');
       if (parts.length != 2) continue;
       final level = int.tryParse(parts[0]);
       final stars = int.tryParse(parts[1]);
-      if (level != null && stars != null) result[level] = stars;
+      if (level != null && stars != null) levels['$level'] = stars;
     }
-    return result;
+    return {'levels': levels};
+  }
+
+  @override
+  Future<Map<int, int>> loadStars() async {
+    final levels = _store.read(spec)?['levels'];
+    if (levels is! Map) return {};
+    return {
+      for (final e in levels.entries)
+        if (int.tryParse('${e.key}') case final level?)
+          if (e.value case final int stars) level: stars,
+    };
   }
 
   @override
@@ -32,9 +49,9 @@ class PrefsProgressRepository implements ProgressRepository {
     final current = await loadStars();
     if ((current[level] ?? 0) >= stars) return;
     current[level] = stars;
-    await _prefs.setStringList(_key, [
-      for (final e in current.entries) '${e.key}:${e.value}',
-    ]);
+    await _store.write(spec, {
+      'levels': {for (final e in current.entries) '${e.key}': e.value},
+    });
   }
 }
 

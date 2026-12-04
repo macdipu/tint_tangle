@@ -10,6 +10,9 @@ abstract final class AnalyticsEvents {
   static const rewardedAd = 'rewarded_ad';
   static const shopPurchase = 'shop_purchase';
   static const dailyChallengeComplete = 'daily_challenge_complete';
+
+  /// A save blob was unreadable and the previous copy (or nothing) was used.
+  static const saveRecovered = 'save_recovered';
 }
 
 /// Product analytics behind an interface. Firebase Analytics plugs in here

@@ -35,11 +35,6 @@ Future<void> main() async {
   };
   await EconomyConfig.load();
   final prefs = await SharedPreferences.getInstance();
-  final blobs = BlobStore(prefs);
-  // Loaded before the first frame so coins, items and Calm Hour are right
-  // from the start (Calm Hour is read synchronously by the ad policy).
-  final ledger = Ledger(PrefsEconomyRepository(blobs));
-  await ledger.load();
   // Rewarded ads only exist on Android for now. Starting them must never
   // block or break launch, so init runs in the background.
   final ads = !kIsWeb && Platform.isAndroid
@@ -52,16 +47,29 @@ Future<void> main() async {
   const analytics = analyticsOn
       ? DebugAnalyticsService()
       : NoAnalyticsService();
+  final blobs = BlobStore(
+    prefs,
+    onRecovery: (key, how) => unawaited(
+      analytics.log(AnalyticsEvents.saveRecovered, {
+        'key': key,
+        'how': how.name,
+      }),
+    ),
+  );
+  // Loaded before the first frame so coins, items and Calm Hour are right
+  // from the start (Calm Hour is read synchronously by the ad policy).
+  final ledger = Ledger(PrefsEconomyRepository(blobs));
+  await ledger.load();
   runApp(
     TintTangleApp(
       levels: PackLevelRepository(),
-      progress: PrefsProgressRepository(prefs),
+      progress: PrefsProgressRepository(blobs),
       ledger: ledger,
-      daily: PrefsDailyRepository(prefs),
+      daily: PrefsDailyRepository(blobs),
       ads: ads,
       interstitials: InterstitialPolicy(store: LedgerCalmStore(ledger)),
       analytics: analytics,
-      settings: PrefsSettingsRepository(prefs),
+      settings: PrefsSettingsRepository(blobs),
       tips: PrefsTipsRepository(prefs),
       attempts: PrefsAttemptRepository(prefs),
       appInfo: await AppInfo.load(),

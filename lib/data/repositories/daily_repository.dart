@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tint_tangle/data/persistence/blob_store.dart';
 
 /// Persisted daily-feature progress.
 class DailySave extends Equatable {
@@ -66,31 +67,57 @@ abstract interface class DailyRepository {
 }
 
 class PrefsDailyRepository implements DailyRepository {
-  PrefsDailyRepository(this._prefs);
+  PrefsDailyRepository(this._store);
 
-  final SharedPreferences _prefs;
+  final BlobStore _store;
 
-  @override
-  Future<DailySave> load() async => DailySave(
-    lastClaimKey: _prefs.getInt('daily_claim_key') ?? 0,
-    claimCount: _prefs.getInt('daily_claim_count') ?? 0,
-    lastChallengeKey: _prefs.getInt('daily_challenge_key') ?? 0,
-    challengeStreak: _prefs.getInt('daily_challenge_streak') ?? 0,
-    lastBonusKey: _prefs.getInt('daily_bonus_key') ?? 0,
-    bonusCount: _prefs.getInt('daily_bonus_count') ?? 0,
-    lastPopupKey: _prefs.getInt('daily_popup_key') ?? 0,
+  /// Blob field name to old prefs key, for the one-time import.
+  static const _legacy = {
+    'lastClaimKey': 'daily_claim_key',
+    'claimCount': 'daily_claim_count',
+    'lastChallengeKey': 'daily_challenge_key',
+    'challengeStreak': 'daily_challenge_streak',
+    'lastBonusKey': 'daily_bonus_key',
+    'bonusCount': 'daily_bonus_count',
+    'lastPopupKey': 'daily_popup_key',
+  };
+
+  static const spec = BlobSpec(
+    key: 'daily',
+    version: 1,
+    importLegacy: _importLegacy,
   );
 
-  @override
-  Future<void> save(DailySave save) async {
-    await _prefs.setInt('daily_claim_key', save.lastClaimKey);
-    await _prefs.setInt('daily_claim_count', save.claimCount);
-    await _prefs.setInt('daily_challenge_key', save.lastChallengeKey);
-    await _prefs.setInt('daily_challenge_streak', save.challengeStreak);
-    await _prefs.setInt('daily_bonus_key', save.lastBonusKey);
-    await _prefs.setInt('daily_bonus_count', save.bonusCount);
-    await _prefs.setInt('daily_popup_key', save.lastPopupKey);
+  static Map<String, Object?>? _importLegacy(SharedPreferences prefs) {
+    if (!_legacy.values.any(prefs.containsKey)) return null;
+    return {for (final e in _legacy.entries) e.key: prefs.getInt(e.value) ?? 0};
   }
+
+  @override
+  Future<DailySave> load() async {
+    final b = _store.read(spec) ?? const {};
+    int read(String k) => b[k] is int ? b[k]! as int : 0;
+    return DailySave(
+      lastClaimKey: read('lastClaimKey'),
+      claimCount: read('claimCount'),
+      lastChallengeKey: read('lastChallengeKey'),
+      challengeStreak: read('challengeStreak'),
+      lastBonusKey: read('lastBonusKey'),
+      bonusCount: read('bonusCount'),
+      lastPopupKey: read('lastPopupKey'),
+    );
+  }
+
+  @override
+  Future<void> save(DailySave save) => _store.write(spec, {
+    'lastClaimKey': save.lastClaimKey,
+    'claimCount': save.claimCount,
+    'lastChallengeKey': save.lastChallengeKey,
+    'challengeStreak': save.challengeStreak,
+    'lastBonusKey': save.lastBonusKey,
+    'bonusCount': save.bonusCount,
+    'lastPopupKey': save.lastPopupKey,
+  });
 }
 
 /// In-memory repository for tests.

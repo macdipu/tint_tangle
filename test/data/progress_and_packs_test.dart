@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tint_engine/tint_engine.dart';
+import 'package:tint_tangle/data/persistence/blob_store.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
@@ -45,7 +46,7 @@ void main() {
     test('round-trips stars and never lowers them', () async {
       SharedPreferences.setMockInitialValues({});
       final repo = PrefsProgressRepository(
-        await SharedPreferences.getInstance(),
+        BlobStore(await SharedPreferences.getInstance()),
       );
       await repo.saveStars(1, 2);
       await repo.saveStars(2, 3);

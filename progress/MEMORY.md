@@ -41,3 +41,5 @@ Facts and decisions every agent must know. Newest decisions at the top of each s
 - Use `bash scripts/dart.sh` (fvm Dart) for `packages/tint_engine` and `tool/` scripts.
 - Privacy policy URL is a dart-define (`PRIVACY_POLICY_URL` in config/*.json). Empty in dev, so Settings hides the link; release builds require it.
 - From PowerShell, `bash` is WSL bash and fails on fvm scripts (`$'\r': command not found`). Run scripts from Git Bash.
+
+- 2026-12-04: M12 P0 persistence: every domain is a versioned JSON blob via `BlobStore` (keys `economy`, `progress`, `daily`, `settings`; `<key>_prev` is the last good copy; `device_id` pref). Old prefs keys are imported once and left in place. All coin changes go through `Ledger` with a `LedgerReason` code; purchases are one write. Economy numbers live in `assets/config/economy.json` (EconomyConfig, test keeps it equal to the defaults). Catalog ids are prefixed (`bg.forest`); the old shop's short ids (`forest`) are mapped in CosmeticsCubit until P2.
