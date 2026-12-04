@@ -234,7 +234,12 @@ class PedestalComponent extends PositionComponent {
 
 /// The falling liquid between a pouring bottle and its target.
 class StreamComponent extends Component {
-  StreamComponent() : super(priority: 40);
+  StreamComponent({this.reduceMotion = _never}) : super(priority: 40);
+
+  static bool _never() => false;
+
+  /// Read every frame; no splash when motion is reduced.
+  final bool Function() reduceMotion;
 
   double fromX = 0;
   double fromY = 0;
@@ -243,11 +248,33 @@ class StreamComponent extends Component {
   double opacity = 0;
   Color color = const Color(0xFFFFFFFF);
 
+  /// Droplets drawn in the last frame (for tests).
+  int dropsDrawn = 0;
+
+  /// Splash droplets: each leaves the landing point on its own arc and
+  /// loops every [_dropPeriod] seconds, offset by its phase.
+  static const _dropPeriod = 0.42;
+  static const _dropDx = [-1.6, -0.9, 0.8, 1.5, -0.3, 0.4];
+  static const _dropUp = [2.2, 3.0, 2.8, 2.0, 3.6, 3.3];
+  static const _dropPhase = [0.0, 0.55, 0.2, 0.75, 0.4, 0.9];
+
+  double _time = 0;
+
   final Paint _body = Paint()..strokeCap = StrokeCap.round;
   final Paint _shine = Paint()..strokeCap = StrokeCap.round;
+  final Paint _drop = Paint();
+  Color? _dropFor;
+  Color _dropColor = const Color(0xFFFFFFFF);
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (opacity > 0.01) _time += dt;
+  }
 
   @override
   void render(Canvas canvas) {
+    dropsDrawn = 0;
     if (opacity <= 0.01 || toY <= fromY) return;
     _body
       ..color = color.withValues(alpha: opacity)
@@ -262,5 +289,20 @@ class StreamComponent extends Component {
         Offset(fromX - width * 0.18, toY),
         _shine,
       );
+    if (reduceMotion()) return;
+    if (color != _dropFor) {
+      _dropFor = color;
+      // Lighter than the liquid, or drops vanish against the same colour.
+      _dropColor = Color.lerp(color, const Color(0xFFFFFFFF), 0.45)!;
+    }
+    // Small droplets hop out where the stream hits the surface.
+    for (var i = 0; i < _dropDx.length; i++) {
+      final k = (_time / _dropPeriod + _dropPhase[i]) % 1.0;
+      final x = fromX + _dropDx[i] * width * k * 4;
+      final y = toY - _dropUp[i] * width * 9 * k * (1 - k);
+      _drop.color = _dropColor.withValues(alpha: opacity * (1 - k));
+      canvas.drawCircle(Offset(x, y), width * 0.7 * (1 - 0.4 * k), _drop);
+      dropsDrawn++;
+    }
   }
 }

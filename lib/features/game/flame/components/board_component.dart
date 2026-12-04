@@ -40,7 +40,9 @@ class BoardComponent extends PositionComponent
   final SymbolRenderer _symbols = SymbolRenderer();
   final List<BottleComponent> _bottles = [];
   final List<PedestalComponent> _pedestals = [];
-  final StreamComponent _stream = StreamComponent();
+  late final StreamComponent _stream = StreamComponent(
+    reduceMotion: () => game.reduceMotion,
+  );
 
   int _lastInvalidTick = 0;
   int? _lastSelected;

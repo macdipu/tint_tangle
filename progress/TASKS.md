@@ -124,7 +124,7 @@ Correctness (P1):
 - [x] Win sequence: confetti shower (kit ConfettiBurst over the win panel, off with reduce motion, golden), corks on finished bottles; stars, coin fly, milestone bar (DONE 2026-12-04, verified on device)
 - [x] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4) (DONE 2026-12-04 in M9a G2)
 - [ ] Distinct background scenes (shop preview + confirm and Calm Hour card style DONE 2026-12-04 in M9a G2)
-- [ ] Pour polish: tilted bottle keeps its volume (TiltedLiquid: levels by bisection on the inside-of-glass polygon, shading stays on the glass, symbols ride along; DONE 2026-12-04, render-checked mid-pour). Left: droplets, glug pitch; build on M12 P1 JarSpec/PourStyle
+- [ ] Pour polish: tilted bottle keeps its volume (TiltedLiquid: levels by bisection on the inside-of-glass polygon, shading stays on the glass, symbols ride along; DONE 2026-12-04, render-checked mid-pour). Splash droplets where the stream lands (off with reduce motion) DONE 2026-12-04. Left: glug pitch (needs listening); build on M12 P1 JarSpec/PourStyle
 - [ ] Undo pack 40 + helper inventory (from M5)
 - [ ] Analytics coverage (funnel, ads, coins); persistence schema version + safe reads
 - [ ] GamePage split into a session cubit + widget tests; strings to ARB + Semantics

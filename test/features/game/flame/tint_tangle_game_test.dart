@@ -8,6 +8,7 @@ import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/components/board_component.dart';
+import 'package:tint_tangle/features/game/flame/components/bottle_component.dart';
 import 'package:tint_tangle/features/game/flame/components/hint_arrow_component.dart';
 import 'package:tint_tangle/features/game/flame/components/tutorial_hand_component.dart';
 import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
@@ -172,6 +173,26 @@ void main() {
       game.bloc.add(BottleTapped(hint.from));
       await _settle(game, seconds: 0.5);
       expect(arrow.opacity, lessThan(0.05));
+    },
+  );
+
+  testWithGame<TintTangleGame>(
+    'the stream splashes droplets mid-pour',
+    () => _game(_tutorialBloc(1), tutorialHand: false),
+    (game) async {
+      await _settle(game);
+      final stream = game.descendants().whereType<StreamComponent>().single;
+      final move = const Solver().hint(game.bloc.state.board)!;
+      game.bloc
+        ..add(BottleTapped(move.from))
+        ..add(BottleTapped(move.to));
+      await _settle(
+        game,
+        seconds: PourTimeline.approachDuration + PourTimeline.flowDuration / 2,
+      );
+      _render(game);
+      expect(stream.opacity, greaterThan(0.5));
+      expect(stream.dropsDrawn, greaterThan(0));
     },
   );
 
