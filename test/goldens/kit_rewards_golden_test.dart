@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/ui_kit/rewards/coin_counter.dart';
+import 'package:tint_tangle/ui_kit/rewards/confetti_burst.dart';
 import 'package:tint_tangle/ui_kit/rewards/game_loader.dart';
 import 'package:tint_tangle/ui_kit/rewards/reward_burst.dart';
 import 'package:tint_tangle/ui_kit/rewards/reward_kind.dart';
@@ -102,6 +103,26 @@ void main() {
       const GameLoader(tip: 'Tip: an empty flask is your best friend.'),
       size: const Size(300, 220),
     );
+  });
+
+  testWidgets('confetti mid-fall', (tester) async {
+    const size = Size(300, 400);
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      RepaintBoundary(
+        child: ColoredBox(
+          color: GameColors.background,
+          child: rewardsHarness(child: const ConfettiBurst()),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 900));
+    await expectLater(
+      find.byType(RepaintBoundary).first,
+      matchesGoldenFile('kit_rewards_confetti.png'),
+    );
+    await tester.pump(ConfettiBurst.duration);
   });
 
   testWidgets('reward burst mid-flight', (tester) async {

@@ -121,7 +121,7 @@ Correctness (P1):
 ## M10: Polish (P2)
 **TODO**
 - [x] Hint arrow + bounce: gold arc arrow from source mouth into target mouth, bobbing (still with reduce motion), kept under the HUD (DONE 2026-12-04, verified on device); gold pulsing glow + outline; board layout now uses the measured HUD and helper bar edges (DONE 2026-12-04, fixes overlap on small phones)
-- [ ] Win sequence: corks, confetti left (stars, coin fly, next-milestone bar DONE 2026-12-04 in M9a G2)
+- [x] Win sequence: confetti shower (kit ConfettiBurst over the win panel, off with reduce motion, golden), corks on finished bottles; stars, coin fly, milestone bar (DONE 2026-12-04, verified on device)
 - [x] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4) (DONE 2026-12-04 in M9a G2)
 - [ ] Distinct background scenes (shop preview + confirm and Calm Hour card style DONE 2026-12-04 in M9a G2)
 - [ ] Pour polish: tilted surface, droplets, glug pitch (from M3); build on M12 P1 JarSpec/PourStyle

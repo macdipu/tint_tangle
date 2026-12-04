@@ -114,8 +114,12 @@ class GameOverlay extends StatelessWidget {
         }
         // The scrim is opaque to taps, so the board cannot be played under
         // the panel.
-        return SizedBox.expand(
-          child: ColoredBox(color: GameColors.scrim, child: content),
+        final scrim = ColoredBox(color: GameColors.scrim, child: content);
+        if (s.status != LevelStatus.won) return SizedBox.expand(child: scrim);
+        // Confetti falls over the win panel; it never takes taps.
+        return Stack(
+          fit: StackFit.expand,
+          children: [scrim, const ConfettiBurst()],
         );
       },
     );

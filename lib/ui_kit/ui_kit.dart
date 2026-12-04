@@ -14,6 +14,7 @@ export 'feedback/game_feedback_scope.dart';
 export 'motion/game_motion.dart';
 export 'navigation/game_route.dart';
 export 'rewards/coin_counter.dart';
+export 'rewards/confetti_burst.dart';
 export 'rewards/game_loader.dart';
 export 'rewards/reward_burst.dart';
 export 'rewards/reward_counter.dart';
