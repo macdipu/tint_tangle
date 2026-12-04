@@ -34,6 +34,11 @@ class SettingsPage extends StatelessWidget {
                           onChanged: (on) => cubit.setSound(on: on),
                         ),
                         GameToggleRow(
+                          label: 'Music',
+                          value: settings.musicOn,
+                          onChanged: (on) => cubit.setMusic(on: on),
+                        ),
+                        GameToggleRow(
                           label: 'Vibration',
                           value: settings.vibrationOn,
                           onChanged: (on) => cubit.setVibration(on: on),
@@ -42,6 +47,11 @@ class SettingsPage extends StatelessWidget {
                           label: 'Reduce motion',
                           value: settings.reduceMotion,
                           onChanged: (on) => cubit.setReduceMotion(on: on),
+                        ),
+                        GameToggleRow(
+                          label: 'Colour-blind symbols',
+                          value: settings.colourBlind,
+                          onChanged: (on) => cubit.setColourBlind(on: on),
                         ),
                       ],
                     );

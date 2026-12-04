@@ -4,7 +4,8 @@ import 'package:tint_tangle/features/settings/cubit/settings_state.dart';
 
 export 'settings_state.dart';
 
-/// Sound, vibration and reduce motion, saved as soon as they change.
+/// Player settings (sound, music, vibration, reduce motion, colour-blind
+/// symbols), saved as soon as they change.
 class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._repo)
     : super(
@@ -12,6 +13,8 @@ class SettingsCubit extends Cubit<SettingsState> {
           soundOn: _repo.soundOn,
           vibrationOn: _repo.vibrationOn,
           reduceMotion: _repo.reduceMotion,
+          musicOn: _repo.musicOn,
+          colourBlind: _repo.colourBlind,
         ),
       );
 
@@ -30,5 +33,15 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> setReduceMotion({required bool on}) async {
     emit(state.copyWith(reduceMotion: on));
     await _repo.saveReduceMotion(value: on);
+  }
+
+  Future<void> setMusic({required bool on}) async {
+    emit(state.copyWith(musicOn: on));
+    await _repo.saveMusicOn(value: on);
+  }
+
+  Future<void> setColourBlind({required bool on}) async {
+    emit(state.copyWith(colourBlind: on));
+    await _repo.saveColourBlind(value: on);
   }
 }

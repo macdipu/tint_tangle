@@ -69,7 +69,9 @@ void main() {
 
     expect(find.byType(GameScreen), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.byType(GameToggleRow), findsNWidgets(3));
+    expect(find.byType(GameToggleRow), findsNWidgets(5));
+    expect(find.text('Music'), findsOneWidget);
+    expect(find.text('Colour-blind symbols'), findsOneWidget);
     expect(find.text('Sound'), findsOneWidget);
     expect(find.text('Vibration'), findsOneWidget);
     expect(find.text('Reduce motion'), findsOneWidget);
