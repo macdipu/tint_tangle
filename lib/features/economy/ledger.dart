@@ -102,6 +102,9 @@ class Ledger extends ChangeNotifier {
   Future<void> equip(String slot, String itemId) =>
       _commit(_save.copyWith(equipped: {..._save.equipped, slot: itemId}));
 
+  /// Unequips every slot, so each falls back to its free default.
+  Future<void> resetLook() => _commit(_save.copyWith(equipped: const {}));
+
   int? entitlementUntil(String entitlement) => _save.entitlements[entitlement];
 
   Future<void> setEntitlement(String entitlement, int untilMillis) => _commit(

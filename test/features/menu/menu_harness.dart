@@ -14,7 +14,7 @@ import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_daily_cards.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
-import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
+import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
@@ -44,7 +44,7 @@ class MenuHarness {
   late final ledger = Ledger(economyRepo);
   late final economy = EconomyCubit(ledger);
   late final daily = DailyCubit(dailyRepo, clock: () => now);
-  late final cosmetics = CosmeticsCubit(ledger);
+  late final look = LookCubit(ledger);
   late final settings = SettingsCubit(FakeSettingsRepository());
 
   /// Marks levels 1..[count] as cleared with [stars] each.
@@ -100,7 +100,7 @@ class MenuHarness {
             BlocProvider.value(value: progress),
             BlocProvider.value(value: economy),
             BlocProvider.value(value: daily),
-            BlocProvider.value(value: cosmetics),
+            BlocProvider.value(value: look),
             BlocProvider.value(value: settings),
           ],
           child: GameFeedbackScope(

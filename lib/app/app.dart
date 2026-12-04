@@ -15,7 +15,8 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
-import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
+import 'package:tint_tangle/features/store/catalog/catalog.dart';
+import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -38,6 +39,7 @@ class TintTangleApp extends StatelessWidget {
     required this.levels,
     required this.progress,
     required this.ledger,
+    required this.catalog,
     required this.daily,
     required this.ads,
     required this.interstitials,
@@ -56,6 +58,9 @@ class TintTangleApp extends StatelessWidget {
 
   /// Coins, items and passes; loaded before the app starts.
   final Ledger ledger;
+
+  /// Everything the Store sells (assets/catalog/catalog.json).
+  final Catalog catalog;
   final DailyRepository daily;
   final AdsService ads;
   final InterstitialPolicy interstitials;
@@ -80,6 +85,7 @@ class TintTangleApp extends StatelessWidget {
         RepositoryProvider<TipsRepository>.value(value: tips),
         RepositoryProvider<AttemptRepository>.value(value: attempts),
         RepositoryProvider<AppInfo>.value(value: appInfo),
+        RepositoryProvider<Catalog>.value(value: catalog),
         RepositoryProvider<LinkService>.value(value: links),
       ],
       child: MultiBlocProvider(
@@ -100,7 +106,7 @@ class TintTangleApp extends StatelessWidget {
             },
           ),
           BlocProvider(create: (_) => EconomyCubit(ledger)),
-          BlocProvider(create: (_) => CosmeticsCubit(ledger)),
+          BlocProvider(create: (_) => LookCubit(ledger)),
         ],
         child: MaterialApp.router(
           title: 'Tint Tangle',

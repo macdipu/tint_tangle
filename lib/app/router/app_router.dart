@@ -4,7 +4,7 @@ import 'package:tint_tangle/features/game/view/game_page.dart';
 import 'package:tint_tangle/features/level_select/view/level_select_page.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
 import 'package:tint_tangle/features/settings/view/settings_page.dart';
-import 'package:tint_tangle/features/shop/view/shop_page.dart';
+import 'package:tint_tangle/features/store/view/store_page.dart';
 import 'package:tint_tangle/ui_kit/gallery/kit_gallery_page.dart';
 import 'package:tint_tangle/ui_kit/navigation/game_route.dart';
 
@@ -31,7 +31,7 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: 'shop',
-          pageBuilder: (context, state) => gamePage(state, const ShopPage()),
+          pageBuilder: (context, state) => gamePage(state, const StorePage()),
         ),
         GoRoute(
           path: 'levels',

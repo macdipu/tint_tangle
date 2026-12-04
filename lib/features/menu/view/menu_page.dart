@@ -6,8 +6,7 @@ import 'package:tint_tangle/features/menu/widgets/menu_daily_cards.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_play_stage.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_side_buttons.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_top_bar.dart';
-import 'package:tint_tangle/features/shop/cosmetics.dart';
-import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
+import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Home: the alchemy lab. Gauges along the top, the Play button bobbing on
@@ -21,8 +20,8 @@ class MenuPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = context.select<CosmeticsCubit, String>(
-      (c) => Cosmetics.backgroundById(c.state.background).asset,
+    final background = context.select<LookCubit, String>(
+      (c) => 'assets/images/${c.state.backgroundKey}',
     );
     return ColoredBox(
       color: GameColors.background,

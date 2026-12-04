@@ -3,16 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
+import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/economy/ledger_calm_store.dart';
-import 'package:tint_tangle/features/shop/cosmetics.dart';
-import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
-import 'package:tint_tangle/features/shop/view/shop_page.dart';
-import 'package:tint_tangle/features/shop/widgets/background_card.dart';
+import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/store/catalog/catalog.dart';
+import 'package:tint_tangle/features/store/view/store_page.dart';
+import 'package:tint_tangle/features/store/widgets/look_preview.dart';
+import 'package:tint_tangle/features/store/widgets/store_item_card.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -20,16 +22,18 @@ import 'package:tint_tangle/services/audio/audio_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
+import '../../helpers/test_catalog.dart';
+
 void main() {
+  late Ledger ledger;
   late EconomyCubit economy;
-  late CosmeticsCubit cosmetics;
   late DailyCubit daily;
+  late ProgressCubit progress;
   late FakeAdsService ads;
   late FakeAnalyticsService analytics;
   late InterstitialPolicy policy;
 
-  final forest = Cosmetics.backgroundById('forest');
-  final sunset = Cosmetics.backgroundById('sunset');
+  const confirm = 'Add this to your lab? It is equipped right away.';
 
   Future<void> pump(
     WidgetTester tester, {
@@ -40,19 +44,20 @@ void main() {
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
 
-    final ledger = Ledger(FakeEconomyRepository(coins));
+    ledger = Ledger(FakeEconomyRepository(coins));
     economy = EconomyCubit(ledger);
-    cosmetics = CosmeticsCubit(ledger);
     daily = DailyCubit(FakeDailyRepository());
+    progress = ProgressCubit(FakeProgressRepository());
     ads = FakeAdsService(ready: adReady);
     analytics = FakeAnalyticsService();
     policy = InterstitialPolicy(store: LedgerCalmStore(ledger));
     addTearDown(economy.close);
-    addTearDown(cosmetics.close);
     addTearDown(daily.close);
+    addTearDown(progress.close);
     await tester.runAsync(() async {
       await economy.load();
       await daily.load();
+      await progress.load();
     });
 
     final sounds = RewardSounds(audio: NoopAudioService(), soundOn: () => true);
@@ -62,12 +67,13 @@ void main() {
           RepositoryProvider<AdsService>.value(value: ads),
           RepositoryProvider<AnalyticsService>.value(value: analytics),
           RepositoryProvider<InterstitialPolicy>.value(value: policy),
+          RepositoryProvider<Catalog>.value(value: testCatalog()),
         ],
         child: MultiBlocProvider(
           providers: [
             BlocProvider.value(value: economy),
-            BlocProvider.value(value: cosmetics),
             BlocProvider.value(value: daily),
+            BlocProvider.value(value: progress),
           ],
           child: RewardSoundsScope(
             sounds: sounds,
@@ -79,7 +85,7 @@ void main() {
                 vibrationOn: () => true,
               ),
               child: MaterialApp(
-                home: const ShopPage(),
+                home: const StorePage(),
                 builder: (context, child) => GameToastHost(child: child!),
               ),
             ),
@@ -97,33 +103,41 @@ void main() {
   }
 
   Future<void> tapCard(WidgetTester tester, String name) async {
-    final card = find.text(name);
+    final card = find.ancestor(
+      of: find.text(name),
+      matching: find.byType(StoreItemCard),
+    );
     await tester.scrollUntilVisible(
       card,
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    // Bring the whole card in, not just the first pixels of its name.
-    await tester.ensureVisible(
-      find.ancestor(of: card, matching: find.byType(BackgroundCard)),
-    );
+    await tester.ensureVisible(card);
     await tester.pumpAndSettle();
     await tester.tap(card);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the store with coins, Calm Hour and backgrounds', (
+  Future<void> openHelpers(WidgetTester tester) async {
+    await tester.tap(find.text('Helpers'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows tabs from the catalog, preview and backgrounds', (
     tester,
   ) async {
     await pump(tester);
 
     expect(find.text('Store'), findsOneWidget);
     expect(find.byType(CoinCounter), findsOneWidget);
-    expect(find.text('Calm Hour'), findsOneWidget);
+    expect(find.text('Backgrounds'), findsOneWidget);
+    expect(find.text('Helpers'), findsOneWidget);
+    expect(find.text('Your look'), findsOneWidget);
+    expect(find.byType(LookPreview), findsOneWidget);
     expect(find.text('+${DailyRules.bonusAdCoins}'), findsOneWidget);
-    expect(find.byType(AdBadge), findsOneWidget);
-    expect(find.byType(BackgroundCard), findsNWidgets(4));
+    expect(find.byType(StoreItemCard), findsNWidgets(4));
     expect(find.text('Equipped'), findsOneWidget);
+    expect(find.text('Reset look'), findsNothing);
   });
 
   testWidgets('no bonus button when no ad is ready', (tester) async {
@@ -131,52 +145,78 @@ void main() {
     expect(find.text('+${DailyRules.bonusAdCoins}'), findsNothing);
   });
 
-  testWidgets('buying asks first and spends only after Buy', (tester) async {
+  testWidgets('buying asks first, then spends, owns and equips', (
+    tester,
+  ) async {
     await pump(tester);
 
-    await tapCard(tester, forest.name);
-    expect(find.text('Hang this backdrop in your lab?'), findsOneWidget);
+    await tapCard(tester, 'Enchanted Forest');
+    expect(find.text(confirm), findsOneWidget);
+    expect(find.text('Trying on'), findsOneWidget);
 
     // Closing the popup buys nothing.
     await tester.tapAt(const Offset(8, 8));
     await tester.pumpAndSettle();
     expect(economy.state, 1000);
-    expect(cosmetics.state.ownedBackgrounds, isNot(contains(forest.id)));
+    expect(ledger.save.owned, isNot(contains('bg.forest')));
 
-    await tapCard(tester, forest.name);
+    await tapCard(tester, 'Enchanted Forest');
     await tester.tap(find.text('Buy'));
     await tester.pumpAndSettle();
-    expect(economy.state, 1000 - forest.price);
-    expect(cosmetics.state.ownedBackgrounds, contains(forest.id));
-    expect(cosmetics.state.background, forest.id);
+    expect(economy.state, 500);
+    expect(ledger.save.owned, contains('bg.forest'));
+    expect(ledger.save.equipped['background'], 'bg.forest');
+    expect(find.text('Your look'), findsOneWidget);
     await settle(tester);
   });
 
-  testWidgets('an unaffordable item shows a toast and no popup', (
+  testWidgets('an unaffordable item previews with a toast, no popup', (
     tester,
   ) async {
     await pump(tester);
 
-    await tapCard(tester, sunset.name);
-    expect(find.text('Hang this backdrop in your lab?'), findsNothing);
+    await tapCard(tester, 'Sunset Cellar');
+    expect(find.text(confirm), findsNothing);
     expect(find.text('Not enough coins'), findsOneWidget);
+    expect(find.text('Trying on'), findsOneWidget);
     expect(economy.state, 1000);
     await settle(tester);
   });
 
-  testWidgets('an owned item equips on tap', (tester) async {
+  testWidgets('an owned item equips on tap and reset goes back to default', (
+    tester,
+  ) async {
     await pump(tester);
-    await tester.runAsync(() => cosmetics.buy(forest));
+    await tester.runAsync(
+      () => ledger.buyItem('bg.forest', price: 500, equipSlot: 'background'),
+    );
     await tester.pumpAndSettle();
-    expect(cosmetics.state.background, forest.id);
 
     await tapCard(tester, 'Alchemy Lab');
-    expect(cosmetics.state.background, Cosmetics.defaultBackgroundId);
+    expect(ledger.save.equipped['background'], 'bg.lab');
+
+    await tapCard(tester, 'Enchanted Forest');
+    expect(ledger.save.equipped['background'], 'bg.forest');
+
+    final reset = find.text('Reset look');
+    await tester.scrollUntilVisible(
+      reset,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(reset);
+    await tester.pumpAndSettle();
+    expect(ledger.save.equipped, isEmpty);
+    expect(ledger.save.owned, contains('bg.forest'));
     await settle(tester);
   });
 
-  testWidgets('Calm Hour starts after the confirm', (tester) async {
+  testWidgets('Calm Hour lives in Helpers and starts after the confirm', (
+    tester,
+  ) async {
     await pump(tester);
+    await openHelpers(tester);
+    expect(find.byType(StoreItemCard), findsNothing);
 
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
@@ -191,6 +231,7 @@ void main() {
 
   testWidgets('Calm Hour without coins shows a toast', (tester) async {
     await pump(tester, coins: 10);
+    await openHelpers(tester);
 
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();

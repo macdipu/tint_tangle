@@ -15,6 +15,8 @@ import 'package:tint_tangle/services/analytics/analytics_service.dart';
 import 'package:tint_tangle/services/audio/music_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
+import '../helpers/test_catalog.dart';
+
 /// Builds the whole app with fakes, so wiring at the root (blocs, kit
 /// scopes, toast host, router) is checked by at least one test.
 void main() {
@@ -28,6 +30,7 @@ void main() {
         levels: const RuntimeLevelRepository(),
         progress: FakeProgressRepository(),
         ledger: Ledger(FakeEconomyRepository()),
+        catalog: testCatalog(),
         daily: FakeDailyRepository(),
         ads: FakeAdsService(),
         interstitials: InterstitialPolicy(),

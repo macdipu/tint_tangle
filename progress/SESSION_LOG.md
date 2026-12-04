@@ -126,3 +126,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 18:13 · machine: chowdhury · branch: main@17cda79
 - **Summary:** M12 P1 Look pipeline: JarSpec, Look + LookResolver, styles wired through renderers/bottle/stream/board/game; pixel-identical, emulator-checked
 - **Next:** M12 P2 Store UI (catalog tabs, preview, buy+equip, remove old shop); P0b cloud save waits on owner PGS setup
+
+### 2026-12-04 18:26 · machine: chowdhury · branch: main@27f39cc
+- **Summary:** M12 P2 Store UI: catalog tabs, itemState, live look preview, atomic buy+equip, reset look, LookCubit; old shop removed; verified on device
+- **Next:** M12 P3 vertical slice (one new item per slot via asset_gen + JarSpec json); P0b cloud save waits on owner PGS setup

@@ -4,7 +4,7 @@ import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/economy_save.dart';
 import 'package:tint_tangle/features/economy/ledger_reason.dart';
-import 'package:tint_tangle/features/shop/widgets/buy_confirm_popup.dart';
+import 'package:tint_tangle/features/store/widgets/buy_confirm_popup.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 

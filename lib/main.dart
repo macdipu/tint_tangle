@@ -18,6 +18,7 @@ import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/economy/economy_config.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/economy/ledger_calm_store.dart';
+import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
@@ -65,6 +66,7 @@ Future<void> main() async {
       levels: PackLevelRepository(),
       progress: PrefsProgressRepository(blobs),
       ledger: ledger,
+      catalog: await Catalog.load(),
       daily: PrefsDailyRepository(blobs),
       ads: ads,
       interstitials: InterstitialPolicy(store: LedgerCalmStore(ledger)),

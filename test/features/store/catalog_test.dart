@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/features/economy/economy_config.dart';
-import 'package:tint_tangle/features/shop/cosmetics.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/catalog/catalog_validator.dart';
+import 'package:tint_tangle/features/store/store_strings.dart';
 
 Catalog _bundled() => Catalog.fromJson(
   jsonDecode(File(Catalog.asset).readAsStringSync()) as Map<String, Object?>,
@@ -33,20 +33,22 @@ void main() {
       );
     });
 
-    test('backgrounds match the shop until the store reads the catalog', () {
-      // Old shop ids are the catalog ids without the "bg." prefix.
-      final shop = {for (final b in Cosmetics.backgrounds) 'bg.${b.id}': b};
+    test('sells the four backgrounds, lab free by default', () {
       final sold = catalog.forSale(CatalogSlot.background);
-      expect(sold.map((i) => i.id), shop.keys);
-      for (final item in sold) {
-        expect(
-          Catalog.coinPrice(item) ?? 0,
-          shop[item.id]!.price,
-          reason: item.id,
-        );
-        expect(item.assets['image'], shop[item.id]!.asset);
-      }
+      expect(sold.map((i) => i.id), [
+        'bg.lab',
+        'bg.forest',
+        'bg.ocean',
+        'bg.sunset',
+      ]);
+      expect(sold.map(Catalog.coinPrice), [null, 500, 1000, 1500]);
       expect(catalog.defaultFor(CatalogSlot.background)?.id, 'bg.lab');
+    });
+
+    test('every name has an English string', () {
+      for (final item in catalog.items) {
+        expect(StoreStrings.names, contains(item.name), reason: item.id);
+      }
     });
 
     test('Calm Hour is priced from EconomyConfig', () {
