@@ -118,3 +118,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 16:51 · machine: chowdhury · branch: main@3e1bfe9
 - **Summary:** M10: distinct background scenes (forest, ocean, sunset cellar) generated in asset_gen; verified in store + game
 - **Next:** M10: strings to ARB + Semantics; owner: store timing decision (M12)
+
+### 2026-12-04 17:29 · machine: chowdhury · branch: main@228c701
+- **Summary:** M12 P0 foundations done: backup off, EconomyConfig, catalog + validator, BlobStore, economy blob + Ledger (atomic purchases, reasons, Calm Hour entitlement), progress/daily/settings blobs; old saves import verified on device
+- **Next:** M12 P0b cloud save (needs owner: PGS + Saved Games + SHA-1s) or P1 Look pipeline (JarSpec, goldens identical)
