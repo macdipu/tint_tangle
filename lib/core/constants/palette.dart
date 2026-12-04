@@ -2,25 +2,28 @@ import 'dart:ui';
 
 /// Shared colors for runtime rendering and the offline asset generators.
 abstract final class TintPalette {
-  /// 12 liquid colors. Picked for distinct hue AND lightness so they stay
-  /// separable for color-blind players, who also get a symbol per color.
-  /// Neighbours that share a hue family (red/amber, sky/blue, green/teal,
-  /// blue/violet) differ by at least ~20 CIELAB L* so they also read apart
-  /// in greyscale; the palette test guards the distances. Order is fixed:
-  /// levels store colour ids.
+  /// 12 liquid colors, tuned by a search for the largest smallest gap: every
+  /// pair is at least ~29 CIEDE2000 apart (was ~20). Same-family pairs
+  /// (red/amber, sky/blue, green/teal, blue/violet) also differ by 18+ L* so
+  /// they read apart in greyscale; colour-blind players also get a symbol.
+  ///
+  /// Levels use ids 0..n-1, so the order matters most: early levels see the
+  /// most different colours first (the first two are ~63 apart, the first
+  /// four ~32). Changing a colour changes no level. The palette test guards
+  /// all of this.
   static const liquid = <Color>[
-    Color(0xFFD92B3A), // 0 crimson red (L* 48)
-    Color(0xFFFFA41C), // 1 amber (L* 75)
-    Color(0xFFFFE14D), // 2 yellow (L* 90)
-    Color(0xFF6BD65A), // 3 leaf green (L* 77)
-    Color(0xFF0F8F86), // 4 deep teal (L* 54)
-    Color(0xFF5CC8FF), // 5 sky (L* 77)
-    Color(0xFF2447D6), // 6 royal blue (L* 37)
-    Color(0xFFA469FF), // 7 violet (L* 57)
-    Color(0xFFE0309F), // 8 magenta (L* 52)
-    Color(0xFFFF9CC8), // 9 pink (L* 76)
-    Color(0xFF7E4A2A), // 10 brown (L* 37)
-    Color(0xFFD8DCE6), // 11 silver (L* 88)
+    Color(0xFFFA2624), // 0 red (L* 54)
+    Color(0xFFFFFC2E), // 1 lemon yellow (L* 96)
+    Color(0xFF0045B4), // 2 royal blue (L* 33)
+    Color(0xFF3BB961), // 3 green (L* 67)
+    Color(0xFFFFA8BF), // 4 pink (L* 78)
+    Color(0xFF0AB9FF), // 5 sky (L* 71)
+    Color(0xFF714310), // 6 brown (L* 33)
+    Color(0xFF9B82FF), // 7 violet (L* 62)
+    Color(0xFF137673), // 8 deep teal (L* 45)
+    Color(0xFFBE008C), // 9 magenta (L* 43)
+    Color(0xFFEEF4F0), // 10 silver (L* 96)
+    Color(0xFFFFA30E), // 11 amber (L* 74)
   ];
 
   /// Symbol names for color-blind mode, same order as [liquid].
