@@ -1,0 +1,166 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
+import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/features/game/cubit/game_session_state.dart';
+import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/services/ads/ads_service.dart';
+import 'package:tint_tangle/services/ads/interstitial_policy.dart';
+import 'package:tint_tangle/services/analytics/analytics_service.dart';
+
+export 'game_session_state.dart';
+
+/// Everything a level visit does outside the board: pays the win, offers
+/// the x2 and free-helper ads, decides whether an interstitial may show on
+/// the way to the next level, and logs analytics. The page only turns the
+/// results into toasts, sounds and navigation.
+class GameSessionCubit extends Cubit<GameSessionState> {
+  GameSessionCubit({
+    required this.level,
+    required this._economy,
+    required ProgressCubit progress,
+    required this._daily,
+    required this._ads,
+    required this._policy,
+    required this._analytics,
+    this.challengeDay,
+    this.onCoinsIncoming,
+  }) : _progress = progress,
+       super(
+         GameSessionState(firstClear: level > progress.state.nextLevel - 1),
+       );
+
+  /// Level number; 0 is the Daily Challenge.
+  final int level;
+
+  /// yyyymmdd of the Daily Challenge being played, when this is one, so a
+  /// finish after midnight still credits the puzzle that was played.
+  final int? challengeDay;
+
+  /// Called with won coins just before the balance grows, so the HUD
+  /// counter can hold them and count up as they fly in (see WinPanel).
+  final void Function(int coins)? onCoinsIncoming;
+
+  final EconomyCubit _economy;
+  final ProgressCubit _progress;
+  final DailyCubit _daily;
+  final AdsService _ads;
+  final InterstitialPolicy _policy;
+  final AnalyticsService _analytics;
+
+  bool get _isDaily => level == 0;
+
+  void _log(String name, Map<String, Object> params) =>
+      unawaited(_analytics.log(name, params));
+
+  /// Win payments may finish after the page has closed; the coins are paid
+  /// anyway, only the display is skipped.
+  void _emitIfOpen(GameSessionState s) {
+    if (!isClosed) emit(s);
+  }
+
+  void _incoming(int coins) {
+    if (!isClosed) onCoinsIncoming?.call(coins);
+  }
+
+  void started() => _log(AnalyticsEvents.levelStart, {'level': level});
+
+  void stuck(LevelPlayState s) => _log(AnalyticsEvents.levelStuck, {
+    'level': s.levelNumber,
+    'moves': s.moves,
+  });
+
+  void circling(LevelPlayState s) => _log(AnalyticsEvents.levelStuck, {
+    'level': s.levelNumber,
+    'moves': s.moves,
+    'reason': 'loop',
+  });
+
+  /// Logs a paid helper. Other outcomes need only feedback on screen.
+  void helperUsed(HelperResult result) {
+    final ad = result.outcome == HelperOutcome.paidAd;
+    if (!ad && result.outcome != HelperOutcome.paidCoins) return;
+    _log(AnalyticsEvents.helperUsed, {
+      'helper': result.kind == HelperKind.hint ? 'hint' : 'extra_bottle',
+      'source': ad ? 'ad' : 'coins',
+    });
+  }
+
+  /// Pays the win and records it.
+  Future<void> won(LevelPlayState s) async {
+    _log(AnalyticsEvents.levelComplete, {
+      'level': s.levelNumber,
+      'stars': s.stars,
+      'moves': s.moves,
+      'par': s.par,
+      'hints': s.hintsUsed,
+      'extra_bottles': s.extraBottlesUsed,
+      'undos': LevelBloc.maxUndos - s.undosLeft,
+      'restarts': s.restarts,
+    });
+    if (_isDaily) {
+      final coins = await _daily.completeChallenge(dayKey: challengeDay);
+      _incoming(coins);
+      _emitIfOpen(state.copyWith(reward: coins));
+      await _economy.earn(coins);
+      return;
+    }
+    final reward = CoinRules.levelReward(
+      s.levelNumber,
+      s.stars,
+      previousStars: _progress.state.stars[s.levelNumber] ?? 0,
+    );
+    _incoming(reward);
+    _emitIfOpen(state.copyWith(reward: reward));
+    // Coins first: if the app dies between the two writes, the stars are not
+    // saved either and a replay pays again, so nothing is lost.
+    await _economy.earn(reward);
+    await _progress.levelCompleted(s.levelNumber, s.stars);
+  }
+
+  /// Optional rewarded ad: pays the win's coins a second time.
+  Future<void> watchDouble() async {
+    if (!state.canDouble) return;
+    emit(state.copyWith(doubling: true));
+    try {
+      if (!await _ads.showRewarded(AdPlacement.doubleReward)) return;
+      _policy.rewardedShown();
+      _log(AnalyticsEvents.rewardedAd, {'placement': 'double_reward'});
+      final bonus = state.reward;
+      _incoming(bonus);
+      _emitIfOpen(state.copyWith(doubled: true, reward: bonus * 2));
+      await _economy.earn(bonus);
+    } finally {
+      _emitIfOpen(state.copyWith(doubling: false));
+    }
+  }
+
+  /// Whether the free-helper ad can be offered right now.
+  bool get freeHelperReady => _ads.isReady(AdPlacement.freeHelper);
+
+  /// Shows the free-helper ad. True only when it was watched to the end.
+  Future<bool> watchFreeHelper() async {
+    if (!await _ads.showRewarded(AdPlacement.freeHelper)) return false;
+    _policy.rewardedShown();
+    return true;
+  }
+
+  /// Leaves after a win: returns the route to go to, or null when already
+  /// leaving. A between-levels interstitial may show first, but only when
+  /// the policy allows it (never early, never mid-play, never on the Daily).
+  Future<String?> next({required int restarts}) async {
+    if (state.leaving) return null;
+    emit(state.copyWith(leaving: true));
+    if (_isDaily) return '/';
+    _policy.levelCompleted();
+    if (_policy.canShow(nextLevel: level + 1, restarts: restarts) &&
+        _ads.interstitialReady) {
+      await _ads.showInterstitial();
+      _policy.shown();
+    }
+    return '/play/${level + 1}';
+  }
+}

@@ -9,10 +9,10 @@ import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
-import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/attempt/level_attempt.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/features/game/cubit/game_session_cubit.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/features/game/widgets/attempt_keeper.dart';
 import 'package:tint_tangle/features/game/widgets/game_hud.dart';
@@ -128,24 +128,20 @@ class _LevelViewState extends State<_LevelView> {
     tutorialHand: true,
   );
 
-  @override
-  void initState() {
-    super.initState();
-    _firstClear =
-        context.read<LevelBloc>().state.levelNumber >
-        context.read<ProgressCubit>().state.nextLevel - 1;
-    unawaited(
-      context.read<AnalyticsService>().log(AnalyticsEvents.levelStart, {
-        'level': context.read<LevelBloc>().state.levelNumber,
-      }),
-    );
-  }
+  late final GameSessionCubit _session = GameSessionCubit(
+    level: context.read<LevelBloc>().state.levelNumber,
+    challengeDay: widget.challengeDay,
+    economy: context.read<EconomyCubit>(),
+    progress: context.read<ProgressCubit>(),
+    daily: context.read<DailyCubit>(),
+    ads: context.read<AdsService>(),
+    policy: context.read<InterstitialPolicy>(),
+    analytics: context.read<AnalyticsService>(),
+    onCoinsIncoming: _coinTarget.hold,
+  )..started();
 
-  /// A first clear counts toward the next milestone; a replay of an
-  /// already cleared level does not (its bar would show stale progress).
-  /// Read at open, before this win is recorded.
-  late final bool _firstClear;
-
+  /// The win panel animates coin flights from these (see WinPanel); they
+  /// mirror the session state.
   final ValueNotifier<int> _reward = ValueNotifier(0);
   final ValueNotifier<bool> _doubled = ValueNotifier(false);
 
@@ -164,64 +160,17 @@ class _LevelViewState extends State<_LevelView> {
   /// coordinates, which are the game's own.
   final GlobalKey _boardSpace = GlobalKey();
 
-  /// Set once Next is tapped so a double tap cannot navigate twice.
-  bool _leaving = false;
-
-  /// Set while the x2 ad is showing so a double tap cannot pay twice.
-  bool _doubling = false;
-
-  /// Moves on after a win. A between-levels interstitial may show first,
-  /// but only when the policy allows it (never early, never mid-play).
   Future<void> _next(BuildContext context) async {
-    if (_leaving) return;
-    _leaving = true;
-    final bloc = context.read<LevelBloc>();
-    final level = bloc.state.levelNumber;
     final router = GoRouter.of(context);
-    if (level == 0) {
-      router.go('/'); // Daily Challenge: never any interstitial.
-      return;
-    }
-    final ads = context.read<AdsService>();
-    final policy = context.read<InterstitialPolicy>()..levelCompleted();
-    final restarts = bloc.state.restarts;
-    if (policy.canShow(nextLevel: level + 1, restarts: restarts) &&
-        ads.interstitialReady) {
-      await ads.showInterstitial();
-      policy.shown();
-    }
-    router.go('/play/${level + 1}');
-  }
-
-  /// Optional rewarded ad: pays the level's coins a second time.
-  Future<void> _watchDouble(BuildContext context) async {
-    final ads = context.read<AdsService>();
-    final analytics = context.read<AnalyticsService>();
-    final economy = context.read<EconomyCubit>();
-    if (_doubled.value || _doubling || _reward.value == 0) return;
-    _doubling = true;
-    try {
-      final policy = context.read<InterstitialPolicy>();
-      if (await ads.showRewarded(AdPlacement.doubleReward)) {
-        policy.rewardedShown();
-        unawaited(
-          analytics.log(AnalyticsEvents.rewardedAd, {
-            'placement': 'double_reward',
-          }),
-        );
-        final bonus = _reward.value;
-        _doubled.value = true;
-        _coinTarget.hold(bonus);
-        await economy.earn(bonus);
-        if (mounted) _reward.value = bonus * 2;
-      }
-    } finally {
-      _doubling = false;
-    }
+    final route = await _session.next(
+      restarts: context.read<LevelBloc>().state.restarts,
+    );
+    if (route != null) router.go(route);
   }
 
   @override
   void dispose() {
+    unawaited(_session.close());
     _reward.dispose();
     _doubled.dispose();
     _coinTarget.dispose();
@@ -230,18 +179,12 @@ class _LevelViewState extends State<_LevelView> {
 
   /// Feedback for a hint or extra-bottle request decided by the bloc.
   void _onHelper(BuildContext context, HelperResult result) {
-    final helper = result.kind == HelperKind.hint ? 'hint' : 'extra_bottle';
-    final analytics = context.read<AnalyticsService>();
+    _session.helperUsed(result);
     GameToast.hide(context);
     switch (result.outcome) {
       case HelperOutcome.paidCoins:
       case HelperOutcome.paidAd:
-        unawaited(
-          analytics.log(AnalyticsEvents.helperUsed, {
-            'helper': helper,
-            'source': result.outcome == HelperOutcome.paidAd ? 'ad' : 'coins',
-          }),
-        );
+        break;
       case HelperOutcome.noHint:
         GameToast.show(
           context,
@@ -249,15 +192,10 @@ class _LevelViewState extends State<_LevelView> {
         );
       case HelperOutcome.shortOfCoins:
         // Short on coins: the player may watch an ad instead. Never forced.
-        final ads = context.read<AdsService>();
         final bloc = context.read<LevelBloc>();
-        final policy = context.read<InterstitialPolicy>();
-        final adReady = ads.isReady(AdPlacement.freeHelper);
+        final adReady = _session.freeHelperReady;
         Future<void> watchAd() async {
-          if (!await ads.showRewarded(AdPlacement.freeHelper)) {
-            return;
-          }
-          policy.rewardedShown();
+          if (!await _session.watchFreeHelper()) return;
           // The player may have left the level during the ad.
           if (bloc.isClosed) return;
           bloc.add(
@@ -279,129 +217,83 @@ class _LevelViewState extends State<_LevelView> {
     }
   }
 
-  Future<void> _onWon(BuildContext context, LevelPlayState s) async {
-    unawaited(
-      context.read<AnalyticsService>().log(AnalyticsEvents.levelComplete, {
-        'level': s.levelNumber,
-        'stars': s.stars,
-        'moves': s.moves,
-        'par': s.par,
-        'hints': s.hintsUsed,
-        'extra_bottles': s.extraBottlesUsed,
-        'undos': LevelBloc.maxUndos - s.undosLeft,
-        'restarts': s.restarts,
-      }),
-    );
-    final progress = context.read<ProgressCubit>();
-    final economy = context.read<EconomyCubit>();
-    if (s.levelNumber == 0) {
-      final coins = await context.read<DailyCubit>().completeChallenge(
-        dayKey: widget.challengeDay,
-      );
-      // The page may have closed while the challenge was saved; the coins
-      // are still paid, only the display is skipped.
-      if (mounted) {
-        _coinTarget.hold(coins);
-        _reward.value = coins;
-      }
-      await economy.earn(coins);
-      return;
-    }
-    final reward = CoinRules.levelReward(
-      s.levelNumber,
-      s.stars,
-      previousStars: progress.state.stars[s.levelNumber] ?? 0,
-    );
-    _coinTarget.hold(reward);
-    _reward.value = reward;
-    // Coins first: if the app dies between the two writes, the stars are not
-    // saved either and a replay pays again, so nothing is lost.
-    await economy.earn(reward);
-    await progress.levelCompleted(s.levelNumber, s.stars);
-  }
-
   @override
   Widget build(BuildContext context) {
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<LevelBloc, LevelPlayState>(
-          listenWhen: (a, b) =>
-              b.helperResult != null && a.helperResult != b.helperResult,
-          listener: (context, s) => _onHelper(context, s.helperResult!),
-        ),
-        BlocListener<LevelBloc, LevelPlayState>(
-          listenWhen: (a, b) =>
-              (!a.isWon && b.isWon) ||
-              (a.status != LevelStatus.stuck && b.status == LevelStatus.stuck),
-          listener: (context, s) {
-            if (s.isWon) {
-              unawaited(_onWon(context, s));
-            } else {
-              unawaited(
-                context.read<AnalyticsService>().log(
-                  AnalyticsEvents.levelStuck,
-                  {'level': s.levelNumber, 'moves': s.moves},
-                ),
-              );
-            }
-          },
-        ),
-        BlocListener<LevelBloc, LevelPlayState>(
-          listenWhen: (a, b) => !a.circling && b.circling,
-          listener: (context, s) => unawaited(
-            context.read<AnalyticsService>().log(AnalyticsEvents.levelStuck, {
-              'level': s.levelNumber,
-              'moves': s.moves,
-              'reason': 'loop',
-            }),
+    return BlocProvider.value(
+      value: _session,
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<GameSessionCubit, GameSessionState>(
+            listener: (context, s) {
+              _reward.value = s.reward;
+              _doubled.value = s.doubled;
+            },
           ),
-        ),
-        // The pause sheet can switch sound while the level is up.
-        BlocListener<SettingsCubit, SettingsState>(
-          listenWhen: (a, b) => a.soundOn != b.soundOn,
-          listener: (context, s) => widget.audio.enabled = s.soundOn,
-        ),
-      ],
-      child: RewardSoundsScope(
-        sounds: _rewardSounds,
-        child: GamePauseScope(
-          onMenu: () => context.go('/'),
-          // Freeze pours and effects under the sheet.
-          onPausedChanged: (paused) =>
-              paused ? _game.pauseEngine() : _game.resumeEngine(),
-          builder: (context, pause) => GameTips(
-            child: Stack(
-              key: _boardSpace,
-              children: [
-                GameWidget(game: _game),
-                SafeArea(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ReportRect(
-                      relativeTo: _boardSpace,
-                      onRect: (r) => _game.setOverlayEdges(hudBottom: r.bottom),
-                      child: GameHud(coinTarget: _coinTarget, onPause: pause),
+          BlocListener<LevelBloc, LevelPlayState>(
+            listenWhen: (a, b) =>
+                b.helperResult != null && a.helperResult != b.helperResult,
+            listener: (context, s) => _onHelper(context, s.helperResult!),
+          ),
+          BlocListener<LevelBloc, LevelPlayState>(
+            listenWhen: (a, b) =>
+                (!a.isWon && b.isWon) ||
+                (a.status != LevelStatus.stuck &&
+                    b.status == LevelStatus.stuck),
+            listener: (context, s) =>
+                s.isWon ? unawaited(_session.won(s)) : _session.stuck(s),
+          ),
+          BlocListener<LevelBloc, LevelPlayState>(
+            listenWhen: (a, b) => !a.circling && b.circling,
+            listener: (context, s) => _session.circling(s),
+          ),
+          // The pause sheet can switch sound while the level is up.
+          BlocListener<SettingsCubit, SettingsState>(
+            listenWhen: (a, b) => a.soundOn != b.soundOn,
+            listener: (context, s) => widget.audio.enabled = s.soundOn,
+          ),
+        ],
+        child: RewardSoundsScope(
+          sounds: _rewardSounds,
+          child: GamePauseScope(
+            onMenu: () => context.go('/'),
+            // Freeze pours and effects under the sheet.
+            onPausedChanged: (paused) =>
+                paused ? _game.pauseEngine() : _game.resumeEngine(),
+            builder: (context, pause) => GameTips(
+              child: Stack(
+                key: _boardSpace,
+                children: [
+                  GameWidget(game: _game),
+                  SafeArea(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ReportRect(
+                        relativeTo: _boardSpace,
+                        onRect: (r) =>
+                            _game.setOverlayEdges(hudBottom: r.bottom),
+                        child: GameHud(coinTarget: _coinTarget, onPause: pause),
+                      ),
                     ),
                   ),
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: ReportRect(
-                    relativeTo: _boardSpace,
-                    onRect: (r) => _game.setOverlayEdges(barTop: r.top),
-                    child: const HelperBar(),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ReportRect(
+                      relativeTo: _boardSpace,
+                      onRect: (r) => _game.setOverlayEdges(barTop: r.top),
+                      child: const HelperBar(),
+                    ),
                   ),
-                ),
-                GameOverlay(
-                  reward: _reward,
-                  doubled: _doubled,
-                  coinTarget: _coinTarget,
-                  onDouble: () => _watchDouble(context),
-                  onNext: () => unawaited(_next(context)),
-                  onStarStamp: () => widget.audio.play(Sfx.star),
-                  showMilestone: _firstClear,
-                ),
-              ],
+                  GameOverlay(
+                    reward: _reward,
+                    doubled: _doubled,
+                    coinTarget: _coinTarget,
+                    onDouble: _session.watchDouble,
+                    onNext: () => unawaited(_next(context)),
+                    onStarStamp: () => widget.audio.play(Sfx.star),
+                    showMilestone: _session.state.firstClear,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

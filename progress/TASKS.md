@@ -119,7 +119,7 @@ Correctness (P1):
 - [x] Dark splash + adaptive and monochrome icon: new potion flask icon, Android 12 splash (DONE 2026-12-04, verified in launcher)
 
 ## M10: Polish (P2)
-**TODO**
+**IN PROGRESS (chowdhury, 2026-12-04)**
 - [x] Hint arrow + bounce: gold arc arrow from source mouth into target mouth, bobbing (still with reduce motion), kept under the HUD (DONE 2026-12-04, verified on device); gold pulsing glow + outline; board layout now uses the measured HUD and helper bar edges (DONE 2026-12-04, fixes overlap on small phones)
 - [x] Win sequence: confetti shower (kit ConfettiBurst over the win panel, off with reduce motion, golden), corks on finished bottles; stars, coin fly, milestone bar (DONE 2026-12-04, verified on device)
 - [x] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4) (DONE 2026-12-04 in M9a G2)
@@ -127,7 +127,7 @@ Correctness (P1):
 - [ ] Pour polish: tilted bottle keeps its volume (TiltedLiquid: levels by bisection on the inside-of-glass polygon, shading stays on the glass, symbols ride along; DONE 2026-12-04, render-checked mid-pour). Splash droplets where the stream lands (off with reduce motion) DONE 2026-12-04. Left: glug pitch (needs listening); build on M12 P1 JarSpec/PourStyle
 - [ ] Undo pack 40 + helper inventory (from M5)
 - [ ] Analytics coverage (funnel, ads, coins); persistence schema version + safe reads
-- [ ] GamePage split into a session cubit + widget tests; strings to ARB + Semantics
+- [ ] GamePage split into a session cubit (DONE 2026-12-04: GameSessionCubit owns win pay-out, x2 and free-helper ads, interstitial on Next, analytics; 16 cubit tests; verified on device: replay win, Next double tap, short-of-coins toast). Left: strings to ARB + Semantics
 - [x] In-level save: LevelAttempt replayed from the level layout, saved on app hide and on leaving, cleared on win, resume toast with Restart (DONE 2026-12-04, verified after process kill). Left: audio to ogg, asset size
 - [ ] Logo title (from M2); tune sounds by ear (from M2). OFL font moved to M9a G0
 
