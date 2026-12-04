@@ -173,6 +173,14 @@ Every level is scored twice by the solver: free and with +1 bottle.
 
 Targets: average player beats **Hard in 2-4 tries free, 1-2 with an extra bottle**; **Boss in 3-6 tries free, 1-2 with an extra bottle**.
 
+**As implemented (2026-12, after the audit):** the tool (`tool/level_gen`) enforces the opening rule with `OpeningCheck`:
+no losing position within 3 moves on levels 1-20 and on breather/normal/medium slots; hard, medium-hard and boss
+slots may have traps from move 2 on, never a fatal first move. Layouts with a single empty bottle almost always have a
+fatal first move (measured 0 of 24 candidates safe), so **every level after the tutorial keeps 2 empty bottles**;
+hard slots add a colour, bosses after L40 add two, and the tool picks the candidates with the most opening traps.
+Par is the exact minimum (optimal A*) when it finishes within budget. Levels 1-2 are hand-made (one pour, two pours);
+level 3 introduces the empty bottle. "Fewer empty bottles" returns with the special mechanics (M11).
+
 ### 5.2.1 Example
 Level 60 (Boss): 9 colors, 10 bottles, 1 empty, 15% hidden layers.
 - Free: optimal 38 moves, many dead ends, usually 3-5 attempts. Score 1.6x base.
@@ -222,7 +230,8 @@ Using an extra bottle or hint caps the level at 1 star, so skilled players have 
 ## 7. Daily Challenge
 - Unlocks at level 15.
 - One curated puzzle per day, same for everyone (seeded by date).
-- Difficulty rotates by weekday: Mon easy-medium, Wed hard, Sat/Sun boss-level.
+- Difficulty rotates by weekday: Mon-Wed 5 colours, Thu-Sat 6, Sun 7 (capped: the challenge unlocks at L15). The first
+  seeded layout with a safe 3-move opening is used, par is exact.
 - Reward: 100 coins + streak progress; 7-day streak gives a skin token.
 - Limits: 1 extra bottle, 1 hint. Stars shown; perfect solve gives a badge.
 

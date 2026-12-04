@@ -46,11 +46,14 @@ abstract final class LevelCurve {
 
   static LevelParams paramsFor(int level) {
     assert(level >= 1, 'Levels start at 1');
-    if (level == 1) return const LevelParams(colors: 2, emptyBottles: 1);
-    if (level <= 3) return const LevelParams(colors: 3);
+    // Levels 1 and 2 are hand-made (TutorialLevels); level 3 introduces
+    // the empty bottle with two colours.
+    if (level <= 3) return const LevelParams(colors: 2, emptyBottles: 1);
 
+    // Always two empty bottles: with one, nearly every layout has a fatal
+    // first move (measured: 0 of 24 candidates safe), which LEVEL_PLAN 5.1
+    // forbids. Hard levels get more colours and more opening traps instead.
     var colors = _baseColors(level);
-    var empty = 2;
 
     // Levels 1-20 stay smooth: no spikes, per the onboarding rule.
     if (level > 20) {
@@ -59,10 +62,8 @@ abstract final class LevelCurve {
           colors -= 1;
         case LevelSlot.hard || LevelSlot.mediumHard:
           colors += 1;
-          if (level > 60 && slotFor(level) == LevelSlot.hard) empty = 1;
         case LevelSlot.boss:
-          colors += 1;
-          if (level > 40) empty = 1;
+          colors += level > 40 ? 2 : 1;
         case LevelSlot.normal || LevelSlot.medium:
           break;
       }
@@ -72,7 +73,7 @@ abstract final class LevelCurve {
       colors = 6;
     }
 
-    return LevelParams(colors: colors.clamp(2, maxColors), emptyBottles: empty);
+    return LevelParams(colors: colors.clamp(2, maxColors));
   }
 
   /// Base color count by tier, interpolated across each range.

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
@@ -23,7 +24,20 @@ void main() {
       final b = DailyRules.challengeLevel(day);
       expect(a.board, b.board);
       expect(a.par, greaterThan(0));
-      expect(a.board.bottleCount, 9 + 2);
+      expect(a.board.bottleCount, 7 + 2);
+    });
+
+    test('a week of challenges stays small and has a safe opening', () {
+      for (var i = 0; i < 7; i++) {
+        final day = DateTime(2026, 12, 7 + i);
+        final level = DailyRules.challengeLevel(day);
+        expect(level.board.bottleCount - 2, lessThanOrEqualTo(7));
+        expect(
+          const OpeningCheck().isSafe(level.board),
+          isTrue,
+          reason: '$day',
+        );
+      }
     });
   });
 

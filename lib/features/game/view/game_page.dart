@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
@@ -50,7 +51,7 @@ class _GamePageState extends State<GamePage> {
     if (widget.level == 0) {
       final now = DateTime.now();
       _challengeDay = DailyRules.dateKey(now);
-      return DailyRules.challengeLevel(now);
+      return await Isolate.run(() => DailyRules.challengeLevel(now));
     }
     return await repo.load(widget.level);
   }

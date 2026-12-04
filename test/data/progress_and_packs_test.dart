@@ -63,8 +63,18 @@ void main() {
         expect(level.number, n);
         expect(level.par, greaterThan(0));
         expect(level.board.isWon, isFalse, reason: 'level $n starts solved');
+        final tutorial = TutorialLevels.board(n);
+        if (tutorial != null) {
+          expect(level.board, tutorial, reason: 'level $n');
+          continue;
+        }
         final params = LevelCurve.paramsFor(n);
         expect(level.board.bottleCount, params.bottleCount, reason: 'level $n');
+        expect(
+          const OpeningCheck().isSafe(level.board, depth: 1),
+          isTrue,
+          reason: 'level $n has a fatal first move',
+        );
       }
       expect(repo.bundledCount, 300);
     });

@@ -79,17 +79,17 @@ void main() {
   });
 
   group('LevelCurve', () {
-    test('tutorial levels', () {
+    test('level 3 introduces the empty bottle with two colours', () {
       expect(
-        LevelCurve.paramsFor(1),
+        LevelCurve.paramsFor(3),
         const LevelParams(colors: 2, emptyBottles: 1),
       );
-      expect(LevelCurve.paramsFor(2).colors, 3);
-      expect(LevelCurve.paramsFor(3).colors, 3);
+      expect(LevelCurve.paramsFor(4).colors, 3);
     });
 
-    test('levels 1-20 never use fewer than 2 empty bottles except level 1', () {
-      for (var l = 2; l <= 20; l++) {
+    test('every level after the tutorial has 2 empty bottles', () {
+      // One empty bottle almost always means a fatal first move.
+      for (var l = 4; l <= 2000; l++) {
         expect(LevelCurve.paramsFor(l).emptyBottles, 2, reason: 'level $l');
       }
     });
@@ -115,9 +115,15 @@ void main() {
       );
     });
 
-    test('bosses after level 40 have a single empty bottle', () {
-      expect(LevelCurve.paramsFor(40).emptyBottles, 2);
-      expect(LevelCurve.paramsFor(50).emptyBottles, 1);
+    test('bosses after level 40 get two extra colours', () {
+      expect(
+        LevelCurve.paramsFor(50).colors,
+        LevelCurve.paramsFor(49).colors + 1,
+      );
+      expect(
+        LevelCurve.paramsFor(50).colors,
+        greaterThan(LevelCurve.paramsFor(48).colors + 1),
+      );
     });
 
     test('late game is harder than early game on average', () {

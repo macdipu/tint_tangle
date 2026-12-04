@@ -66,3 +66,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 06:12 · machine: chowdhury · branch: main@69167bd
 - **Summary:** M8 helpers, daily, ads retry, release guard, interstitial rules, icon/splash done and verified; hint glow now gold
 - **Next:** M8 level tool: safe opening, exact par, regenerate pack
+
+### 2026-12-04 10:04 · machine: chowdhury · branch: main@bb5956f
+- **Summary:** M8 level tool: opening check, exact par, tutorial L1-2, 2 empty bottles, daily cap 7; pack regenerated
+- **Next:** M9 UX essentials: pause sheet, stuck sheet, tutorial pointer

@@ -94,7 +94,8 @@ Correctness (P1):
 - [x] Solver off the UI thread (Isolate.run) (DONE 2026-12-04, real isolate test)
 - [x] Snackbar "Watch ad" after page closed; Next double tap; x2 flag set before await (DONE 2026-12-04)
 - [x] Release docs: privacy policy (privacy options exist), Data safety (AdMob diagnostics, AD_ID), store checklist (DONE 2026-12-04; store text still claims music until M9 music lands)
-- [ ] Level tool: safe-opening check (278/300 levels trap in 3 moves), exact par, target-score selection, analyzer fix, L1 one pour; regenerate pack
+- [x] Level tool: OpeningCheck (no trap in 3 moves on early/normal slots, never a fatal first move), exact par, trap share in the analyzer score, 12 passing candidates ranked per slot, hand-made L1 (one pour) and L2 (two pours), 2 empty bottles everywhere, daily capped at 7 colours with a safe opening; pack regenerated in parallel isolates (8 min). Fatal first moves 63 -> 0, 3-move traps 278 -> 156 (DONE 2026-12-04, verified L1/L2 on device)
+- [ ] Follow-up: 72 late normal levels (10+ colours) found no 3-move-safe layout in 160 seeds and only guarantee a safe first move; build them backwards from solved states (audit rec 8)
 - [ ] BLOCKED (owner google-services.json): Firebase Analytics, Crashlytics, Remote Config
 
 ## M9: UX essentials (P1)
