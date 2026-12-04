@@ -1,0 +1,50 @@
+{
+  "catalogVersion": 1,
+  "items": [
+    {
+      "id": "bg.lab",
+      "slot": "background",
+      "name": "store.bg.lab",
+      "price": null,
+      "unlock": [{"type": "default"}],
+      "assets": {"image": "assets/images/backgrounds/bg_lab.png"},
+      "sort": 0
+    },
+    {
+      "id": "bg.forest",
+      "slot": "background",
+      "name": "store.bg.forest",
+      "price": {"currency": "coins", "amount": 500},
+      "unlock": [{"type": "coins"}],
+      "assets": {"image": "assets/images/backgrounds/bg_forest.png"},
+      "sort": 10
+    },
+    {
+      "id": "bg.ocean",
+      "slot": "background",
+      "name": "store.bg.ocean",
+      "price": {"currency": "coins", "amount": 1000},
+      "unlock": [{"type": "coins"}],
+      "assets": {"image": "assets/images/backgrounds/bg_ocean.png"},
+      "sort": 20
+    },
+    {
+      "id": "bg.sunset",
+      "slot": "background",
+      "name": "store.bg.sunset",
+      "price": {"currency": "coins", "amount": 1500},
+      "unlock": [{"type": "coins"}],
+      "assets": {"image": "assets/images/backgrounds/bg_sunset.png"},
+      "sort": 30
+    },
+    {
+      "id": "pass.calm_hour",
+      "slot": "pass",
+      "name": "store.pass.calm_hour",
+      "price": {"currency": "coins", "config": "calmHourPrice"},
+      "unlock": [{"type": "coins"}],
+      "grants": {"entitlement": "no_interstitials", "durationMinutes": 60},
+      "sort": 0
+    }
+  ]
+}
