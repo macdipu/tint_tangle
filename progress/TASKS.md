@@ -46,7 +46,7 @@ One task in progress per machine. Update checkboxes as you go.
 - [x] PackLevelRepository (runtime fallback past 300), ProgressCubit + PrefsProgressRepository, level select grid, menu continue button, win saves stars; verified on emulator
 - [x] Level tool: 6 candidates per level, picked by slot difficulty rank (sawtooth visible in scores; ~6 min to regenerate)
 - [ ] Level tool: extra-bottle 0.3-0.6x ratio check, trap checks (see M1 follow-up)
-- [ ] Level select: scroll to current level, pack chapters
+- [x] Level select: scroll to current level, pack chapters (DONE 2026-12-04 in M9a G2)
 
 ## M5: Economy and hooks
 **IN PROGRESS (chowdhury, 2026-12-04)**
@@ -102,8 +102,8 @@ Correctness (P1):
 **IN PROGRESS (chowdhury, 2026-12-04)**. Rule: no stock Material widgets in screens; everything from lib/ui_kit.
 - [x] G0: Fredoka OFL font (4 static weights), colour tokens, text styles, GameTheme; GameFeedback (sfx + haptic, new vibration setting); fade-through-colour GameRoute on all routes; banned-widget test warn-only (15 hits in game, level select, settings, shop) (DONE 2026-12-04). Left for G1: GameFeedbackScope at app root; level-to-level transition
 - [x] G1: UI kit in lib/ui_kit (export file ui_kit.dart): GameButton/GamePressable, RoundIconButton (moved), GameBadge, AdBadge, PriceTag, LockOverlay; GamePanel (wood, brass), Ribbon, showGamePopup, showGameSheet, GameToast + GameToastHost (at app root); CoinCounter, StarCounter, StreakFlame, RewardBurst, GameLoader; GameToggle(+Row), GameTabs, ProgressTube; art in assets/images/kit via tool/asset_gen/kit_*; 24 goldens; debug kit gallery at /kit (menu button in debug builds). CandyButton replaced by GameButton (DONE 2026-12-04). Open: GameFeedbackScope + RewardSoundsScope still use fallbacks (merge into one scope at app root); kit strings to ARB with M10
-- [ ] G2: restyle menu (lab scene, bobbing Play), level select (chapter shelves, auto-scroll), HUD, win sequence, settings, shop v1; snackbars -> GameToast; banned-widget test -> fail
-- [ ] Reduce motion setting; Semantics on kit widgets; 60 fps on low-end device
+- [ ] G2: restyle menu (lab scene, bobbing Play), level select (chapter shelves, auto-scroll), HUD, win sequence, settings, shop v1; snackbars -> GameToast; banned-widget test -> fail. Done 2026-12-04: level select (chapter shelves of 20, flask tiles, boss crowns, auto-scroll), game HUD + helpers + win sequence (stars stamp, coin burst, x2, milestone tube) + stuck sheet, settings, Store v1 (confirm popups), all SnackBars -> GameToast, GameScreen frame. Left: menu (in progress), banned-widget test -> fail
+- [ ] Reduce motion setting (DONE: saved setting, GameMotionScope at app root, Settings toggle); Semantics on kit widgets (DONE); 60 fps on low-end device (owner, on device)
 - [ ] M9 screens (pause, stuck, tutorial, daily popup/calendar) built only with the kit
 
 ## M9: UX essentials (P1)
@@ -120,9 +120,9 @@ Correctness (P1):
 ## M10: Polish (P2)
 **TODO**
 - [ ] Hint arrow + bounce (gold pulsing glow + outline done 2026-12-04); board scaling to fill rows
-- [ ] Win sequence: corks, stars, coin fly, confetti, next-milestone bar
-- [ ] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4)
-- [ ] Distinct background scenes; shop preview + confirm; Calm Hour card style
+- [ ] Win sequence: corks, confetti left (stars, coin fly, next-milestone bar DONE 2026-12-04 in M9a G2)
+- [x] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4) (DONE 2026-12-04 in M9a G2)
+- [ ] Distinct background scenes (shop preview + confirm and Calm Hour card style DONE 2026-12-04 in M9a G2)
 - [ ] Pour polish: tilted surface, droplets, glug pitch (from M3); build on M12 P1 JarSpec/PourStyle
 - [ ] Undo pack 40 + helper inventory (from M5)
 - [ ] Analytics coverage (funnel, ads, coins); persistence schema version + safe reads

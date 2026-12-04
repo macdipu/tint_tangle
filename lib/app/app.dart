@@ -17,6 +17,13 @@ import 'package:tint_tangle/features/shop/cubit/cosmetics_cubit.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
+import 'package:tint_tangle/services/audio/audio_service.dart';
+import 'package:tint_tangle/services/haptics/haptics_service.dart';
+import 'package:tint_tangle/ui_kit/feedback/game_feedback.dart';
+import 'package:tint_tangle/ui_kit/feedback/game_feedback_scope.dart';
+import 'package:tint_tangle/ui_kit/motion/game_motion.dart';
+import 'package:tint_tangle/ui_kit/rewards/reward_sounds.dart';
+import 'package:tint_tangle/ui_kit/rewards/reward_sounds_scope.dart';
 import 'package:tint_tangle/ui_kit/surfaces/game_toast_host.dart';
 import 'package:tint_tangle/ui_kit/theme/game_theme.dart';
 
@@ -96,7 +103,15 @@ class TintTangleApp extends StatelessWidget {
           // The toast host sits above every page, so GameToast.show works
           // from anywhere.
           builder: (context, child) =>
-              GameToastHost(child: _DailyRefresh(child: child!)),
+              BlocSelector<SettingsCubit, SettingsState, bool>(
+                selector: (s) => s.reduceMotion,
+                builder: (context, reduce) => GameMotionScope(
+                  reduceMotion: reduce,
+                  child: _KitScopes(
+                    child: GameToastHost(child: _DailyRefresh(child: child!)),
+                  ),
+                ),
+              ),
         ),
       ),
     );
@@ -136,4 +151,37 @@ class _DailyRefreshState extends State<_DailyRefresh> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Gives every kit widget one shared tap feedback and reward sound source,
+/// gated by the player's settings, instead of each widget's fallback.
+class _KitScopes extends StatefulWidget {
+  const _KitScopes({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KitScopes> createState() => _KitScopesState();
+}
+
+class _KitScopesState extends State<_KitScopes> {
+  // flame_audio caches clips globally, so one service serves the whole app.
+  final AudioService _audio = FlameAudioService();
+  late final GameFeedback _feedback = GameFeedback.fromSettings(
+    context.read<SettingsCubit>(),
+    audio: _audio,
+    haptics: const SystemHapticsService(),
+  );
+  late final RewardSounds _sounds = RewardSounds.fromSettings(
+    context.read<SettingsCubit>(),
+    audio: _audio,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return GameFeedbackScope(
+      feedback: _feedback,
+      child: RewardSoundsScope(sounds: _sounds, child: widget.child),
+    );
+  }
 }

@@ -7,6 +7,9 @@ abstract interface class SettingsRepository {
 
   bool get vibrationOn;
   Future<void> saveVibrationOn({required bool value});
+
+  bool get reduceMotion;
+  Future<void> saveReduceMotion({required bool value});
 }
 
 class PrefsSettingsRepository implements SettingsRepository {
@@ -14,6 +17,7 @@ class PrefsSettingsRepository implements SettingsRepository {
 
   static const _soundKey = 'sound_on';
   static const _vibrationKey = 'vibration_on';
+  static const _reduceMotionKey = 'reduce_motion';
 
   final SharedPreferences _prefs;
 
@@ -32,6 +36,14 @@ class PrefsSettingsRepository implements SettingsRepository {
   Future<void> saveVibrationOn({required bool value}) async {
     await _prefs.setBool(_vibrationKey, value);
   }
+
+  @override
+  bool get reduceMotion => _prefs.getBool(_reduceMotionKey) ?? false;
+
+  @override
+  Future<void> saveReduceMotion({required bool value}) async {
+    await _prefs.setBool(_reduceMotionKey, value);
+  }
 }
 
 /// In-memory repository for tests.
@@ -43,9 +55,16 @@ class FakeSettingsRepository implements SettingsRepository {
   bool vibrationOn = true;
 
   @override
+  bool reduceMotion = false;
+
+  @override
   Future<void> saveSoundOn({required bool value}) async => soundOn = value;
 
   @override
   Future<void> saveVibrationOn({required bool value}) async =>
       vibrationOn = value;
+
+  @override
+  Future<void> saveReduceMotion({required bool value}) async =>
+      reduceMotion = value;
 }
