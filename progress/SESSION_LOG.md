@@ -90,3 +90,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 14:10 · machine: chowdhury · branch: main@e1075ce
 - **Summary:** M9 UX essentials done in code: pause sheet + back, circling stuck sheet, tutorial hand + one-time tips, colour-blind symbols + palette, daily popup + calendar strip, music loop, settings privacy link + version; music calls time out
 - **Next:** On-device pass for M9 screens; regenerate goldens after the palette change; owner hosts privacy policy and sets PRIVACY_POLICY_URL
+
+### 2026-12-04 14:59 · machine: chowdhury · branch: main@3ec8d10
+- **Summary:** In-level save + resume (verified after process kill), board clears HUD on small phones, palette v2 (min gap 29 CIEDE2000, early levels most distinct), music call timeouts
+- **Next:** See palette on device + update goldens; scale HUD on tablets; decide store content timing (M12)

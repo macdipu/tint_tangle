@@ -111,16 +111,16 @@ Correctness (P1):
 - [x] Pause sheet (resume, restart with confirm, sound, music, menu) replaces gear-exits; Android back opens it, second back resumes (DONE 2026-12-04, widget tests)
 - [x] Stuck sheet: Undo / +Bottle (coins or ad) / Restart; LoopDetector (same position 3x or 12 stale pours) opens a "Going in circles?" sheet with Keep trying (DONE 2026-12-04, bloc + widget tests)
 - [x] Tutorial: hand pointer L1-2 (Flame component + timeline), one-time tips (TipsRepository) on hint, extra bottle, daily unlock (DONE 2026-12-04, tests)
-- [x] Colour-blind symbols (Settings toggle, drawn per layer) + palette spaced ~20 L* between neighbours, guarded by palette_test (DONE 2026-12-04). Note: symbols match exact palette colours only
+- [x] Colour-blind symbols (Settings toggle, drawn per layer) + palette spaced ~20 L* between neighbours, guarded by palette_test (DONE 2026-12-04). Note: symbols match exact palette colours only. Palette v2 (2026-12-04): every pair >= 29 CIEDE2000 (was 20), ids reordered so early levels get the most different colours (first two 63 apart); not yet seen on device, goldens need --update
 - [x] Menu header (coins, stars, streak), clear Play hierarchy, daily as icon cards (DONE 2026-12-04 in M9a G2; switch the header to the M12 P0 Ledger when it lands)
 - [x] Daily reward popup (once a day + from the gift card) + 7-day calendar strip; challenge card shows +100 and streak (DONE 2026-12-04, tests)
 - [x] Music loop (generated 40 s calm_loop, MusicHost at app root follows toggle + lifecycle) + separate toggle; settings: vibration, colour-blind, privacy policy link (PRIVACY_POLICY_URL, hidden when empty, required by build_release.sh), version row (package_info_plus) (DONE 2026-12-04, tests)
-- [ ] On-device pass for all M9 screens (pause, back, circling sheet, tutorial hand, symbols, daily popup, music)
+- [ ] On-device pass for all M9 screens. Verified 2026-12-04: pause sheet, Android back opens it, resume after menu and after process kill, small phone (360x640 dp) and tablet layouts. Left: circling sheet, tutorial hand, symbols, daily popup, music by ear; HUD and helper buttons stay phone-sized on tablets (scale kit by width)
 - [x] Dark splash + adaptive and monochrome icon: new potion flask icon, Android 12 splash (DONE 2026-12-04, verified in launcher)
 
 ## M10: Polish (P2)
 **TODO**
-- [ ] Hint arrow + bounce (gold pulsing glow + outline done 2026-12-04); board scaling to fill rows
+- [ ] Hint arrow + bounce (gold pulsing glow + outline done 2026-12-04); board layout now uses the measured HUD and helper bar edges (DONE 2026-12-04, fixes overlap on small phones)
 - [ ] Win sequence: corks, confetti left (stars, coin fly, next-milestone bar DONE 2026-12-04 in M9a G2)
 - [x] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4) (DONE 2026-12-04 in M9a G2)
 - [ ] Distinct background scenes (shop preview + confirm and Calm Hour card style DONE 2026-12-04 in M9a G2)
@@ -128,7 +128,7 @@ Correctness (P1):
 - [ ] Undo pack 40 + helper inventory (from M5)
 - [ ] Analytics coverage (funnel, ads, coins); persistence schema version + safe reads
 - [ ] GamePage split into a session cubit + widget tests; strings to ARB + Semantics
-- [ ] In-level save on app pause; audio to ogg, asset size
+- [x] In-level save: LevelAttempt replayed from the level layout, saved on app hide and on leaving, cleared on win, resume toast with Restart (DONE 2026-12-04, verified after process kill). Left: audio to ogg, asset size
 - [ ] Logo title (from M2); tune sounds by ear (from M2). OFL font moved to M9a G0
 
 ## M11: Engagement features (P3)
