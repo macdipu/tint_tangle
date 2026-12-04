@@ -271,6 +271,74 @@ class GoldCap extends CorkStyle {
   }
 }
 
+/// A crimped metal crown cap, as on a soda bottle.
+class CrownCap extends CorkStyle {
+  const CrownCap() : super('cork.crown');
+
+  static final Map<JarSpec, (Path, Paint)> _cache = {};
+  static final Paint _edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.5
+    ..color = const Color(0xAA2E3440);
+  static final Paint _shine = Paint()..color = const Color(0x99FFFFFF);
+
+  static (Path, Paint) _build(JarSpec jar) {
+    final r = jar.corkRect.inflate(3);
+    const tooth = 8.0;
+    final path = Path()
+      ..moveTo(r.left + 6, r.top)
+      ..lineTo(r.right - 6, r.top)
+      ..quadraticBezierTo(r.right, r.top, r.right, r.top + 8)
+      ..lineTo(r.right, r.bottom - tooth);
+    // Crimped skirt: teeth along the bottom edge, right to left.
+    var x = r.right;
+    var down = true;
+    final step = r.width / 10;
+    while (x > r.left + 0.5) {
+      x -= step / 2;
+      path.lineTo(x, down ? r.bottom : r.bottom - tooth);
+      down = !down;
+    }
+    path
+      ..lineTo(r.left, r.bottom - tooth)
+      ..lineTo(r.left, r.top + 8)
+      ..quadraticBezierTo(r.left, r.top, r.left + 6, r.top)
+      ..close();
+    final paint = Paint()
+      ..shader = Gradient.linear(
+        r.topLeft,
+        r.topRight,
+        const [
+          Color(0xFF5E6672),
+          Color(0xFFE9EEF4),
+          Color(0xFFAEB7C2),
+          Color(0xFF5E6672),
+        ],
+        const [0, 0.3, 0.62, 1],
+      );
+    return (path, paint);
+  }
+
+  @override
+  void paint(Canvas canvas, JarSpec jar) {
+    final (path, metal) = _cache.putIfAbsent(jar, () => _build(jar));
+    final r = jar.corkRect.inflate(3);
+    canvas
+      ..drawPath(path, metal)
+      ..drawPath(path, _edge)
+      ..drawRRect(
+        RRect.fromLTRBR(
+          r.left + 7,
+          r.top + 4,
+          r.right - 7,
+          r.top + 9,
+          const Radius.circular(3),
+        ),
+        _shine,
+      );
+  }
+}
+
 /// How the falling stream looks.
 class PourStyle extends Equatable {
   const PourStyle({
@@ -417,6 +485,7 @@ class LookResolver {
       'cork.wax': WaxSeal(),
       'cork.glass': GlassStopper(),
       'cork.gold': GoldCap(),
+      'cork.crown': CrownCap(),
     },
     this.pours = const {
       'pour.stream': PourStyle.standard,

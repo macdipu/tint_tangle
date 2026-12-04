@@ -138,3 +138,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 19:00 · machine: chowdhury · branch: main@bee6c8b
 - **Summary:** M12 P4 content fill: 2 jars, 2 shelves, luminous liquid, glass/gold corks, sparkle pour, Crystal Cave, Alchemist's Kit bundle with fair partial price, stricter validator, asset budget test; verified bundle buy and tube pour on device
 - **Next:** M12 P5 sources (chests, daily missions, win streak, achievement coins, return gift, economy simulation); P0b cloud save still needs the owner
+
+### 2026-12-04 19:36 · machine: chowdhury · branch: main@22e7ab7
+- **Summary:** Fizz Bottle jar and Crown Cap stopper (original soda-style, no brand); JarSpec glassTint and ribs
+- **Next:** M12 P5 sources; P0b cloud save needs the owner

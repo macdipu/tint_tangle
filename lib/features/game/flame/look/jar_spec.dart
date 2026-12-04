@@ -33,6 +33,8 @@ class JarSpec extends Equatable {
     this.liquidTop = BottleGeometry.liquidTop,
     this.surfaceRadiusY = BottleGeometry.surfaceRadiusY,
     this.corkRect = const Rect.fromLTRB(80, 20, 176, 62),
+    this.glassTint = defaultTint,
+    this.ribs = 0,
   });
 
   factory JarSpec.fromJson(Map<String, Object?> json) {
@@ -68,8 +70,15 @@ class JarSpec extends Equatable {
               (cork[3] as num).toDouble(),
             )
           : d.corkRect,
+      glassTint: json['glassTint'] is String
+          ? Color(int.parse(json['glassTint']! as String))
+          : d.glassTint,
+      ribs: (json['ribs'] as num?)?.toInt() ?? d.ribs,
     );
   }
+
+  /// The cool blue-white of plain glass.
+  static const defaultTint = Color(0xFFB9C8FF);
 
   /// Today's flask: the free default jar.
   static const flask = JarSpec(
@@ -134,12 +143,35 @@ class JarSpec extends Equatable {
     corkRect: Rect.fromLTRB(54, 18, 202, 60),
   );
 
+  /// An original soda-style bottle: green-tinted ribbed glass, straight
+  /// sides and a gentle shoulder, made for a crown cap. No label, so the
+  /// colours stay readable.
+  static const fizz = JarSpec(
+    id: 'jar.fizz',
+    backKey: 'bottles/fizz_back.png',
+    frontKey: 'bottles/fizz_front.png',
+    bodyLeft: 40,
+    bodyRight: 216,
+    cornerRadius: 40,
+    neckLeft: 96,
+    neckRight: 160,
+    shoulderStart: 150,
+    shoulderEnd: 290,
+    liquidLeft: 52,
+    liquidRight: 204,
+    liquidTop: 290,
+    corkRect: Rect.fromLTRB(86, 22, 170, 60),
+    glassTint: Color(0xFF8FE0B0),
+    ribs: 7,
+  );
+
   /// Every jar the game can draw, by catalog id.
   static const Map<String, JarSpec> all = {
     'jar.flask': flask,
     'jar.apothecary': apothecary,
     'jar.round': round,
     'jar.tube': tube,
+    'jar.fizz': fizz,
   };
 
   final String id;
@@ -173,6 +205,12 @@ class JarSpec extends Equatable {
 
   /// Where the cork sits on a finished bottle.
   final Rect corkRect;
+
+  /// Colour of the glass itself (art only).
+  final Color glassTint;
+
+  /// Vertical ribs moulded into the body (art only).
+  final int ribs;
 
   /// Capacity is fixed for every jar (D11).
   static const int layerCount = BottleGeometry.layerCount;
@@ -284,5 +322,7 @@ class JarSpec extends Equatable {
     liquidTop,
     surfaceRadiusY,
     corkRect,
+    glassTint,
+    ribs,
   ];
 }

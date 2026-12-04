@@ -173,6 +173,25 @@ void main() {
     );
   });
 
+  testWidgets('fizz bottle with crown cap', (tester) async {
+    const jar = JarSpec.fizz;
+    final liquid = const GlossyLiquid().createRenderer(jar);
+    await _golden(
+      tester,
+      'jar_fizz',
+      (c, s) {
+        paintBottleBack(c, s, jar);
+        liquid.paint(c, [
+          for (final k in [0, 1, 2, 3]) LiquidLayer(colors[k], 1),
+        ]);
+        paintBottleFront(c, s, jar);
+        const CrownCap().paint(c, jar);
+      },
+      jar.designSize,
+      const Size(128, 320),
+    );
+  });
+
   testWidgets('wood pedestal', (tester) async {
     await _golden(
       tester,

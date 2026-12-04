@@ -34,6 +34,14 @@
       "sort": 30
     },
     {
+      "id": "jar.fizz",
+      "slot": "jar",
+      "name": "store.jar.fizz",
+      "price": {"currency": "coins", "amount": 900},
+      "unlock": [{"type": "coins"}],
+      "sort": 40
+    },
+    {
       "id": "bg.lab",
       "slot": "background",
       "name": "store.bg.lab",
@@ -174,6 +182,14 @@
       "price": {"currency": "coins", "amount": 600},
       "unlock": [{"type": "coins"}],
       "sort": 30
+    },
+    {
+      "id": "cork.crown",
+      "slot": "cork",
+      "name": "store.cork.crown",
+      "price": {"currency": "coins", "amount": 350},
+      "unlock": [{"type": "coins"}],
+      "sort": 40
     },
     {
       "id": "pour.stream",

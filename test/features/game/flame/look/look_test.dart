@@ -135,6 +135,16 @@ void main() {
       });
       expect(more.jar, JarSpec.tube);
       expect(more.cork, isA<GoldCap>());
+      final fizz = resolver.resolve(const {
+        'jar': 'jar.fizz',
+        'cork': 'cork.crown',
+      });
+      expect(fizz.jar, JarSpec.fizz);
+      expect(fizz.jar.ribs, greaterThan(0));
+      expect(fizz.cork, isA<CrownCap>());
+      for (final key in fizz.imageKeys) {
+        expect(File('assets/images/$key').existsSync(), isTrue, reason: key);
+      }
       for (final key in [...look.imageKeys, ...more.imageKeys]) {
         expect(File('assets/images/$key').existsSync(), isTrue, reason: key);
       }

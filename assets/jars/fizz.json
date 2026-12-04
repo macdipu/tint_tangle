@@ -1,0 +1,18 @@
+{
+  "id": "jar.fizz",
+  "back": "bottles/fizz_back.png",
+  "front": "bottles/fizz_front.png",
+  "bodyLeft": 40,
+  "bodyRight": 216,
+  "cornerRadius": 40,
+  "neckLeft": 96,
+  "neckRight": 160,
+  "shoulderStart": 150,
+  "shoulderEnd": 290,
+  "liquidLeft": 52,
+  "liquidRight": 204,
+  "liquidTop": 290,
+  "cork": [86, 22, 170, 60],
+  "glassTint": "0xFF8FE0B0",
+  "ribs": 7
+}

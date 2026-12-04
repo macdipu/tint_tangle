@@ -19,10 +19,10 @@ void paintBottleBack(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
         Offset(bounds.left, 0),
         Offset(bounds.right, 0),
         [
-          alpha(const Color(0xFFB9C8FF), 0.20),
-          alpha(const Color(0xFFB9C8FF), 0.07),
-          alpha(const Color(0xFFB9C8FF), 0.12),
-          alpha(const Color(0xFFB9C8FF), 0.26),
+          alpha(j.glassTint, 0.20),
+          alpha(j.glassTint, 0.07),
+          alpha(j.glassTint, 0.12),
+          alpha(j.glassTint, 0.26),
         ],
         const [0, 0.35, 0.7, 1],
       ),
@@ -189,7 +189,37 @@ void paintBottleFront(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
       ..color = alpha(white, 0.38),
   );
 
+  if (j.ribs > 0) _paintRibs(canvas, j);
   _paintRim(canvas, j);
+}
+
+/// Moulded vertical ribs: a light and a dark line each, fading out at both
+/// ends, clipped to the glass and kept faint so the liquid reads clearly.
+void _paintRibs(Canvas canvas, JarSpec j) {
+  final top = j.shoulderEnd + 24;
+  final bottom = j.bottom - 46;
+  final gap = (j.bodyRight - j.bodyLeft) / (j.ribs + 1);
+  Paint line(Color c, double peak) => Paint()
+    ..strokeWidth = 3
+    ..strokeCap = StrokeCap.round
+    ..shader = Gradient.linear(
+      Offset(0, top),
+      Offset(0, bottom),
+      [alpha(c, 0), alpha(c, peak), alpha(c, peak), alpha(c, 0)],
+      const [0, 0.2, 0.8, 1],
+    );
+  final light = line(white, 0.28);
+  final dark = line(darken(j.glassTint, 0.6), 0.22);
+  canvas
+    ..save()
+    ..clipPath(j.glass);
+  for (var i = 1; i <= j.ribs; i++) {
+    final x = j.bodyLeft + gap * i;
+    canvas
+      ..drawLine(Offset(x, top), Offset(x, bottom), light)
+      ..drawLine(Offset(x + 4, top), Offset(x + 4, bottom), dark);
+  }
+  canvas.restore();
 }
 
 void _streak(Canvas canvas, Rect rect, double peak) {

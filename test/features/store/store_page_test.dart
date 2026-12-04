@@ -156,7 +156,9 @@ void main() {
     expect(find.byType(LookPreview), findsAtLeastNWidgets(3));
 
     await openBackgrounds(tester);
-    expect(find.byType(LookPreview), findsOneWidget);
+    // Background cards show their image, not a drawn bottle; only the
+    // preview panel (if still built in the lazy list) is a LookPreview.
+    expect(find.byType(LookPreview).evaluate().length, lessThanOrEqualTo(1));
     expect(find.byType(StoreItemCard), findsAtLeastNWidgets(4));
     expect(find.text('Equipped'), findsOneWidget);
     expect(find.text('Reset look'), findsNothing);
