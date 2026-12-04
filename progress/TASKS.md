@@ -107,7 +107,7 @@ Correctness (P1):
 - [x] M9 screens (pause, stuck, tutorial, daily popup/calendar) built only with the kit (DONE 2026-12-04; banned-widget test passes)
 
 ## M9: UX essentials (P1)
-**IN PROGRESS (chowdhury, 2026-12-04)**
+**DONE (2026-12-04)** except listening to the music on a real phone (owner).
 - [x] Pause sheet (resume, restart with confirm, sound, music, menu) replaces gear-exits; Android back opens it, second back resumes (DONE 2026-12-04, widget tests)
 - [x] Stuck sheet: Undo / +Bottle (coins or ad) / Restart; LoopDetector (same position 3x or 12 stale pours) opens a "Going in circles?" sheet with Keep trying (DONE 2026-12-04, bloc + widget tests)
 - [x] Tutorial: hand pointer L1-2 (Flame component + timeline), one-time tips (TipsRepository) on hint, extra bottle, daily unlock (DONE 2026-12-04, tests)
@@ -120,7 +120,7 @@ Correctness (P1):
 
 ## M10: Polish (P2)
 **TODO**
-- [ ] Hint arrow + bounce (gold pulsing glow + outline done 2026-12-04); board layout now uses the measured HUD and helper bar edges (DONE 2026-12-04, fixes overlap on small phones)
+- [x] Hint arrow + bounce: gold arc arrow from source mouth into target mouth, bobbing (still with reduce motion), kept under the HUD (DONE 2026-12-04, verified on device); gold pulsing glow + outline; board layout now uses the measured HUD and helper bar edges (DONE 2026-12-04, fixes overlap on small phones)
 - [ ] Win sequence: corks, confetti left (stars, coin fly, next-milestone bar DONE 2026-12-04 in M9a G2)
 - [x] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4) (DONE 2026-12-04 in M9a G2)
 - [ ] Distinct background scenes (shop preview + confirm and Calm Hour card style DONE 2026-12-04 in M9a G2)

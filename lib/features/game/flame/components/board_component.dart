@@ -8,6 +8,7 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/core/constants/palette.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/components/bottle_component.dart';
+import 'package:tint_tangle/features/game/flame/components/hint_arrow_component.dart';
 import 'package:tint_tangle/features/game/flame/components/tutorial_hand_component.dart';
 import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
@@ -60,6 +61,13 @@ class BoardComponent extends PositionComponent
   @override
   Future<void> onLoad() async {
     await add(_stream);
+    await add(
+      HintArrowComponent(
+        bottleAt: bottleAt,
+        reduceMotion: () => game.reduceMotion,
+        ceiling: () => game.hudBottom,
+      ),
+    );
     if (game.showsTutorialHand) {
       await add(
         TutorialHandComponent(

@@ -8,6 +8,7 @@ import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/flame/components/board_component.dart';
+import 'package:tint_tangle/features/game/flame/components/hint_arrow_component.dart';
 import 'package:tint_tangle/features/game/flame/components/tutorial_hand_component.dart';
 import 'package:tint_tangle/features/game/flame/effects/pour_timeline.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
@@ -46,6 +47,9 @@ Future<void> _settle(TintTangleGame game, {double seconds = 0.1}) async {
 
 Iterable<TutorialHandComponent> _hands(TintTangleGame game) =>
     game.descendants().whereType<TutorialHandComponent>();
+
+Iterable<HintArrowComponent> _arrows(TintTangleGame game) =>
+    game.descendants().whereType<HintArrowComponent>();
 
 BoardComponent _board(TintTangleGame game) =>
     game.descendants().whereType<BoardComponent>().single;
@@ -141,6 +145,33 @@ void main() {
       expect(hand.opacity, greaterThan(0));
       final target = _board(game).bottleAt(hint.from)!;
       expect(hand.position.x, closeTo(target.position.x, 0.5));
+    },
+  );
+
+  testWithGame<TintTangleGame>(
+    'hint arrow points from source to target and fades on pick-up',
+    () => _game(
+      LevelBloc(
+        level: LevelData(number: 2, board: TutorialLevels.board(2)!, par: 2),
+        findHint: (board) async => const Solver().hint(board),
+      ),
+      tutorialHand: false,
+    ),
+    (game) async {
+      await _settle(game);
+      final arrow = _arrows(game).single;
+      expect(arrow.opacity, 0);
+
+      game.bloc.add(const HintPressed(free: true));
+      await _settle(game, seconds: 0.5);
+      final hint = game.bloc.state.hint!;
+      expect(arrow.move, hint);
+      expect(arrow.opacity, greaterThan(0.9));
+      _render(game);
+
+      game.bloc.add(BottleTapped(hint.from));
+      await _settle(game, seconds: 0.5);
+      expect(arrow.opacity, lessThan(0.05));
     },
   );
 
