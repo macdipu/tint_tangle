@@ -93,7 +93,12 @@ class _AudioPlayerVoice implements SfxVoice {
   ).build();
 
   static Future<SfxVoice> create(Sfx sfx) async {
-    final player = AudioPlayer()..audioCache = FlameAudio.audioCache;
+    final player = AudioPlayer()
+      ..audioCache = FlameAudio.audioCache
+      // No position polling: low-latency clips never report completion, so
+      // the default per-frame updater would call the platform every frame
+      // for as long as the app runs, once per player.
+      ..positionUpdater = null;
     await player.setAudioContext(_context);
     await player.setPlayerMode(PlayerMode.lowLatency);
     // stop, not release: the clip stays loaded for the next replay.

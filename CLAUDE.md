@@ -36,6 +36,7 @@ Flutter is managed by fvm. An old Dart 3.4.1 at `C:\tools\dart-sdk` is on PATH a
 | Run (dev) | `flutter run --dart-define-from-file=config/dev.json` |
 | Generate assets (images, sounds, levels) | `bash scripts/gen_assets.sh` |
 | Visual regression | `bash scripts/golden.sh` (`--update` to accept changes) |
+| Soak test (lag/leaks, device) | `flutter test integration_test/soak_test.dart -d <device> --dart-define-from-file=config/dev.json` |
 | Release AAB | `bash scripts/build_release.sh` |
 
 ## 3. Architecture rules (do not break)

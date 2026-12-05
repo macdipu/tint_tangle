@@ -66,6 +66,9 @@ class FlameMusicService implements MusicService {
     // uncaught error; the zone turns it into a log line.
     runZonedGuarded(() {
       final bgm = Bgm(audioCache: FlameAudio.audioCache);
+      // A loop never completes, so the default per-frame position updater
+      // would call the platform on every frame while music plays.
+      bgm.audioPlayer.positionUpdater = null;
       _bgm = bgm;
       unawaited(
         _guard(

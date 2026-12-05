@@ -170,3 +170,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 16:54 · machine: chowdhury · branch: main@f03d037
 - **Summary:** 3D lab room background and domed candy buttons; assets and goldens regenerated
 - **Next:** Owner: check menu and a level on a phone
+
+### 2026-12-05 17:26 · machine: chowdhury · branch: main@33e648d
+- **Summary:** Lag: turned off per-frame audio position polling; added a soak test that plays 10 levels and logs frames and memory
+- **Next:** Familiar + potion orders, undo pack/inventory, missions/streak/chests, Zen, economy tuning

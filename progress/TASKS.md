@@ -172,6 +172,8 @@ Correctness (P1):
 **DONE (chowdhury, 2026-12-05)**, device check pending
 - [x] Cause: `FlameAudio.play` made a native AudioPlayer per sound and never freed it (low-latency mode)
 - [x] `SfxVoiceBank`: fixed players per effect, shared app-wide; leak regression test
+- [x] Second cause: every audio player polled its position on every frame forever (low-latency clips and the music loop never "complete"); polling turned off
+- [x] Soak test `integration_test/soak_test.dart`: 10 levels on emulator, memory flat (2556 to 2575 MB), frame time steady, no callbacks left over
 - [ ] Owner: play 10+ levels on a phone, confirm no slowdown and that every sound still plays
 
 ## Art: stronger 3D look (asset_gen)
