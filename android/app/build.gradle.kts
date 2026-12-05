@@ -22,15 +22,21 @@ if ((project.findProperty("storeBuild") as String?) == "true") {
     if (keystoreProperties.isEmpty) {
         throw GradleException("Store build needs android/key.properties (upload key).")
     }
+    if (!file("google-services.json").exists()) {
+        throw GradleException("Store build needs android/app/google-services.json (bash scripts/secrets.sh restore).")
+    }
 }
 
 plugins {
     id("com.android.application")
-    // START: FlutterFire Configuration
-    id("com.google.gms.google-services")
-    // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// google-services.json is gitignored (restored from secrets/secrets.tar.gpg).
+// Without it, debug builds still work: Dart code reads lib/firebase_options.dart.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 android {

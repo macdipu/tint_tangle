@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Builds the signed Android App Bundle for Play. Needs config/prod.json and android/key.properties (both gitignored).
+# Builds the signed Android App Bundle for Play. Needs config/prod.json and android/key.properties (both gitignored;
+# restore them with: bash scripts/secrets.sh restore).
+# Usage: bash scripts/build_release.sh [--apk]   (--apk also builds a signed release APK)
+# SKIP_CHECKS=1 skips scripts/check.sh (the release workflow runs it as its own step).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,6 +24,12 @@ case "$PRIVACY_POLICY_URL" in
   *) echo "config/prod.json needs PRIVACY_POLICY_URL (https://...)" >&2; exit 1 ;;
 esac
 
-bash scripts/check.sh
-flutter build appbundle --release --dart-define-from-file=config/prod.json   --obfuscate --split-debug-info=build/symbols   --android-project-arg=storeBuild=true   --android-project-arg="admobAppId=$ADMOB_APP_ID"
+[ "${SKIP_CHECKS:-}" = 1 ] || bash scripts/check.sh
+args=(--release --dart-define-from-file=config/prod.json --obfuscate --split-debug-info=build/symbols
+  --android-project-arg=storeBuild=true --android-project-arg="admobAppId=$ADMOB_APP_ID")
+flutter build appbundle "${args[@]}"
 echo "AAB: build/app/outputs/bundle/release/app-release.aab"
+if [ "${1:-}" = --apk ]; then
+  flutter build apk "${args[@]}"
+  echo "APK: build/app/outputs/flutter-apk/app-release.apk"
+fi

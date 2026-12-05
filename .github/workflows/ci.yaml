@@ -30,5 +30,16 @@ jobs:
           if find test -name '*_test.dart' | grep -q .; then dart test --coverage=coverage; fi
       - name: App tests
         run: if find test -name '*_test.dart' | grep -q .; then flutter test --coverage --exclude-tags golden; fi
+      # Only google-services.json is needed for the debug build. Forks and
+      # PRs from forks get no secrets; Gradle then skips the Google services
+      # plugin, so the build still passes.
+      - name: Restore google-services.json
+        env:
+          SECRETS_PASSPHRASE: ${{ secrets.SECRETS_PASSPHRASE }}
+        run: |
+          if [ -n "$SECRETS_PASSPHRASE" ]; then
+            bash scripts/secrets.sh restore
+            rm -f android/key.properties android/*.jks config/prod.json
+          fi
       - name: Build debug APK
         run: flutter build apk --debug --dart-define-from-file=config/dev.json

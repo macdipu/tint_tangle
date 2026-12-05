@@ -238,3 +238,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 21:40 · machine: chowdhury · branch: main@22d7e18
 - **Summary:** Analytics funnel/ads wrapper, game strings to ARB + spoken labels, extra-bottle ratio report (cloud save deferred by owner)
 - **Next:** Owner: decide 1-empty hard/boss levels; release prep
+
+### 2026-12-05 22:40 · machine: chowdhury · branch: main@cafb8fb
+- **Summary:** Released 1.1.0 to Play review; fixed CI debug build; encrypted secrets bundle + release workflow
+- **Next:** Owner: store passphrase, push, run release workflow once; then next TODO

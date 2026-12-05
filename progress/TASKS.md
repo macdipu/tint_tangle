@@ -84,6 +84,9 @@ One task in progress per machine. Update checkboxes as you go.
   - [x] GitHub Pages live; privacy URL returns 200
   - [x] Store settings (Puzzle, contact email); production release 1 (1.0.0) saved, 178 countries; no internal test (owner choice)
   - [ ] Owner: send 12 changes for review in Publishing overview once the quick check clears the stale privacy-URL 404
+  - [x] Production release 2 (1.1.0) uploaded with notes, full rollout, sent for review 2026-12-05 (Edge automation; AAB set via in-page File, CDP file input crashes the tab)
+  - [x] CI debug build fixed (google-services plugin only when the json exists); secrets committed encrypted (secrets/secrets.tar.gpg, docs/release/SECRETS.md), GitHub secret SECRETS_PASSPHRASE set, manual release.yaml builds signed AAB/APK
+  - [ ] Owner: save the passphrase (~/tint_tangle_SECRETS_PASSPHRASE.txt) in a password manager, then delete the file; push and confirm ci + release workflows go green
   - [ ] Play Games Services: deferred to an update (Cloud project choice open: chowdhuryelab or a new one)
 
 ## M7b: Reminders, review and update prompts (design §13 item 6, before release)

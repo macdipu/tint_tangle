@@ -1,0 +1,65 @@
+# Manual signed build: Actions > release > Run workflow. Decrypts
+# secrets/secrets.tar.gpg with the SECRETS_PASSPHRASE secret, runs the checks,
+# then builds the Play AAB (and the release APK unless unticked). Upload to Play
+# stays manual. The repo is public: any signed-in GitHub user can download the
+# artifacts, which hold only what Play ships to users anyway (plus symbols).
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk:
+        description: Also build a signed release APK
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+      - name: Restore secrets
+        env:
+          SECRETS_PASSPHRASE: ${{ secrets.SECRETS_PASSPHRASE }}
+        run: |
+          if [ -z "$SECRETS_PASSPHRASE" ]; then
+            echo "::error::Repository secret SECRETS_PASSPHRASE is not set"
+            exit 1
+          fi
+          bash scripts/secrets.sh restore
+      - name: Dependencies
+        run: |
+          flutter pub get
+          (cd packages/tint_engine && dart pub get)
+      - name: Checks
+        run: bash scripts/check.sh
+      - name: Build
+        run: SKIP_CHECKS=1 bash scripts/build_release.sh ${{ inputs.apk && '--apk' || '' }}
+      - name: Version
+        id: version
+        run: echo "name=$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tint_tangle-${{ steps.version.outputs.name }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/mapping/release/mapping.txt
+            build/symbols/
+      - name: Remove secrets
+        if: always()
+        run: rm -f android/key.properties android/*.jks android/app/google-services.json config/prod.json
