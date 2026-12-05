@@ -152,7 +152,8 @@ Correctness (P1):
 - [x] Daily missions (3/day); win streak; milestone chests (fixed rewards) (2026-12-05): /missions page, menu Missions card from level 3, streak = wins in a row with no restart (bonus 15/30/60 at 3/5/10, then every 10), free chest 25 coins every 4 h, level chest 100 coins + hint every 10 levels
 - [x] Hidden layers from L41 (2026-12-05): `Bottle.hidden` + `HiddenLayers.apply` (engine), dark "?" layers, one-time tip on the first covered board, golden `bottle_covered`. See the "As built" note under the LEVEL_PLAN intro table
 - [x] Locked bottles from L101 (2026-12-05): `Bottle.lock` + derived `LevelState.isLocked`, PourRules refuse locked bottles, `level_gen.dart --locks` added 80 locks to the pack, padlock in the key color (`LockRenderer`), one-time tip, golden `bottle_locked`
-- [ ] Special mechanics: small bottles (engine + generator + intro levels); forced-guess check for hidden layers
+- [x] Small bottles from L151 (2026-12-05): capacity 3 empty bottle, `SmallBottles` + `Bottle.isComplete` (engine), `level_gen.dart --small` added 34 to the pack (`"small": [i]`), cork plug (`PlugRenderer`), one-time tip, golden `bottle_small`
+- [ ] Forced-guess check for hidden layers (LEVEL_PLAN 5.0.1)
 - [x] Zen Mode; after-L300 "more soon" screen (2026-12-05): /zen from level 30 (menu Zen card), endless generated calm levels (one color under current, 4-7 colors, 2 empties, safe opening), 3 coins a win, no interstitials, no progress or stars saved; resumable via the `zen` attempt slot. Level 300 Next and menu Play past 300 open /more-soon
 - [ ] Bottle skins, liquid effects; profile, stats (achievements and return-player gift done 2026-12-05)
 - [x] Familiar (from M5, done 2026-12-05 with the Potion Shop)

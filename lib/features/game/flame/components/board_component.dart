@@ -16,6 +16,7 @@ import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
 import 'package:tint_tangle/features/game/flame/render/lock_renderer.dart';
+import 'package:tint_tangle/features/game/flame/render/plug_renderer.dart';
 import 'package:tint_tangle/features/game/flame/render/symbol_renderer.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
@@ -42,6 +43,7 @@ class BoardComponent extends PositionComponent
   late final LiquidRenderer _renderer = _look.liquid.createRenderer(_look.jar);
   late final SymbolRenderer _symbols = SymbolRenderer(_look.jar);
   late final LockRenderer _locks = LockRenderer(_look.jar);
+  late final PlugRenderer _plug = PlugRenderer(_look.jar);
   final List<BottleComponent> _bottles = [];
   final List<PedestalComponent> _pedestals = [];
   late final StreamComponent _stream = StreamComponent(
@@ -145,6 +147,7 @@ class BoardComponent extends PositionComponent
         renderer: _renderer,
         symbols: _symbols,
         locks: _locks,
+        plug: _plug,
         jar: look.jar,
         cork: look.cork,
         onTap: (index) => bloc.add(BottleTapped(index)),
@@ -204,12 +207,13 @@ class BoardComponent extends PositionComponent
     var done = 0;
     for (var i = 0; i < _bottles.length; i++) {
       _syncLock(_bottles[i], state.board, i);
+      _bottles[i].small =
+          state.board.bottles[i].capacity < defaultBottleCapacity;
     }
     for (var i = 0; i < _bottles.length; i++) {
       _bottles[i]
         ..layers = _layersOf(state.board.bottles[i])
-        ..completed =
-            state.board.bottles[i].isFull && state.board.bottles[i].isUniform
+        ..completed = state.board.bottles[i].isComplete
         ..selected = state.selected == i
         ..highlighted = hint != null && (hint.from == i || hint.to == i)
         ..priority = 0;

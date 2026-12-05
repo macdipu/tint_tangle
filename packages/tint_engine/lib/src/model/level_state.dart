@@ -6,15 +6,17 @@ class LevelState extends Equatable {
   LevelState(List<Bottle> bottles) : bottles = List.unmodifiable(bottles);
 
   /// Builds a state from plain layer lists (handy for tests and level files).
-  /// [locks] maps a bottle index to its key color.
+  /// [locks] maps a bottle index to its key color, [capacities] a bottle
+  /// index to its own size (small bottles).
   factory LevelState.fromLayers(
     List<List<int>> layers, {
     int capacity = defaultBottleCapacity,
     Map<int, int> locks = const {},
+    Map<int, int> capacities = const {},
   }) {
     return LevelState([
       for (var i = 0; i < layers.length; i++)
-        Bottle(layers[i], capacity: capacity, lock: locks[i]),
+        Bottle(layers[i], capacity: capacities[i] ?? capacity, lock: locks[i]),
     ]);
   }
 
@@ -29,7 +31,7 @@ class LevelState extends Equatable {
     final key = bottles[index].lock;
     if (key == null) return false;
     for (final b in bottles) {
-      if (b.isFull && b.isUniform && b.topColor == key) return false;
+      if (b.isComplete && b.topColor == key) return false;
     }
     return true;
   }

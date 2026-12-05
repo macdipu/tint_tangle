@@ -32,7 +32,7 @@ abstract final class LockedBottles {
     final colors = <int>{for (final b in state.bottles) ...b.layers};
     final done = {
       for (final b in state.bottles)
-        if (b.isFull && b.isUniform) b.topColor!,
+        if (b.isComplete) b.topColor!,
     };
     final result = <({int bottle, int key})>[
       for (var i = 0; i < state.bottleCount; i++)

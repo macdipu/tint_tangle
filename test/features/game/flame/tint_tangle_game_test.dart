@@ -104,6 +104,7 @@ void main() {
           .firstWhere((b) => b.index == i);
       expect(bottle(2).lockColor, isNotNull);
       expect(bottle(0).lockColor, isNull);
+      expect(bottle(3).small, isFalse);
       _render(game);
       await _play(game, const Move(from: 0, to: 3, count: 1, color: 2));
       await _play(game, const Move(from: 1, to: 0, count: 1, color: 1));

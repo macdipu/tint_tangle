@@ -15,6 +15,8 @@
 // 5. From level 101, medium-or-harder levels lock one filled bottle
 //    (LockedBottles) when a lock keeps them solvable; par is re-measured.
 //    `--locks` adds locks to the existing pack without rebuilding it.
+//    From level 151 normal-slot levels shrink one empty bottle to 3 layers
+//    (SmallBottles), the same way; `--small` adds them to the pack.
 // 6. When no seed passes (common from 10 colours), OpeningRepair swaps
 //    layers in a generated layout until its opening is safe.
 //
@@ -81,9 +83,28 @@ Candidate? lockLevel(int n, LevelState state) {
   return null;
 }
 
+/// Shrinks one empty bottle of [n]'s layout (SmallBottles), or null when
+/// no shrink keeps the level solvable with a safe opening.
+Candidate? smallLevel(int n, LevelState state) {
+  if (!SmallBottles.wanted(n)) return null;
+  if (state.bottles.any((b) => b.capacity < defaultBottleCapacity)) return null;
+  const analyzer = LevelAnalyzer();
+  const opening = OpeningCheck();
+  for (final i in SmallBottles.candidates(state)) {
+    final small = SmallBottles.apply(state, i);
+    if (!opening.isSafe(small, depth: safeDepth(n))) continue;
+    final a = analyzer.analyze(small, seed: n);
+    if (a.solvable) return (state: small, analysis: a);
+  }
+  stderr.writeln('level $n: no safe small bottle, left as is');
+  return null;
+}
+
 Future<void> main(List<String> args) async {
-  // `--locks` adds locks to the bundled pack without rebuilding layouts.
-  if (args.isNotEmpty && args.first == '--locks') return await _addLocks();
+  // `--locks` and `--small` add a mechanic to the bundled pack without
+  // rebuilding layouts.
+  final pass = args.isEmpty ? null : _passes[args.first];
+  if (pass != null) return await _augment(pass);
   final count = args.isNotEmpty ? int.parse(args.first) : levelCount;
   final workers = Platform.numberOfProcessors.clamp(1, 8);
   final watch = Stopwatch()..start();
@@ -114,7 +135,34 @@ Future<void> main(List<String> args) async {
 
 const _packPath = 'assets/levels/levels.json';
 
-Future<void> _addLocks() async {
+/// A post pass over the bundled pack: adds one mechanic to the levels that
+/// want it, keeping layouts, and writes the pack back.
+typedef Pass = ({
+  String name,
+  bool Function(int n) wanted,
+  Candidate? Function(int n, LevelState state) apply,
+});
+
+const _passes = <String, Pass>{
+  '--locks': (name: 'Locked', wanted: LockedBottles.wanted, apply: lockLevel),
+  '--small': (name: 'Shrank', wanted: SmallBottles.wanted, apply: smallLevel),
+};
+
+/// A pack entry back to a board, with its lock and small bottles.
+LevelState _parse(Map<String, dynamic> e) {
+  final lock = e['lock'] as List<dynamic>?;
+  final small = e['small'] as List<dynamic>? ?? const [];
+  return LevelState.fromLayers(
+    [
+      for (final b in e['bottles'] as List<dynamic>)
+        (b as List<dynamic>).cast<int>(),
+    ],
+    locks: lock == null ? const {} : {lock[0] as int: lock[1] as int},
+    capacities: {for (final i in small) i as int: SmallBottles.capacity},
+  );
+}
+
+Future<void> _augment(Pass pass) async {
   final watch = Stopwatch()..start();
   final file = File(_packPath);
   final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
@@ -124,32 +172,27 @@ Future<void> _addLocks() async {
   final workers = Platform.numberOfProcessors.clamp(1, 8);
   final todo = [
     for (final e in entries)
-      if (LockedBottles.wanted(e['n'] as int) && e['lock'] == null) e,
+      if (pass.wanted(e['n'] as int)) e,
   ];
   final parts = await Future.wait([
     for (var w = 0; w < workers; w++)
       Isolate.run(() {
         final out = <int, Map<String, Object>>{};
         for (var i = w; i < todo.length; i += workers) {
-          final e = todo[i];
-          final n = e['n'] as int;
-          final state = LevelState.fromLayers([
-            for (final b in e['bottles'] as List<dynamic>)
-              (b as List<dynamic>).cast<int>(),
-          ]);
-          final locked = lockLevel(n, state);
-          if (locked != null) out[n] = _entry(n, locked.state, locked.analysis);
+          final n = todo[i]['n'] as int;
+          final done = pass.apply(n, _parse(todo[i]));
+          if (done != null) out[n] = _entry(n, done.state, done.analysis);
         }
         return out;
       }),
   ]);
-  final locked = {for (final p in parts) ...p};
-  final levels = [for (final e in entries) locked[e['n'] as int] ?? e];
+  final changed = {for (final p in parts) ...p};
+  final levels = [for (final e in entries) changed[e['n'] as int] ?? e];
   file.writeAsStringSync(
     const JsonEncoder().convert({'version': 1, 'levels': levels}),
   );
   stdout.writeln(
-    'Locked ${locked.length} of ${todo.length} levels, '
+    '${pass.name} ${changed.length} of ${todo.length} levels, '
     '${watch.elapsed.inSeconds}s',
   );
 }
@@ -214,7 +257,8 @@ Future<void> _addLocks() async {
       passing.sort((a, b) => a.analysis.score.compareTo(b.analysis.score));
       chosen = passing[(targetRank(n) * (passing.length - 1)).round()];
     }
-    final kept = lockLevel(n, chosen.state) ?? chosen;
+    final locked = lockLevel(n, chosen.state) ?? chosen;
+    final kept = smallLevel(n, locked.state) ?? locked;
     levels.add(_entry(n, kept.state, kept.analysis));
 
     if (n % 10 == 0) {
@@ -238,4 +282,10 @@ Map<String, Object> _entry(int n, LevelState state, LevelAnalysis a) => {
   // [bottle index, key color] of the locked bottle (LockedBottles).
   for (var i = 0; i < state.bottleCount; i++)
     if (state.bottles[i].lock != null) 'lock': [i, state.bottles[i].lock!],
+  // Indexes of small bottles (SmallBottles).
+  if (state.bottles.any((b) => b.capacity < defaultBottleCapacity))
+    'small': [
+      for (var i = 0; i < state.bottleCount; i++)
+        if (state.bottles[i].capacity < defaultBottleCapacity) i,
+    ],
 };

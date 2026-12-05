@@ -102,6 +102,29 @@ void main() {
       },
     );
 
+    test(
+      'small bottles start at level 151 and are empty at the start',
+      () async {
+        var small = 0;
+        for (var n = 1; n <= 300; n++) {
+          final board = (await repo.load(n)).board;
+          final shrunk = board.bottles.where(
+            (b) => b.capacity < defaultBottleCapacity,
+          );
+          if (shrunk.isEmpty) continue;
+          small++;
+          expect(SmallBottles.wanted(n), isTrue, reason: 'level $n');
+          expect(board.hasLocks, isFalse, reason: 'level $n stacks mechanics');
+          for (final b in shrunk) {
+            expect(b.capacity, SmallBottles.capacity);
+            expect(b.isEmpty, isTrue, reason: 'level $n');
+          }
+        }
+        expect((await repo.load(151)).board.bottles.last.capacity, 3);
+        expect(small, greaterThan(25));
+      },
+    );
+
     test('is deterministic for a given level', () async {
       final a = await repo.load(42);
       final b = await PackLevelRepository(bundle: _FileBundle()).load(42);

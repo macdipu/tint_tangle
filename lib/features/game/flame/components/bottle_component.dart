@@ -9,6 +9,7 @@ import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
 import 'package:tint_tangle/features/game/flame/render/lock_renderer.dart';
+import 'package:tint_tangle/features/game/flame/render/plug_renderer.dart';
 import 'package:tint_tangle/features/game/flame/render/stream_painter.dart';
 import 'package:tint_tangle/features/game/flame/render/symbol_renderer.dart';
 
@@ -24,6 +25,7 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     required this.layers,
     this.symbols,
     this.locks,
+    this.plug,
     this.jar = JarSpec.flask,
     this.cork = const WoodCork(),
   }) : super(
@@ -48,6 +50,12 @@ class BottleComponent extends PositionComponent with TapCallbacks {
 
   /// Colour-blind symbols, drawn over the glass when [showSymbols] is on.
   final SymbolRenderer? symbols;
+
+  /// Draws the cork plug of a small bottle.
+  final PlugRenderer? plug;
+
+  /// Holds one layer less (small-bottle mechanic). Set by the board.
+  bool small = false;
 
   /// Draws the padlock while [lockColor] is set.
   final LockRenderer? locks;
@@ -204,6 +212,7 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     if (completed) canvas.drawPath(jar.glass, _doneGlow);
     back.render(canvas, size: size, overridePaint: _spritePaint);
     renderer.paint(canvas, layers, counterRotation: -angle);
+    if (small) plug?.paint(canvas);
     front.render(canvas, size: size, overridePaint: _spritePaint);
     final symbols = this.symbols;
     if (symbols != null && (showSymbols || _hasCovered)) {

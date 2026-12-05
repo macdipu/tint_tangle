@@ -117,6 +117,8 @@ Levels 1-20 stay low and smooth on purpose: no player should quit before learnin
 
 **As built (2026-12-05), locked bottles:** from level 101 every medium, hard, medium-hard and boss level tries to lock one filled bottle (level 101 always tries). The padlock shows a key color; the bottle cannot be poured from or into while no bottle is full of that color. Locked or not is worked out from the board, so an undo that breaks the key bottle locks it again. The locked bottle never holds its own key color. The level tool (`level_gen.dart --locks`) adds the lock to the existing pack, keeping layouts, and only when the level still solves and its opening stays safe; par is re-measured. 80 of 101 eligible levels got a lock, 19 of them one move more par. A one-time tip explains it on the first locked board.
 
+**As built (2026-12-05), small bottles:** from level 151 (the intro) and then on normal-slot levels, one empty bottle holds 3 layers instead of 4. It shows a cork plug in its top slot. Locks sit on the harder slots, so a level never has both. A small bottle full of one color is not a finished color (`Bottle.isComplete`), so it never opens a lock, corks or counts as a potion. Added by `level_gen.dart --small` with the same rules as locks (solvable, safe opening, par re-measured): 34 of 46 eligible levels, 24 of them with a higher par (average +0.7). A one-time tip explains it.
+
 Interstitials start only after level 20.
 
 ## 5. How Watching an Ad Makes It Easier

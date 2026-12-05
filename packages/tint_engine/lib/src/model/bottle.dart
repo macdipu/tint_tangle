@@ -60,6 +60,12 @@ class Bottle extends Equatable {
   /// Solved bottle: empty, or full of a single color.
   bool get isSolved => isEmpty || (isFull && isUniform);
 
+  /// Holds a whole color: full, one color, and normal size. A small bottle
+  /// full of one color is not complete, because each color has
+  /// [defaultBottleCapacity] layers and the rest are elsewhere.
+  bool get isComplete =>
+      isFull && isUniform && capacity >= defaultBottleCapacity;
+
   /// A copy without the top [count] layers. A covered layer that ends up on
   /// top is revealed, and stays revealed.
   Bottle removeTop(int count) {

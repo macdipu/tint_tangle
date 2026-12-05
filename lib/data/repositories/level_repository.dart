@@ -83,10 +83,14 @@ class PackLevelRepository implements LevelRepository {
       result[number] = LevelData(
         number: number,
         board: HiddenLayers.apply(
-          LevelState.fromLayers([
-            for (final b in map['bottles'] as List<dynamic>)
-              (b as List<dynamic>).cast<int>(),
-          ], locks: _locks(map['lock'])),
+          LevelState.fromLayers(
+            [
+              for (final b in map['bottles'] as List<dynamic>)
+                (b as List<dynamic>).cast<int>(),
+            ],
+            locks: _locks(map['lock']),
+            capacities: _small(map['small']),
+          ),
           number,
         ),
         par: map['par'] as int,
@@ -100,6 +104,12 @@ class PackLevelRepository implements LevelRepository {
   static Map<int, int> _locks(Object? raw) {
     if (raw is! List || raw.length != 2) return const {};
     return {raw[0] as int: raw[1] as int};
+  }
+
+  /// `"small": [bottle, ...]` from the level tool: bottles one layer short.
+  static Map<int, int> _small(Object? raw) {
+    if (raw is! List) return const {};
+    return {for (final i in raw) i as int: SmallBottles.capacity};
   }
 
   @override

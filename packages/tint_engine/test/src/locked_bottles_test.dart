@@ -10,7 +10,7 @@ void main() {
       [2, 2, 2, 2],
       [],
     ],
-    locks: {2: 0},
+    locks: const {2: 0},
   );
 
   group('locked bottle', () {
@@ -62,7 +62,7 @@ void main() {
           [1, 0],
           [],
         ],
-        locks: {0: 2},
+        locks: const {0: 2},
       );
       expect(locked.canonicalKey, isNot(open.canonicalKey));
     });
@@ -77,7 +77,7 @@ void main() {
           [],
           [],
         ],
-        locks: {3: 0},
+        locks: const {3: 0},
       );
       final r = const Solver(maxNodes: 200000).solve(s);
       expect(r.isSolved, isTrue);

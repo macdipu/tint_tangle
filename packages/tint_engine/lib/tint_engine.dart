@@ -10,6 +10,7 @@ export 'src/generator/level_params.dart';
 export 'src/generator/locked_bottles.dart';
 export 'src/generator/opening_repair.dart';
 export 'src/generator/seeded_rng.dart';
+export 'src/generator/small_bottles.dart';
 export 'src/generator/tutorial_levels.dart';
 export 'src/model/bottle.dart';
 export 'src/model/level_state.dart';

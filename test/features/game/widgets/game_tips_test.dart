@@ -131,6 +131,22 @@ void main() {
     await drain(tester);
   });
 
+  testWidgets('a small bottle gets its tip', (tester) async {
+    final p = puzzle(number: 151);
+    final small = LevelData(
+      number: 151,
+      board: LevelState([
+        ...p.board.bottles.take(2),
+        Bottle(const [], capacity: SmallBottles.capacity),
+      ]),
+      par: p.par,
+    );
+    await pump(tester, data: small);
+    await tester.pump();
+    expect(find.text(GameTips.smallMessage), findsOneWidget);
+    await drain(tester);
+  });
+
   testWidgets('no covered-layer tip on a plain board', (tester) async {
     await pump(tester);
     await tester.pump();

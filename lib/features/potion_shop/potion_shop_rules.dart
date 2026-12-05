@@ -32,7 +32,7 @@ abstract final class PotionShopRules {
   static Map<int, int> potionsFrom(LevelState board) {
     final made = <int, int>{};
     for (final b in board.bottles) {
-      if (b.layers.isEmpty || !b.isSolved) continue;
+      if (!b.isComplete) continue;
       final c = b.layers.first;
       made[c] = (made[c] ?? 0) + 1;
     }
