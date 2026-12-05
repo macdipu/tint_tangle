@@ -27,6 +27,7 @@ import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
 import 'package:tint_tangle/features/updates/update_host.dart';
+import 'package:tint_tangle/features/updates/update_status.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -122,6 +123,10 @@ class TintTangleApp extends StatelessWidget {
         RepositoryProvider<LinkService>.value(value: links),
         RepositoryProvider<ReminderService>.value(value: reminders),
         RepositoryProvider<UpdateService>.value(value: updates),
+        RepositoryProvider<UpdateStatus>(
+          create: (_) => UpdateStatus(updates),
+          dispose: (s) => s.dispose(),
+        ),
         RepositoryProvider<ReviewPrompter>.value(
           value:
               review ??
@@ -193,7 +198,15 @@ class TintTangleApp extends StatelessWidget {
                     child: MusicHost(
                       service: music,
                       child: _DailyRefresh(
-                        child: ReminderHost(child: UpdateHost(child: child!)),
+                        child: ReminderHost(
+                          child: UpdateHost(
+                            navigatorContext: () => appRouter
+                                .routerDelegate
+                                .navigatorKey
+                                .currentContext,
+                            child: child!,
+                          ),
+                        ),
                       ),
                     ),
                   ),

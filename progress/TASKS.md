@@ -191,6 +191,11 @@ Correctness (P1):
 - [x] Regenerated assets, updated 10 bottle/pedestal goldens; feature graphic regenerated
 - [ ] Owner: look at a level on a phone; re-upload the feature graphic to Play Console if keeping it
 
+## Update alert (owner request 2026-12-05)
+**DONE (chowdhury, 2026-12-05)**
+- [x] Newer version on Play: popup "New version" (Update / Later) once per run; Update downloads in the background then offers Restart; Later leaves a Settings row "A new version is available" and a "!" on the menu Settings button. Critical (priority 4+) stays the full-screen Play flow
+- [ ] Owner check from an internal test track (in-app updates do nothing in debug or sideloaded builds)
+
 ## Haptics (owner request 2026-12-05)
 **DONE (chowdhury, 2026-12-05)**
 - [x] Board haptics: pick, pour, finished bottle, refused move, win, star stamp; Settings switch "Vibration (haptics)" turns all off

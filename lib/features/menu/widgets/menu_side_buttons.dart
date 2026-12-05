@@ -6,6 +6,7 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/store_nudge.dart';
+import 'package:tint_tangle/features/updates/update_status.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Round buttons down the right side of the lab: Potion Shop, Store, Levels,
@@ -73,11 +74,16 @@ class MenuSideButtons extends StatelessWidget {
         const SizedBox(height: 14),
         _Captioned(
           caption: 'Settings',
-          child: RoundIconButton(
-            icon: 'icon_settings',
-            semanticLabel: 'Settings',
-            size: 60,
-            onPressed: () => context.go('/settings'),
+          // A badge while a newer version waits; Settings has the Update row.
+          child: ListenableBuilder(
+            listenable: context.read<UpdateStatus>().changes,
+            builder: (context, _) => RoundIconButton(
+              icon: 'icon_settings',
+              badge: context.read<UpdateStatus>().available ? '!' : null,
+              semanticLabel: 'Settings',
+              size: 60,
+              onPressed: () => context.go('/settings'),
+            ),
           ),
         ),
       ],

@@ -8,11 +8,13 @@ import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/reminders/reminder_ask.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/settings/view/settings_page.dart';
+import 'package:tint_tangle/features/updates/update_status.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
 import 'package:tint_tangle/services/links/link_service.dart';
 import 'package:tint_tangle/services/notifications/reminder_service.dart';
+import 'package:tint_tangle/services/updates/update_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Ads that say the law requires the privacy choices (EEA consent).
@@ -39,6 +41,7 @@ void main() {
     LinkService? links,
     ReminderService? reminders,
     TipsRepository? tips,
+    UpdateStatus? updates,
   }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
@@ -56,6 +59,9 @@ void main() {
         providers: [
           RepositoryProvider<AdsService>.value(value: ads ?? FakeAdsService()),
           RepositoryProvider<AppInfo>.value(value: info),
+          RepositoryProvider<UpdateStatus>.value(
+            value: updates ?? UpdateStatus(const NoUpdateService()),
+          ),
           RepositoryProvider<LinkService>.value(
             value: links ?? FakeLinkService(),
           ),
@@ -218,5 +224,24 @@ void main() {
     // Let the toast timer run out so the test ends clean.
     await tester.pump(const Duration(seconds: 10));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('an update row appears while a new version waits', (
+    tester,
+  ) async {
+    final service = FakeUpdateService();
+    final updates = UpdateStatus(service);
+    addTearDown(updates.dispose);
+    await pump(tester, updates: updates);
+    expect(find.text('A new version is available'), findsNothing);
+
+    updates.update(const UpdateCheck(available: true, flexibleAllowed: true));
+    await tester.pumpAndSettle();
+    expect(find.text('A new version is available'), findsOneWidget);
+    await tester.ensureVisible(find.text('Update'));
+    await tester.tap(find.text('Update'));
+    await tester.pumpAndSettle();
+    expect(service.flexibleStarts, 1);
+    expect(service.installs, 1);
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/features/store/store_nudge.dart';
+import 'package:tint_tangle/services/updates/update_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 import 'menu_harness.dart';
@@ -36,5 +37,19 @@ void main() {
     final h = MenuHarness(coins: 0);
     await h.pump(tester);
     expect(_store(tester).badge, isNull);
+  });
+
+  testWidgets('Settings shows a badge while an update waits', (tester) async {
+    final h = MenuHarness();
+    await h.pump(tester);
+    RoundIconButton settings() => tester.widget<RoundIconButton>(
+      find.byWidgetPredicate(
+        (w) => w is RoundIconButton && w.icon == 'icon_settings',
+      ),
+    );
+    expect(settings().badge, isNull);
+    h.updates.update(const UpdateCheck(available: true));
+    await tester.pump();
+    expect(settings().badge, '!');
   });
 }

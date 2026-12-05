@@ -202,3 +202,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:34 · machine: chowdhury · branch: main@06356e7
 - **Summary:** Achievements and welcome-back gift on the Missions page; simulation updated
 - **Next:** P7 nudges (affordable nudge on win, Store badge); owner phone check
+
+### 2026-12-05 19:44 · machine: chowdhury · branch: main@878ef70
+- **Summary:** Store nudges (badge, win toast); update alert popup, Settings row and badge
+- **Next:** P7 ledger analytics; owner checks on phone and internal track

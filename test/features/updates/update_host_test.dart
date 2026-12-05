@@ -2,16 +2,30 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/features/updates/update_host.dart';
+import 'package:tint_tangle/features/updates/update_status.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
 import 'package:tint_tangle/services/updates/update_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 void main() {
-  Future<void> pump(WidgetTester tester, FakeUpdateService service) async {
+  late UpdateStatus status;
+
+  Future<void> pump(
+    WidgetTester tester,
+    FakeUpdateService service, {
+    bool withNavigator = false,
+  }) async {
+    status = UpdateStatus(service);
+    addTearDown(status.dispose);
+    final navKey = GlobalKey<NavigatorState>();
+    const body = SizedBox.expand();
     await tester.pumpWidget(
-      RepositoryProvider<UpdateService>.value(
-        value: service,
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<UpdateService>.value(value: service),
+          RepositoryProvider<UpdateStatus>.value(value: status),
+        ],
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: GameFeedbackScope(
@@ -21,10 +35,20 @@ void main() {
               soundOn: () => false,
               vibrationOn: () => false,
             ),
-            child: const GameToastHost(
+            child: GameToastHost(
               child: UpdateHost(
-                firstCheckDelay: Duration(seconds: 1),
-                child: SizedBox.expand(),
+                firstCheckDelay: const Duration(seconds: 1),
+                navigatorContext: withNavigator
+                    ? () => navKey.currentContext
+                    : null,
+                child: withNavigator
+                    ? Navigator(
+                        key: navKey,
+                        onGenerateRoute: (_) => PageRouteBuilder<void>(
+                          pageBuilder: (_, _, _) => body,
+                        ),
+                      )
+                    : body,
               ),
             ),
           ),
@@ -46,14 +70,20 @@ void main() {
     expect(service.checks, 1);
   });
 
-  testWidgets('a normal update downloads, then offers a restart', (
+  testWidgets('a normal update asks first; Update downloads, then restart', (
     tester,
   ) async {
     final service = FakeUpdateService(
       next: const UpdateCheck(available: true, flexibleAllowed: true),
     );
-    await pump(tester, service);
+    await pump(tester, service, withNavigator: true);
     await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('New version'), findsOneWidget);
+    expect(service.flexibleStarts, 0);
+    expect(status.available, isTrue);
+    await tester.tap(find.text('Update'));
+    await tester.pump();
     await tester.pump();
     expect(service.flexibleStarts, 1);
     expect(find.text('A new version is ready.'), findsOneWidget);
@@ -64,6 +94,33 @@ void main() {
     await tester.pump();
     expect(service.installs, 1);
     expect(service.immediates, 0);
+    await finishToast(tester);
+  });
+
+  testWidgets('Later keeps playing; the update stays available', (
+    tester,
+  ) async {
+    final service = FakeUpdateService(
+      next: const UpdateCheck(available: true, flexibleAllowed: true),
+    );
+    await pump(tester, service, withNavigator: true);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    expect(service.flexibleStarts, 0);
+    expect(status.available, isTrue);
+    expect(find.text('New version'), findsNothing);
+  });
+
+  testWidgets('with no navigator the question is a toast', (tester) async {
+    final service = FakeUpdateService(
+      next: const UpdateCheck(available: true, flexibleAllowed: true),
+    );
+    await pump(tester, service);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('A new version is on Google Play.'), findsOneWidget);
     await finishToast(tester);
   });
 

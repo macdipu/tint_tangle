@@ -19,9 +19,11 @@ import 'package:tint_tangle/features/reminders/reminder_ask.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
+import 'package:tint_tangle/features/updates/update_status.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
 import 'package:tint_tangle/services/haptics/haptics_service.dart';
 import 'package:tint_tangle/services/notifications/reminder_service.dart';
+import 'package:tint_tangle/services/updates/update_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 import '../../helpers/test_catalog.dart';
@@ -49,6 +51,7 @@ class MenuHarness {
   final haptics = FakeHapticsService();
   final tips = FakeTipsRepository();
   final Catalog catalog = testCatalog();
+  final UpdateStatus updates = UpdateStatus(const NoUpdateService());
   final reminders = FakeReminderService();
 
   late final progress = ProgressCubit(progressRepo);
@@ -114,6 +117,7 @@ class MenuHarness {
         providers: [
           RepositoryProvider<TipsRepository>.value(value: tips),
           RepositoryProvider<Catalog>.value(value: catalog),
+          RepositoryProvider<UpdateStatus>.value(value: updates),
           RepositoryProvider<ReminderService>.value(value: reminders),
         ],
         child: MultiBlocProvider(
