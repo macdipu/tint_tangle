@@ -9,18 +9,18 @@ import 'package:flutter/services.dart';
 class EconomyConfig {
   const EconomyConfig({
     this.starterCoins = 150,
-    this.hintPrice = 60,
-    this.extraBottlePrice = 120,
-    this.undoPackPrice = 40,
-    this.calmHourPrice = 300,
-    this.baseLevelReward = 10,
-    this.maxLevelReward = 30,
+    this.hintPrice = 80,
+    this.extraBottlePrice = 160,
+    this.undoPackPrice = 50,
+    this.calmHourPrice = 400,
+    this.baseLevelReward = 8,
+    this.maxLevelReward = 25,
     this.levelRewardStep = 2,
-    this.starBonus = 5,
+    this.starBonus = 4,
     this.bossBonus = 40,
     this.dailyChallengeReward = 100,
-    this.bonusAdCoins = 50,
-    this.bonusAdsPerDay = 5,
+    this.bonusAdCoins = 60,
+    this.bonusAdsPerDay = 6,
     this.calendarRewards = const [20, 30, 40, 60, 80, 100, 150],
   });
 

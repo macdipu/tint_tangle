@@ -10,23 +10,23 @@ import 'package:tint_tangle/features/economy/ledger.dart';
 void main() {
   group('CoinRules.levelReward', () {
     test('first clear: base + stars', () {
-      expect(CoinRules.levelReward(1, 3, previousStars: 0), 10 + 15);
-      expect(CoinRules.levelReward(1, 1, previousStars: 0), 10 + 5);
+      expect(CoinRules.levelReward(1, 3, previousStars: 0), 8 + 12);
+      expect(CoinRules.levelReward(1, 1, previousStars: 0), 8 + 4);
     });
 
-    test('base grows 2 per 10 levels and caps at 30', () {
-      expect(CoinRules.levelReward(21, 1, previousStars: 0), 14 + 5);
-      expect(CoinRules.levelReward(299, 1, previousStars: 0), 30 + 5);
+    test('base grows 2 per 10 levels and caps at 25', () {
+      expect(CoinRules.levelReward(21, 1, previousStars: 0), 12 + 4);
+      expect(CoinRules.levelReward(299, 1, previousStars: 0), 25 + 4);
     });
 
     test('boss levels add the boss bonus', () {
-      expect(CoinRules.levelReward(30, 2, previousStars: 0), 14 + 10 + 40);
+      expect(CoinRules.levelReward(30, 2, previousStars: 0), 12 + 8 + 40);
     });
 
     test('replays pay only for extra stars', () {
       expect(CoinRules.levelReward(5, 3, previousStars: 3), 0);
       expect(CoinRules.levelReward(5, 2, previousStars: 3), 0);
-      expect(CoinRules.levelReward(5, 3, previousStars: 1), 10);
+      expect(CoinRules.levelReward(5, 3, previousStars: 1), 8);
     });
   });
 

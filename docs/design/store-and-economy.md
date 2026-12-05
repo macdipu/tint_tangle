@@ -198,7 +198,7 @@ All values below are **starting points in EconomyConfig**, tuned by the simulati
 
 **Sources:** starter 300; level reward by band; first-time 3-star bonus; milestone chest every 10 levels (bigger every 50); free chest every 4 h (ad = open now / double); 3 daily missions + all-done bonus; win streak 3/5/10; rewarded coins (cap 8/day, amount by level band); achievements; daily challenge + calendar (existing); return-player gift.
 
-**Sinks:** hint 60, extra bottle 120, undo pack 40, skip level; ad-free passes (Calm Hour 300 existing, Calm Day 24 h; one pass active at a time, total capped at 24 h ahead); skip level (no stars, capped per day); streak freeze; cosmetics roughly 500 → 3000+, bundles discounted.
+**Sinks:** hint 80, extra bottle 160, undo pack 50 (tuned 2026-12-05), skip level; ad-free passes (Calm Hour 400 existing, Calm Day 24 h; one pass active at a time, total capped at 24 h ahead); skip level (no stars, capped per day); streak freeze; cosmetics roughly 500 → 3000+, bundles discounted.
 
 **Simulation test** (pure Dart, uses LevelCurve + CoinRules + config): simulate a no-ad player and an ad-watcher with fixed star/helper habits; assert coin balance at L20/L50/L100/L300 stays in target ranges, an ad-watcher cannot keep Calm Day active every day from rewarded coins alone, and hints/extra bottles stay a real decision in late levels. Fails the build when someone changes a number carelessly.
 

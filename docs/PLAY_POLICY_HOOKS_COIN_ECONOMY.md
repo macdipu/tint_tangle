@@ -144,8 +144,8 @@ Only one spendable currency (coins) keeps it simple. No real money anywhere.
 ### D.1 Coin sources
 | Source | Coins | Notes |
 |---|---|---|
-| Level win | 10 (+2 per 10 levels, max 30) | Scales with progress |
-| Star bonus | +5 per star | 3-star = +15 |
+| Level win | 8 (+2 per 10 levels, max 25) | Scales with progress |
+| Star bonus | +4 per star | 3-star = +12 |
 | Boss win | +40 | |
 | Customer order | 30-150 + tip 10-50% | Bigger orders, rarer customers pay more |
 | Daily Challenge | 100 | |
@@ -155,15 +155,15 @@ Only one spendable currency (coins) keeps it simple. No real money anywhere.
 | Familiar daily gift | 20-50 or a helper | Grows with familiar stage |
 | Achievements | 50-500 one-time | E.g., "Serve 100 orders" |
 | **Rewarded ad: Double reward** | x2 level or order coins | Optional, on win screen |
-| **Rewarded ad: Bonus coins** | 50 | From shop, max 5 per day |
+| **Rewarded ad: Bonus coins** | 60 | From shop, max 6 per day |
 
 ### D.2 Coin sinks (what players buy with coins)
 | Item | Price (coins) | Effect |
 |---|---|---|
-| **Extra bottle** (in level) | 120 | Same as ad version |
-| **Hint** | 60 | Shows next best move |
-| **Undo pack (+5)** | 40 | |
-| **Calm Hour** | 300 | No interstitial ads for 60 minutes |
+| **Extra bottle** (in level) | 160 | Same as ad version |
+| **Hint** | 80 | Shows next best move |
+| **Undo pack (+5)** | 50 | |
+| **Calm Hour** | 400 | No interstitial ads for 60 minutes |
 | **Order refresh** | 30 | Swap a waiting customer order |
 | **Shop upgrades** | 500 → 5,000 | More order slots (3 → 5), faster restock, better tips |
 | **Familiar treats** | 25 | Feed familiar, boosts gift |
@@ -183,8 +183,8 @@ Only one spendable currency (coins) keeps it simple. No real money anywhere.
 Rules:
 - Cheapest cosmetic reachable on **day 2**, so players learn that saving is worth it.
 - A "dream item" (galaxy liquid, crystal bottle) takes **2-3 weeks** free, **1-2 weeks** with ads: long-term goal.
-- Helper prices stay so a free player can use about **1 extra bottle per 4-5 levels**; hard levels stay tough, help stays valuable (LEVEL_PLAN two-path rule).
-- Inflation control: level coin rewards cap at 30; new sinks (skins, upgrades) arrive with each update.
+- Helper prices stay so a free player can use about **1 extra bottle per 6-8 levels** (tuned 2026-12-05 so optional rewarded ads matter more; every level stays solvable without help); hard levels stay tough, help stays valuable (LEVEL_PLAN two-path rule).
+- Inflation control: level coin rewards cap at 25; new sinks (skins, upgrades) arrive with each update.
 - All values in remote config for tuning.
 
 ---
