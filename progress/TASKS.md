@@ -154,7 +154,8 @@ Correctness (P1):
 - [x] Zen Mode; after-L300 "more soon" screen (2026-12-05): /zen from level 30 (menu Zen card), endless generated calm levels (one color under current, 4-7 colors, 2 empties, safe opening), 3 coins a win, no interstitials, no progress or stars saved; resumable via the `zen` attempt slot. Level 300 Next and menu Play past 300 open /more-soon
 - [ ] Bottle skins, liquid effects; profile, stats, achievements; return-player gift
 - [x] Familiar (from M5, done 2026-12-05 with the Potion Shop)
-- [ ] Seasonal events (needs Remote Config); familiar outfits; shop upgrades; x2 order coins ad
+- [x] x2 order coins ad: opt-in "Double it" in the Order served popup (placement `doubleOrder`, reason `double_order`, paid only on completion)
+- [ ] Seasonal events (needs Remote Config); familiar outfits; shop upgrades
 
 ## M12: Coin economy v2 + Store customization (no IAP)
 **IN PROGRESS (chowdhury, 2026-12-04)**. Design: docs/design/store-and-economy.md, ADR-0003. Order = implementation order. P0 + P0b before public release; P1+ after launch (design §13).

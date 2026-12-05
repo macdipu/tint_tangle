@@ -8,6 +8,7 @@ import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
 import 'package:tint_tangle/features/potion_shop/potion_shop_rules.dart';
 import 'package:tint_tangle/features/potion_shop/widgets/familiar_card.dart';
 import 'package:tint_tangle/features/potion_shop/widgets/order_card.dart';
+import 'package:tint_tangle/features/potion_shop/widgets/order_served_popup.dart';
 import 'package:tint_tangle/features/potion_shop/widgets/potion_chip.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
@@ -32,7 +33,7 @@ class _PotionShopPageState extends State<PotionShopPage> {
   Future<void> _serve(int index) async {
     final paid = await context.read<PotionShopCubit>().serve(index);
     if (!mounted || paid == 0) return;
-    GameToast.show(context, message: '+$paid coins', icon: GameToastIcon.coin);
+    await showOrderServed(context, coins: paid);
   }
 
   Future<void> _refresh(int index) async {

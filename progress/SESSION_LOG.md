@@ -210,3 +210,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:48 · machine: chowdhury · branch: main@c590e56
 - **Summary:** Ledger-driven analytics events (P7 done)
 - **Next:** M11 special mechanics or x2 order ad; owner phone/internal-track checks
+
+### 2026-12-05 19:52 · machine: chowdhury · branch: main@29e0359
+- **Summary:** x2 order coins rewarded ad in the Potion Shop
+- **Next:** M11: familiar outfits / shop upgrades, or special mechanics from L40+

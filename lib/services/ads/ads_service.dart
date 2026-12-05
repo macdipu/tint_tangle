@@ -9,6 +9,9 @@ enum AdPlacement {
   /// Shop: a small coin bonus, capped per day.
   bonusCoins,
 
+  /// Potion Shop: doubles a served order's coins.
+  doubleOrder,
+
   /// In a level when short of coins: the helper (hint or extra bottle)
   /// for free. The coin price stays the no-ad way.
   freeHelper,
