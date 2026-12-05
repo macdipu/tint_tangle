@@ -172,7 +172,7 @@ Correctness (P1):
 - [x] P6 Skip level (2026-12-05): pause sheet "Skip level" 500 coins, 2/day, counts as cleared with 0 stars; not L1-5, bosses, cleared levels, Daily or Zen; confirm first
 - [x] P6 Streak freeze (2026-12-05): Store Helpers row, 250 coins, hold 2 at most; covers missed Daily Challenge days one each, used when the next challenge is solved; menu flame stays lit while freezes cover the gap. P6 done
 - [x] P7 nudges (2026-12-05): menu Store badge "!" while a look is affordable and unseen (seen = shown in the Store, TipsRepository `store_seen:<id>`); win toast "You can now buy X" when a win crosses a price
-- [ ] P7 ledger-driven analytics events
+- [x] P7 ledger-driven analytics events (2026-12-05): Ledger `onEvent` -> `LedgerAnalytics` logs coin_earn / coin_spend / item_grant / item_use with reason, coins, balance, item. Shows in the debug logger; Firebase when unblocked
 
 ## Perf: lag after several levels
 **DONE (chowdhury, 2026-12-05)**, device check pending

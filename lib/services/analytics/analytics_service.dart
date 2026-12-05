@@ -13,6 +13,13 @@ abstract final class AnalyticsEvents {
 
   /// A save blob was unreadable and the previous copy (or nothing) was used.
   static const saveRecovered = 'save_recovered';
+
+  /// Every coin or item change from the Ledger (design P7), with its
+  /// reason code, so sources and sinks are measured in one place.
+  static const coinEarn = 'coin_earn';
+  static const coinSpend = 'coin_spend';
+  static const itemGrant = 'item_grant';
+  static const itemUse = 'item_use';
 }
 
 /// Product analytics behind an interface. Firebase Analytics plugs in here

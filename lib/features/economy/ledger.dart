@@ -9,6 +9,24 @@ import 'package:tint_tangle/features/economy/ledger_reason.dart';
 export 'helper_item.dart';
 export 'ledger_reason.dart';
 
+/// One change the ledger made, for analytics. `coins` is the amount moved
+/// (0 for item-only changes); `item` is set for items and purchases.
+typedef LedgerEvent = ({
+  String kind,
+  String reason,
+  int coins,
+  int balance,
+  String? item,
+});
+
+/// The `kind` values of a [LedgerEvent].
+abstract final class LedgerEventKind {
+  static const earn = 'earn';
+  static const spend = 'spend';
+  static const grant = 'grant';
+  static const use = 'use';
+}
+
 /// The one place every coin, item and entitlement change goes through.
 ///
 /// Changes apply in memory at once (so a second tap sees the new balance
@@ -17,7 +35,10 @@ export 'ledger_reason.dart';
 /// (ADR-0003, D7), so a crash can never keep the coins and lose the item or
 /// the other way round.
 class Ledger extends ChangeNotifier {
-  Ledger(this._repo);
+  Ledger(this._repo, {this.onEvent});
+
+  /// Told after every change (analytics). Never throws into the ledger.
+  final void Function(LedgerEvent event)? onEvent;
 
   final EconomyRepository _repo;
   EconomySave _save = EconomySave.fresh();
@@ -30,6 +51,15 @@ class Ledger extends ChangeNotifier {
     _save = await _repo.load();
     notifyListeners();
   }
+
+  void _emit(String kind, String reason, int coins, [String? item]) =>
+      onEvent?.call((
+        kind: kind,
+        reason: reason,
+        coins: coins,
+        balance: _save.coins,
+        item: item,
+      ));
 
   Future<void> _commit(EconomySave next) {
     _save = next;
@@ -48,6 +78,7 @@ class Ledger extends ChangeNotifier {
     await _commit(
       _save.copyWith(coins: coins + amount, stats: _stat(reason, amount)),
     );
+    _emit(LedgerEventKind.earn, reason, amount);
   }
 
   /// Spends [price] if the balance allows. Returns whether it did.
@@ -56,6 +87,7 @@ class Ledger extends ChangeNotifier {
     await _commit(
       _save.copyWith(coins: coins - price, stats: _stat(reason, price)),
     );
+    _emit(LedgerEventKind.spend, reason, price);
     return true;
   }
 
@@ -78,6 +110,7 @@ class Ledger extends ChangeNotifier {
         stats: _stat(LedgerReason.buyItem, price),
       ),
     );
+    _emit(LedgerEventKind.spend, LedgerReason.buyItem, price, itemId);
     return true;
   }
 
@@ -97,6 +130,7 @@ class Ledger extends ChangeNotifier {
         stats: _stat(LedgerReason.buyBundle, price),
       ),
     );
+    _emit(LedgerEventKind.spend, LedgerReason.buyBundle, price);
     return true;
   }
 
@@ -116,6 +150,7 @@ class Ledger extends ChangeNotifier {
         stats: _stat(reason, price),
       ),
     );
+    _emit(LedgerEventKind.spend, reason, price, entitlement);
     return true;
   }
 
@@ -139,6 +174,7 @@ class Ledger extends ChangeNotifier {
         stats: _stat(reason, 0),
       ),
     );
+    _emit(LedgerEventKind.grant, reason, 0, item.id);
   }
 
   /// Uses one [item] from the inventory. Returns whether there was one.
@@ -152,6 +188,7 @@ class Ledger extends ChangeNotifier {
       items[item.id] = have - 1;
     }
     await _commit(_save.copyWith(items: items));
+    _emit(LedgerEventKind.use, item.id, 0, item.id);
     return true;
   }
 
@@ -170,6 +207,7 @@ class Ledger extends ChangeNotifier {
         stats: _stat(LedgerReason.buyHelper, price),
       ),
     );
+    _emit(LedgerEventKind.spend, LedgerReason.buyHelper, price, item.id);
     return true;
   }
 

@@ -206,3 +206,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:44 · machine: chowdhury · branch: main@878ef70
 - **Summary:** Store nudges (badge, win toast); update alert popup, Settings row and badge
 - **Next:** P7 ledger analytics; owner checks on phone and internal track
+
+### 2026-12-05 19:48 · machine: chowdhury · branch: main@c590e56
+- **Summary:** Ledger-driven analytics events (P7 done)
+- **Next:** M11 special mechanics or x2 order ad; owner phone/internal-track checks
