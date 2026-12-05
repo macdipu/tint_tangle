@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:tint_tangle/features/engagement/achievement.dart';
 import 'package:tint_tangle/features/engagement/engagement_rules.dart';
 import 'package:tint_tangle/features/engagement/engagement_save.dart';
 
@@ -8,6 +9,7 @@ class EngagementState extends Equatable {
     this.nowMs = 0,
     this.cleared = 0,
     this.loaded = false,
+    this.stats = const AchievementStats(),
   });
 
   final EngagementSave save;
@@ -19,6 +21,12 @@ class EngagementState extends Equatable {
   final int cleared;
   final bool loaded;
 
+  /// Achievement numbers at the last load.
+  final AchievementStats stats;
+
+  bool claimable(Achievement a) =>
+      a.done(stats) && !save.achievements.contains(a.id);
+
   List<Mission> get missions => save.missions;
   bool get chestReady =>
       loaded && EngagementRules.chestReady(save.lastChestMs, nowMs);
@@ -29,8 +37,10 @@ class EngagementState extends Equatable {
   int get waiting =>
       missions.where((m) => m.claimable).length +
       (chestReady ? 1 : 0) +
-      milestonesReady;
+      milestonesReady +
+      Achievement.values.where(claimable).length +
+      (save.returnGiftPending ? 1 : 0);
 
   @override
-  List<Object?> get props => [save, nowMs, cleared, loaded];
+  List<Object?> get props => [save, nowMs, cleared, loaded, stats];
 }

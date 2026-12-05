@@ -3,6 +3,7 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/economy_config.dart';
+import 'package:tint_tangle/features/engagement/achievement.dart';
 import 'package:tint_tangle/features/engagement/engagement_rules.dart';
 import 'package:tint_tangle/features/potion_shop/potion_shop_rules.dart';
 
@@ -57,6 +58,16 @@ Map<int, int> _simulate(_Player p) {
     if (p.watchesAds && level.isEven) coins += reward;
     coins -= p.hintsPerLevel(level) * CoinRules.hintPrice;
     coins -= p.bottlesPerLevel(level) * CoinRules.extraBottlePrice;
+    // Achievements: the level ones at their level, the rest by L100.
+    for (final a in Achievement.values) {
+      final at = switch (a) {
+        Achievement.levels50 ||
+        Achievement.levels150 ||
+        Achievement.levels300 => a.target,
+        _ => 100,
+      };
+      if (level == at) coins += a.coins;
+    }
     if (level % EngagementRules.milestoneLevels == 0) {
       coins += EngagementRules.milestoneCoins;
     }

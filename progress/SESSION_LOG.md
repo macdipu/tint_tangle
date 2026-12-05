@@ -198,3 +198,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:25 · machine: chowdhury · branch: main@864fe20
 - **Summary:** P6 sinks (Calm Day, skip level, streak freeze) and P5 economy simulation; new coin sources trimmed
 - **Next:** P5: achievements and return gift; P7 nudges; owner phone check
+
+### 2026-12-05 19:34 · machine: chowdhury · branch: main@06356e7
+- **Summary:** Achievements and welcome-back gift on the Missions page; simulation updated
+- **Next:** P7 nudges (affordable nudge on win, Store badge); owner phone check

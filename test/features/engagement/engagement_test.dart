@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/engagement_repository.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
+import 'package:tint_tangle/features/engagement/achievement.dart';
 import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
 import 'package:tint_tangle/features/engagement/engagement_rules.dart';
 import 'package:tint_tangle/features/engagement/engagement_save.dart';
@@ -53,6 +54,33 @@ void main() {
         milestonesClaimed: 2,
       );
       expect(EngagementSave.fromJson(save.toJson()), save);
+    });
+  });
+
+  group('achievements and return gift', () {
+    test('progress is clamped to the target', () {
+      const s = AchievementStats(cleared: 80, stars: 10);
+      expect(Achievement.levels50.progress(s), 50);
+      expect(Achievement.levels50.done(s), isTrue);
+      expect(Achievement.levels150.done(s), isFalse);
+      expect(Achievement.stars300.progress(s), 10);
+    });
+
+    test('a week away sets the gift; a day away does not', () {
+      final s = EngagementRules.seen(
+        const EngagementSave(lastSeenDay: 20261201),
+        20261202,
+      );
+      expect(s.returnGiftPending, isFalse);
+      expect(EngagementRules.seen(s, 20261209).returnGiftPending, isTrue);
+      expect(
+        EngagementRules.seen(
+          const EngagementSave(),
+          20261209,
+        ).returnGiftPending,
+        isFalse,
+        reason: 'first open is no return',
+      );
     });
   });
 
@@ -130,6 +158,35 @@ void main() {
         15,
       );
       expect(cubit.state.save.bestStreak, 3);
+    });
+
+    test('achievements pay once; the return gift pays once', () async {
+      final cubit = EngagementCubit(
+        repo,
+        ledger,
+        cleared: () => 50,
+        clock: () => now,
+        stats: () => const AchievementStats(cleared: 50),
+      );
+      await cubit.load();
+      expect(cubit.state.claimable(Achievement.levels50), isTrue);
+      expect(await cubit.claimAchievement(Achievement.levels50), 80);
+      expect(await cubit.claimAchievement(Achievement.levels50), 0);
+      expect(await cubit.claimAchievement(Achievement.levels150), 0);
+
+      repo.saved = repo.saved.copyWith(returnGiftPending: true);
+      final back = make();
+      expect(await back.claimReturnGift(), EngagementRules.returnCoins);
+      expect(await back.claimReturnGift(), 0);
+      expect(ledger.itemCount(HelperItem.hint), 1);
+    });
+
+    test('served orders and claimed missions are counted', () async {
+      final cubit = make();
+      await cubit.orderServed();
+      await cubit.claimMission(2);
+      expect(cubit.state.save.ordersServed, 1);
+      expect(cubit.state.save.missionsDone, 1);
     });
 
     test('skips cost coins and stop at the daily cap', () async {

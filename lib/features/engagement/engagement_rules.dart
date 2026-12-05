@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/engagement/engagement_save.dart';
 
 /// Daily missions, win streak and chest rules (RETENTION_HABIT_REVENUE,
@@ -30,6 +31,24 @@ abstract final class EngagementRules {
   /// coins plus one hint.
   static const milestoneLevels = 10;
   static const milestoneCoins = 60;
+
+  /// Days away that earn a welcome-back gift, and the gift: fixed coins
+  /// plus one hint. Nothing is ever taken for being away.
+  static const returnAfterDays = 7;
+  static const returnCoins = 80;
+
+  /// [save] after an app open on [todayKey]: remembers the day and sets the
+  /// welcome-back gift when the player was away long enough.
+  static EngagementSave seen(EngagementSave save, int todayKey) {
+    if (todayKey <= save.lastSeenDay) return save;
+    final away =
+        save.lastSeenDay != 0 &&
+        DailyRules.daysBetween(save.lastSeenDay, todayKey) >= returnAfterDays;
+    return save.copyWith(
+      lastSeenDay: todayKey,
+      returnGiftPending: save.returnGiftPending || away,
+    );
+  }
 
   /// Streak lengths that pay, and what they pay; every 10 after the last
   /// pays the last amount again.

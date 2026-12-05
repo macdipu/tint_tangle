@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/data/repositories/engagement_repository.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
+import 'package:tint_tangle/features/engagement/achievement.dart';
 import 'package:tint_tangle/features/engagement/cubit/engagement_state.dart';
 import 'package:tint_tangle/features/engagement/engagement_rules.dart';
 import 'package:tint_tangle/features/engagement/engagement_save.dart';
@@ -17,6 +18,7 @@ class EngagementCubit extends Cubit<EngagementState> {
     this._ledger, {
     required this._cleared,
     DateTime Function()? clock,
+    this._stats,
   }) : _clock = clock ?? DateTime.now,
        super(const EngagementState());
 
@@ -24,6 +26,23 @@ class EngagementCubit extends Cubit<EngagementState> {
   final Ledger _ledger;
   final int Function() _cleared;
   final DateTime Function() _clock;
+
+  /// Gathers achievement numbers from the other cubits; null counts only
+  /// what this cubit owns.
+  final AchievementStats Function()? _stats;
+
+  AchievementStats _gather(EngagementSave s) {
+    final base = _stats?.call() ?? const AchievementStats();
+    return AchievementStats(
+      cleared: base.cleared,
+      stars: base.stars,
+      ordersServed: s.ordersServed,
+      bestStreak: s.bestStreak,
+      challengeStreak: base.challengeStreak,
+      missionsDone: s.missionsDone,
+      zenSolved: s.zenSolved,
+    );
+  }
 
   Future<void> _write(EngagementSave next) async {
     if (!isClosed) {
@@ -33,6 +52,7 @@ class EngagementCubit extends Cubit<EngagementState> {
           nowMs: state.nowMs,
           cleared: state.cleared,
           loaded: true,
+          stats: _gather(next),
         ),
       );
     }
@@ -43,7 +63,11 @@ class EngagementCubit extends Cubit<EngagementState> {
   Future<void> load() async {
     final now = _clock();
     final saved = state.loaded ? state.save : await _repo.load();
-    final next = EngagementRules.rollDay(saved, DailyRules.dateKey(now));
+    final today = DailyRules.dateKey(now);
+    final next = EngagementRules.seen(
+      EngagementRules.rollDay(saved, today),
+      today,
+    );
     if (!isClosed) {
       emit(
         EngagementState(
@@ -51,6 +75,7 @@ class EngagementCubit extends Cubit<EngagementState> {
           nowMs: now.millisecondsSinceEpoch,
           cleared: _cleared(),
           loaded: true,
+          stats: _gather(next),
         ),
       );
     }
@@ -89,7 +114,8 @@ class EngagementCubit extends Cubit<EngagementState> {
 
   Future<void> orderServed() async {
     await load();
-    await _write(_advance(state.save, MissionKind.serveOrders, 1));
+    final s = _advance(state.save, MissionKind.serveOrders, 1);
+    await _write(s.copyWith(ordersServed: s.ordersServed + 1));
   }
 
   /// Moves Zen Mode on to its next level.
@@ -124,6 +150,26 @@ class EngagementCubit extends Cubit<EngagementState> {
     return true;
   }
 
+  /// Takes an achievement's coins, once. Returns the coins, or 0.
+  Future<int> claimAchievement(Achievement a) async {
+    await load();
+    if (!state.claimable(a)) return 0;
+    final s = state.save;
+    await _write(s.copyWith(achievements: {...s.achievements, a.id}));
+    await _ledger.earn(a.coins, LedgerReason.achievement);
+    return a.coins;
+  }
+
+  /// Takes the welcome-back gift: coins plus a hint. Returns the coins.
+  Future<int> claimReturnGift() async {
+    await load();
+    if (!state.save.returnGiftPending) return 0;
+    await _write(state.save.copyWith(returnGiftPending: false));
+    await _ledger.earn(EngagementRules.returnCoins, LedgerReason.returnGift);
+    await _ledger.grantItem(HelperItem.hint, 1, LedgerReason.returnGift);
+    return EngagementRules.returnCoins;
+  }
+
   /// Takes the reward of mission [index]. Returns the coins, or 0.
   Future<int> claimMission(int index) async {
     await load();
@@ -134,6 +180,7 @@ class EngagementCubit extends Cubit<EngagementState> {
     await _write(
       s.copyWith(
         missions: [...s.missions]..[index] = m.copyWith(claimed: true),
+        missionsDone: s.missionsDone + 1,
       ),
     );
     final coins = EngagementRules.missionCoins[m.kind]!;

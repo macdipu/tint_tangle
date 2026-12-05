@@ -82,6 +82,11 @@ class EngagementSave extends Equatable {
     this.zenSolved = 0,
     this.skipDay = 0,
     this.skipsThatDay = 0,
+    this.achievements = const {},
+    this.lastSeenDay = 0,
+    this.returnGiftPending = false,
+    this.ordersServed = 0,
+    this.missionsDone = 0,
   });
 
   factory EngagementSave.fromJson(Map<String, Object?> json) => EngagementSave(
@@ -97,6 +102,14 @@ class EngagementSave extends Equatable {
     zenSolved: json['zenSolved'] as int? ?? 0,
     skipDay: json['skipDay'] as int? ?? 0,
     skipsThatDay: json['skipsThatDay'] as int? ?? 0,
+    achievements: {
+      for (final a in (json['achievements'] as List?) ?? const [])
+        if (a is String) a,
+    },
+    lastSeenDay: json['lastSeenDay'] as int? ?? 0,
+    returnGiftPending: json['returnGiftPending'] as bool? ?? false,
+    ordersServed: json['ordersServed'] as int? ?? 0,
+    missionsDone: json['missionsDone'] as int? ?? 0,
   );
 
   static const spec = BlobSpec(key: 'engagement', version: 1);
@@ -124,6 +137,18 @@ class EngagementSave extends Equatable {
   final int skipDay;
   final int skipsThatDay;
 
+  /// Achievement ids already claimed.
+  final Set<String> achievements;
+
+  /// yyyymmdd the app was last opened, and whether a welcome-back gift
+  /// waits (after a week or more away).
+  final int lastSeenDay;
+  final bool returnGiftPending;
+
+  /// Lifetime counts for achievements.
+  final int ordersServed;
+  final int missionsDone;
+
   EngagementSave copyWith({
     int? missionDay,
     List<Mission>? missions,
@@ -134,6 +159,11 @@ class EngagementSave extends Equatable {
     int? zenSolved,
     int? skipDay,
     int? skipsThatDay,
+    Set<String>? achievements,
+    int? lastSeenDay,
+    bool? returnGiftPending,
+    int? ordersServed,
+    int? missionsDone,
   }) => EngagementSave(
     missionDay: missionDay ?? this.missionDay,
     missions: missions ?? this.missions,
@@ -144,6 +174,11 @@ class EngagementSave extends Equatable {
     zenSolved: zenSolved ?? this.zenSolved,
     skipDay: skipDay ?? this.skipDay,
     skipsThatDay: skipsThatDay ?? this.skipsThatDay,
+    achievements: achievements ?? this.achievements,
+    lastSeenDay: lastSeenDay ?? this.lastSeenDay,
+    returnGiftPending: returnGiftPending ?? this.returnGiftPending,
+    ordersServed: ordersServed ?? this.ordersServed,
+    missionsDone: missionsDone ?? this.missionsDone,
   );
 
   Map<String, Object?> toJson() => {
@@ -156,6 +191,11 @@ class EngagementSave extends Equatable {
     'zenSolved': zenSolved,
     'skipDay': skipDay,
     'skipsThatDay': skipsThatDay,
+    'achievements': achievements.toList()..sort(),
+    'lastSeenDay': lastSeenDay,
+    'returnGiftPending': returnGiftPending,
+    'ordersServed': ordersServed,
+    'missionsDone': missionsDone,
   };
 
   @override
@@ -169,5 +209,10 @@ class EngagementSave extends Equatable {
     zenSolved,
     skipDay,
     skipsThatDay,
+    achievements,
+    lastSeenDay,
+    returnGiftPending,
+    ordersServed,
+    missionsDone,
   ];
 }

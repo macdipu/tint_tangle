@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/engagement/achievement.dart';
 import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
 import 'package:tint_tangle/features/engagement/engagement_rules.dart';
+import 'package:tint_tangle/features/engagement/widgets/achievement_row.dart';
 import 'package:tint_tangle/features/engagement/widgets/mission_row.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
@@ -55,6 +57,30 @@ class _MissionsPageState extends State<MissionsPage> {
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
                 children: [
+                  if (save.returnGiftPending) ...[
+                    GamePanel(
+                      title: 'Welcome back!',
+                      child: Column(
+                        children: [
+                          const Text(
+                            'The lab kept a gift for you.',
+                            style: GameTextStyles.body,
+                          ),
+                          const SizedBox(height: 8),
+                          GameButton(
+                            label: '+${EngagementRules.returnCoins} and a hint',
+                            variant: GameButtonVariant.gold,
+                            width: 280,
+                            onPressed: () async => _paid(
+                              await cubit.claimReturnGift(),
+                              hint: true,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   GamePanel(
                     title: 'Today',
                     child: Column(
@@ -125,6 +151,25 @@ class _MissionsPageState extends State<MissionsPage> {
                           textAlign: TextAlign.center,
                           style: GameTextStyles.caption,
                         ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GamePanel(
+                    title: 'Achievements',
+                    child: Column(
+                      children: [
+                        for (final a in Achievement.values)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: AchievementRow(
+                              achievement: a,
+                              stats: state.stats,
+                              claimed: save.achievements.contains(a.id),
+                              onClaim: () async =>
+                                  _paid(await cubit.claimAchievement(a)),
+                            ),
+                          ),
                       ],
                     ),
                   ),

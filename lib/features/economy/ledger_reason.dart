@@ -25,5 +25,7 @@ abstract final class LedgerReason {
   static const chest = 'chest';
   static const winStreak = 'win_streak';
   static const zen = 'zen';
+  static const achievement = 'achievement';
+  static const returnGift = 'return_gift';
   static const other = 'other';
 }

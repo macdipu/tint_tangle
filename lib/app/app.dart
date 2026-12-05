@@ -16,8 +16,10 @@ import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
+import 'package:tint_tangle/features/engagement/achievement.dart';
 import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/menu/widgets/menu_streak.dart';
 import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
 import 'package:tint_tangle/features/reminders/reminder_host.dart';
 import 'package:tint_tangle/features/review/review_prompter.dart';
@@ -150,6 +152,17 @@ class TintTangleApp extends StatelessWidget {
               engagement ?? FakeEngagementRepository(),
               ledger,
               cleared: () => context.read<ProgressCubit>().state.nextLevel - 1,
+              stats: () {
+                final progress = context.read<ProgressCubit>().state;
+                return AchievementStats(
+                  cleared: progress.nextLevel - 1,
+                  stars: progress.totalStars,
+                  challengeStreak: MenuStreak.days(
+                    context.read<DailyCubit>().state,
+                    freezes: ledger.itemCount(HelperItem.streakFreeze),
+                  ),
+                );
+              },
             ),
           ),
           BlocProvider(
