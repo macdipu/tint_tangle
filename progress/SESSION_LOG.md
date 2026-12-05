@@ -194,3 +194,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:21 · machine: chowdhury · branch: main@77bc38b
 - **Summary:** P6 sinks done: Calm Day, skip level (2/day), streak freeze
 - **Next:** M12 P5 rest: achievements, return gift, economy simulation test; P7 nudges
+
+### 2026-12-05 19:25 · machine: chowdhury · branch: main@864fe20
+- **Summary:** P6 sinks (Calm Day, skip level, streak freeze) and P5 economy simulation; new coin sources trimmed
+- **Next:** P5: achievements and return gift; P7 nudges; owner phone check
