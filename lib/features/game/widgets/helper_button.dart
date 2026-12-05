@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// A big round helper under the board (undo, extra bottle, hint, restart).
@@ -49,12 +50,12 @@ class HelperButton extends StatelessWidget {
 
   // The round button appends the count badge itself; the tag below is
   // excluded, so its meaning is spoken here.
-  String get _semantics => [
+  String _semantics(AppLocalizations l10n) => [
     label,
     if (showAd)
-      'watch an ad'
-    else if (price != null)
-      '$price coins${canAfford ? '' : ', not enough'}',
+      l10n.helperWatchAd
+    else if (price case final p?)
+      if (canAfford) l10n.helperPrice(p) else l10n.helperPriceShort(p),
   ].join(', ');
 
   @override
@@ -84,7 +85,7 @@ class HelperButton extends StatelessWidget {
           base: base,
           size: size,
           badge: count == null ? null : '$count',
-          semanticLabel: _semantics,
+          semanticLabel: _semantics(context.l10n),
           onPressed: onPressed,
         ),
         SizedBox(

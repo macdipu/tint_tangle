@@ -4,6 +4,7 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/widgets/pause_button.dart';
 import 'package:tint_tangle/features/zen/zen_rules.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Top of the game screen: pause button, level ribbon with the move count,
@@ -36,17 +37,21 @@ class GameHud extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Ribbon(switch (s.levelNumber) {
-                    0 => 'Daily',
-                    ZenRules.level => 'Zen',
-                    final n => 'Level $n',
+                    0 => context.l10n.hudDaily,
+                    ZenRules.level => context.l10n.hudZen,
+                    final n => context.l10n.hudLevel(n),
                   }, minWidth: 150),
                   // Tucked into the ribbon's tail space, so the HUD stays
                   // clear of the board's top inset.
                   Transform.translate(
                     offset: const Offset(0, -12),
-                    child: Text(
-                      'Moves ${s.moves}  ·  Par ${s.par}',
-                      style: GameTextStyles.caption,
+                    child: Semantics(
+                      label: context.l10n.hudMovesParSemantics(s.moves, s.par),
+                      excludeSemantics: true,
+                      child: Text(
+                        context.l10n.hudMovesPar(s.moves, s.par),
+                        style: GameTextStyles.caption,
+                      ),
                     ),
                   ),
                 ],

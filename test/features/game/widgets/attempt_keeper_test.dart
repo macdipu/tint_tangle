@@ -5,9 +5,12 @@ import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/features/game/attempt/level_attempt.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/widgets/attempt_keeper.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 import 'game_harness.dart';
+
+final AppLocalizations _l10n = lookupAppLocalizations(const Locale('en'));
 
 void main() {
   const slot = 'level:7';
@@ -116,7 +119,7 @@ void main() {
     await pump(tester);
     await tester.pump();
     expect(h.bloc!.state.moves, 1);
-    expect(find.text(AttemptKeeper.resumedMessage), findsOneWidget);
+    expect(find.text(_l10n.attemptResumed), findsOneWidget);
 
     // Let the toast slide in before tapping its action.
     await tester.pump(const Duration(milliseconds: 500));
@@ -130,6 +133,6 @@ void main() {
   testWidgets('a fresh level shows no resume toast', (tester) async {
     await pump(tester);
     await tester.pump();
-    expect(find.text(AttemptKeeper.resumedMessage), findsNothing);
+    expect(find.text(_l10n.attemptResumed), findsNothing);
   });
 }

@@ -1,0 +1,7 @@
+# gen-l10n: English strings live in lib/l10n/app_en.arb; read them through
+# `context.l10n` (lib/l10n/l10n.dart), which falls back to English when a
+# widget is pumped without localization delegates (tests).
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.dart

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Glass tube filling toward the end of the current block of
@@ -24,8 +25,8 @@ class MilestoneTube extends StatelessWidget {
     final end = blockEnd(levelNumber);
     final left = blockSize - done;
     final caption = left == 0
-        ? 'Milestone reached: level $end!'
-        : '$left more to level $end';
+        ? context.l10n.milestoneReached(end)
+        : context.l10n.milestoneLeft(left, end);
     return SizedBox(
       width: 240,
       child: Column(
@@ -37,7 +38,7 @@ class MilestoneTube extends StatelessWidget {
             value: done / blockSize,
             label: '$done/$blockSize',
             height: 26,
-            semanticLabel: 'Progress to level $end',
+            semanticLabel: context.l10n.milestoneProgress(end),
           ),
         ],
       ),

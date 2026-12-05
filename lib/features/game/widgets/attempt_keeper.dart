@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/features/game/attempt/level_attempt.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Keeps the level in play saved, so it survives the app being closed in
@@ -15,8 +16,6 @@ import 'package:tint_tangle/ui_kit/ui_kit.dart';
 /// and offers a fresh start.
 class AttemptKeeper extends StatefulWidget {
   const AttemptKeeper({required this.slot, required this.child, super.key});
-
-  static const resumedMessage = 'Picked up where you left off';
 
   /// See [LevelAttempt.slotFor].
   final String slot;
@@ -48,8 +47,8 @@ class _AttemptKeeperState extends State<AttemptKeeper> {
     if (!mounted) return;
     GameToast.show(
       context,
-      message: AttemptKeeper.resumedMessage,
-      actionLabel: 'Restart',
+      message: context.l10n.attemptResumed,
+      actionLabel: context.l10n.restart,
       onAction: () {
         if (!_bloc.isClosed) _bloc.add(const RestartPressed());
       },

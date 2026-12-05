@@ -4,6 +4,7 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/helper_item.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/widgets/helper_button.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 
 /// Helpers under the board: restart, undo (with uses left; once they run
@@ -48,7 +49,7 @@ class HelperBar extends StatelessWidget {
                 children: [
                   HelperButton(
                     icon: 'icon_restart',
-                    label: 'Restart',
+                    label: context.l10n.restart,
                     base: 'round_blue',
                     size: 52,
                     onPressed: () => bloc.add(const RestartPressed()),
@@ -56,7 +57,7 @@ class HelperBar extends StatelessWidget {
                   if (sellUndos)
                     HelperButton(
                       icon: 'icon_undo',
-                      label: 'Five more undos',
+                      label: context.l10n.helperUndoPack,
                       count: heldPacks > 0 ? heldPacks : null,
                       price: heldPacks > 0 ? null : packPrice,
                       canAfford: packAffordable,
@@ -66,7 +67,7 @@ class HelperBar extends StatelessWidget {
                   else
                     HelperButton(
                       icon: 'icon_undo',
-                      label: 'Undo',
+                      label: context.l10n.undo,
                       count: s.undosLeft,
                       onPressed: s.canUndo
                           ? () => bloc.add(const UndoPressed())
@@ -74,7 +75,7 @@ class HelperBar extends StatelessWidget {
                     ),
                   HelperButton(
                     icon: 'icon_add_bottle',
-                    label: 'Extra bottle',
+                    label: context.l10n.helperExtraBottle,
                     base: 'round_green',
                     count: heldBottles > 0 ? heldBottles : null,
                     price: heldBottles > 0 ? null : bottlePrice,
@@ -86,7 +87,7 @@ class HelperBar extends StatelessWidget {
                   ),
                   HelperButton(
                     icon: 'icon_hint',
-                    label: 'Hint',
+                    label: context.l10n.helperHint,
                     base: 'round_gold',
                     count: heldHints > 0 ? heldHints : null,
                     price: heldHints > 0 ? null : hintPrice,

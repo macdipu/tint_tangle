@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Three star slots; the earned ones stamp in one by one (drop in big, land
@@ -125,7 +126,7 @@ class _WinStarsState extends State<WinStars>
   Widget build(BuildContext context) {
     final size = widget.size;
     return Semantics(
-      label: '${widget.stars} of 3 stars',
+      label: context.l10n.winStarsSemantics(widget.stars),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,

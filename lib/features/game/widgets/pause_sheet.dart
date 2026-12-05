@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// What the player picked on the pause sheet. Closing it any other way
@@ -18,8 +19,8 @@ Future<PauseChoice> showPauseSheet(
 }) async {
   final choice = await showGameSheet<PauseChoice>(
     context,
-    title: 'Paused',
-    closeLabel: 'Resume',
+    title: context.l10n.pauseTitle,
+    closeLabel: context.l10n.resume,
     child: PauseSheet(skip: skip),
   );
   return choice ?? PauseChoice.resume;
@@ -29,7 +30,7 @@ Future<PauseChoice> showPauseSheet(
 Future<bool> confirmRestart(BuildContext context) async {
   final ok = await showGamePopup<bool>(
     context,
-    title: 'Restart?',
+    title: context.l10n.pauseRestartTitle,
     child: const _RestartConfirm(),
   );
   return ok ?? false;
@@ -48,7 +49,7 @@ class PauseSheet extends StatelessWidget {
     final navigator = Navigator.of(context);
     final ok = await showGamePopup<bool>(
       context,
-      title: 'Skip level?',
+      title: context.l10n.pauseSkipTitle,
       child: _SkipConfirm(offer: offer),
     );
     if (ok ?? false) navigator.pop(PauseChoice.skip);
@@ -66,14 +67,14 @@ class PauseSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         GameButton(
-          label: 'Resume',
+          label: context.l10n.resume,
           icon: 'icon_play',
           width: 300,
           onPressed: () => Navigator.of(context).pop(PauseChoice.resume),
         ),
         const SizedBox(height: 10),
         GameButton(
-          label: 'Restart',
+          label: context.l10n.restart,
           icon: 'icon_restart',
           variant: GameButtonVariant.info,
           width: 240,
@@ -87,12 +88,12 @@ class PauseSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 GameToggleRow(
-                  label: 'Sound',
+                  label: context.l10n.pauseSound,
                   value: s.soundOn,
                   onChanged: (on) => settings.setSound(on: on),
                 ),
                 GameToggleRow(
-                  label: 'Music',
+                  label: context.l10n.pauseMusic,
                   value: s.musicOn,
                   onChanged: (on) => settings.setMusic(on: on),
                 ),
@@ -103,7 +104,7 @@ class PauseSheet extends StatelessWidget {
         if (skip case final offer?) ...[
           const SizedBox(height: 8),
           GameButton(
-            label: 'Skip level',
+            label: context.l10n.pauseSkip,
             variant: GameButtonVariant.gold,
             price: offer.price,
             width: 240,
@@ -112,7 +113,7 @@ class PauseSheet extends StatelessWidget {
         ],
         const SizedBox(height: 6),
         GameButton(
-          label: 'Menu',
+          label: context.l10n.menu,
           variant: GameButtonVariant.secondary,
           width: 240,
           onPressed: () => Navigator.of(context).pop(PauseChoice.menu),
@@ -133,15 +134,13 @@ class _SkipConfirm extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'The level counts as cleared with no stars. You can come back '
-          'for stars any time. ${offer.left} skip'
-          '${offer.left == 1 ? '' : 's'} left today.',
+          context.l10n.pauseSkipBody(offer.left),
           textAlign: TextAlign.center,
           style: GameTextStyles.body,
         ),
         const SizedBox(height: 14),
         GameButton(
-          label: 'Skip',
+          label: context.l10n.pauseSkipConfirm,
           variant: GameButtonVariant.gold,
           price: offer.price,
           width: 220,
@@ -149,7 +148,7 @@ class _SkipConfirm extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         GameButton(
-          label: 'Keep playing',
+          label: context.l10n.keepPlaying,
           variant: GameButtonVariant.secondary,
           width: 220,
           onPressed: () => Navigator.of(context).pop(false),
@@ -167,14 +166,14 @@ class _RestartConfirm extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          'Start this level again? Your pours so far are lost.',
+        Text(
+          context.l10n.pauseRestartBody,
           textAlign: TextAlign.center,
           style: GameTextStyles.body,
         ),
         const SizedBox(height: 14),
         GameButton(
-          label: 'Restart',
+          label: context.l10n.restart,
           icon: 'icon_restart',
           variant: GameButtonVariant.danger,
           width: 220,
@@ -182,7 +181,7 @@ class _RestartConfirm extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         GameButton(
-          label: 'Keep playing',
+          label: context.l10n.keepPlaying,
           variant: GameButtonVariant.secondary,
           width: 220,
           onPressed: () => Navigator.of(context).pop(false),

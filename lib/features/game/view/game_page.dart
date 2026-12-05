@@ -35,6 +35,7 @@ import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
 import 'package:tint_tangle/features/store/store_nudge.dart';
 import 'package:tint_tangle/features/store/store_strings.dart';
 import 'package:tint_tangle/features/zen/zen_rules.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -212,10 +213,7 @@ class _LevelViewState extends State<_LevelView> {
       case HelperOutcome.usedItem:
         break;
       case HelperOutcome.noHint:
-        GameToast.show(
-          context,
-          message: 'No winning pour from here. Try Undo or Restart.',
-        );
+        GameToast.show(context, message: context.l10n.gameNoHint);
       case HelperOutcome.shortOfCoins:
         // Short on coins: the player may watch an ad instead. Never forced.
         final bloc = context.read<LevelBloc>();
@@ -234,10 +232,10 @@ class _LevelViewState extends State<_LevelView> {
         GameToast.show(
           context,
           message: adReady
-              ? 'Not enough coins. Watch an ad instead?'
-              : 'Not enough coins',
+              ? context.l10n.gameShortWatchAd
+              : context.l10n.gameShortOfCoins,
           icon: adReady ? GameToastIcon.ad : GameToastIcon.coin,
-          actionLabel: adReady ? 'Watch ad' : null,
+          actionLabel: adReady ? context.l10n.gameWatchAd : null,
           onAction: adReady ? () => unawaited(watchAd()) : null,
         );
     }
@@ -257,7 +255,7 @@ class _LevelViewState extends State<_LevelView> {
     if (items.isEmpty) return;
     GameToast.show(
       context,
-      message: 'You can now buy ${StoreStrings.name(items.first)} in the Store',
+      message: context.l10n.gameCanBuy(StoreStrings.name(items.first)),
       icon: GameToastIcon.coin,
     );
   }
@@ -281,7 +279,7 @@ class _LevelViewState extends State<_LevelView> {
       if (mounted) {
         GameToast.show(
           context,
-          message: 'Not enough coins',
+          message: context.l10n.gameShortOfCoins,
           icon: GameToastIcon.coin,
         );
       }
@@ -313,7 +311,7 @@ class _LevelViewState extends State<_LevelView> {
             listenWhen: (a, b) => a.streakBonus == 0 && b.streakBonus > 0,
             listener: (context, s) => GameToast.show(
               context,
-              message: 'Win streak! +${s.streakBonus} coins',
+              message: context.l10n.gameStreakBonus(s.streakBonus),
               icon: GameToastIcon.coin,
             ),
           ),
@@ -322,8 +320,8 @@ class _LevelViewState extends State<_LevelView> {
             listener: (context, s) => GameToast.show(
               context,
               message: s.potions == 1
-                  ? '+1 potion for the shop'
-                  : '+${s.potions} potions for the shop',
+                  ? context.l10n.gamePotionsOne
+                  : context.l10n.gamePotionsMany(s.potions),
             ),
           ),
           BlocListener<LevelBloc, LevelPlayState>(
@@ -369,7 +367,18 @@ class _LevelViewState extends State<_LevelView> {
               child: Stack(
                 key: _boardSpace,
                 children: [
-                  GameWidget(game: _game),
+                  // The canvas says nothing to a screen reader on its own;
+                  // this gives the board a spoken summary.
+                  BlocSelector<LevelBloc, LevelPlayState, (int, int)>(
+                    selector: (s) => (
+                      s.board.bottleCount,
+                      s.board.bottles.where((b) => b.isComplete).length,
+                    ),
+                    builder: (context, counts) => Semantics(
+                      label: context.l10n.boardSemantics(counts.$1, counts.$2),
+                      child: GameWidget(game: _game),
+                    ),
+                  ),
                   SafeArea(
                     child: Align(
                       alignment: Alignment.topCenter,

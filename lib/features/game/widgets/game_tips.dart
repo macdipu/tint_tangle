@@ -6,6 +6,7 @@ import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// One-time tips about the helpers, each shown once per install as an info
@@ -20,15 +21,8 @@ class GameTips extends StatefulWidget {
   static const bottleTip = 'first_bottle';
   static const hiddenTip = 'first_hidden';
 
-  static const hintMessage = 'Stuck? A hint shows one good pour';
-  static const bottleMessage = 'An extra empty bottle gives you room';
-  static const hiddenMessage =
-      'Dark layers are hidden. Pour off what is above to see them';
   static const lockTip = 'first_lock';
   static const smallTip = 'first_small';
-  static const smallMessage = 'The corked bottle holds one layer less';
-  static const lockMessage =
-      'Locked! Fill a bottle with the lock color to open it';
 
   /// Levels 1-2 teach by hand pointer; tips would talk over it.
   static const tutorialLevels = {1, 2};
@@ -60,12 +54,12 @@ class _GameTipsState extends State<GameTips> {
     if (locked || covered || small) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        if (locked) _show(context, GameTips.lockTip, GameTips.lockMessage);
+        if (locked) _show(context, GameTips.lockTip, context.l10n.tipLock);
         if (covered && !_showing) {
-          _show(context, GameTips.hiddenTip, GameTips.hiddenMessage);
+          _show(context, GameTips.hiddenTip, context.l10n.tipHidden);
         }
         if (small && !_showing) {
-          _show(context, GameTips.smallTip, GameTips.smallMessage);
+          _show(context, GameTips.smallTip, context.l10n.tipSmall);
         }
       });
     }
@@ -90,12 +84,12 @@ class _GameTipsState extends State<GameTips> {
     }
     if (b.isWon || GameTips.tutorialLevels.contains(b.levelNumber)) return;
     if (_bottleOffered(a, b)) {
-      _show(context, GameTips.bottleTip, GameTips.bottleMessage);
+      _show(context, GameTips.bottleTip, context.l10n.tipBottle);
     } else if (_hintMoment(a, b)) {
       final affordable =
           context.read<EconomyCubit>().state >= b.helperPrice(HelperKind.hint);
       if (b.hintsUsed > a.hintsUsed || affordable) {
-        _show(context, GameTips.hintTip, GameTips.hintMessage);
+        _show(context, GameTips.hintTip, context.l10n.tipHint);
       }
     }
   }

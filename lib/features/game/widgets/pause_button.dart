@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Round purple pause button for the game HUD. Built like the kit's
@@ -19,7 +20,7 @@ class PauseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GamePressable(
       onPressed: onPressed,
-      semanticLabel: 'Pause',
+      semanticLabel: context.l10n.pause,
       child: SizedBox(
         width: size,
         height: size,

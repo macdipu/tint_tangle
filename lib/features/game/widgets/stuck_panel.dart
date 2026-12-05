@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// "Out of moves?" sheet: the ways out of a stuck board. +Bottle shows its
@@ -17,12 +18,10 @@ class StuckPanel extends StatelessWidget {
     required this.onUndo,
     required this.onAddBottle,
     required this.onRestart,
-    this.title = 'Out of moves?',
-    this.message = 'No pour left. Pick a way out:',
     this.onClose,
     this.bottlePrice,
     super.key,
-  });
+  }) : circling = false;
 
   const StuckPanel.circling({
     required this.canUndo,
@@ -35,8 +34,7 @@ class StuckPanel extends StatelessWidget {
     required VoidCallback this.onClose,
     this.bottlePrice,
     super.key,
-  }) : title = 'Going in circles?',
-       message = 'Same spots again. Try another way:';
+  }) : circling = true;
 
   final bool canUndo;
   final bool canAddBottle;
@@ -47,8 +45,9 @@ class StuckPanel extends StatelessWidget {
   final VoidCallback onUndo;
   final VoidCallback onAddBottle;
   final VoidCallback onRestart;
-  final String title;
-  final String message;
+
+  /// The softer "going in circles" wording instead of "out of moves".
+  final bool circling;
 
   /// Shows a close X that calls this (the player wants to keep trying).
   final VoidCallback? onClose;
@@ -61,23 +60,24 @@ class StuckPanel extends StatelessWidget {
     final price = bottlePrice ?? CoinRules.extraBottlePrice;
     final affordable = coins >= price;
     final viaAd = !affordable && adReady;
+    final l10n = context.l10n;
     return GameSheet(
-      title: title,
+      title: circling ? l10n.circlingTitle : l10n.stuckTitle,
       maxWidth: 420,
       showClose: onClose != null,
       onClose: onClose,
-      closeLabel: 'Keep trying',
+      closeLabel: l10n.keepTrying,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            message,
+            circling ? l10n.circlingBody : l10n.stuckBody,
             textAlign: TextAlign.center,
             style: GameTextStyles.body,
           ),
           const SizedBox(height: 12),
           GameButton(
-            label: 'Undo',
+            label: l10n.undo,
             icon: 'icon_undo',
             variant: GameButtonVariant.info,
             width: 260,
@@ -85,7 +85,7 @@ class StuckPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           GameButton(
-            label: '+1 Bottle',
+            label: l10n.stuckAddBottle,
             icon: 'icon_add_bottle',
             width: 260,
             price: viaAd ? null : price,
@@ -95,7 +95,7 @@ class StuckPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           GameButton(
-            label: 'Restart',
+            label: l10n.restart,
             icon: 'icon_restart',
             variant: GameButtonVariant.secondary,
             width: 260,

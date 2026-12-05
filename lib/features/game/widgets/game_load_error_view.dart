@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Friendly panel when a level fails to load, with a way back to the menu.
@@ -15,13 +16,13 @@ class GameLoadErrorView extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: GamePanel(
-        title: 'Oops!',
+        title: context.l10n.loadErrorTitle,
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'This potion would not brew.',
+            Text(
+              context.l10n.loadErrorBody,
               textAlign: TextAlign.center,
               style: GameTextStyles.body,
             ),
@@ -34,7 +35,7 @@ class GameLoadErrorView extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 16),
-            GameButton(label: 'Menu', onPressed: onMenu),
+            GameButton(label: context.l10n.menu, onPressed: onMenu),
           ],
         ),
       ),

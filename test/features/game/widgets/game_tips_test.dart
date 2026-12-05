@@ -7,9 +7,12 @@ import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/widgets/game_tips.dart';
+import 'package:tint_tangle/l10n/l10n.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 import 'game_harness.dart';
+
+final AppLocalizations _l10n = lookupAppLocalizations(const Locale('en'));
 
 void main() {
   late GameHarness h;
@@ -59,12 +62,12 @@ void main() {
     await pump(tester);
     await pour(tester, 0, 2);
 
-    expect(find.text(GameTips.hintMessage), findsOneWidget);
+    expect(find.text(_l10n.tipHint), findsOneWidget);
     expect(tips.seen(GameTips.hintTip), isTrue);
     await drain(tester);
 
     await pour(tester, 1, 2);
-    expect(find.text(GameTips.hintMessage), findsNothing);
+    expect(find.text(_l10n.tipHint), findsNothing);
     await drain(tester);
   });
 
@@ -72,7 +75,7 @@ void main() {
     await pump(tester, coins: CoinRules.hintPrice - 1);
     await pour(tester, 0, 2);
 
-    expect(find.text(GameTips.hintMessage), findsNothing);
+    expect(find.text(_l10n.tipHint), findsNothing);
     expect(tips.seen(GameTips.hintTip), isFalse);
     await drain(tester);
   });
@@ -92,7 +95,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text(GameTips.bottleMessage), findsOneWidget);
+    expect(find.text(_l10n.tipBottle), findsOneWidget);
     expect(tips.seen(GameTips.bottleTip), isTrue);
     await drain(tester);
   });
@@ -108,7 +111,7 @@ void main() {
     );
     await pump(tester, data: covered);
     await tester.pump();
-    expect(find.text(GameTips.hiddenMessage), findsOneWidget);
+    expect(find.text(_l10n.tipHidden), findsOneWidget);
     expect(tips.seen(GameTips.hiddenTip), isTrue);
     await drain(tester);
   });
@@ -125,8 +128,8 @@ void main() {
     );
     await pump(tester, data: both);
     await tester.pump();
-    expect(find.text(GameTips.lockMessage), findsOneWidget);
-    expect(find.text(GameTips.hiddenMessage), findsNothing);
+    expect(find.text(_l10n.tipLock), findsOneWidget);
+    expect(find.text(_l10n.tipHidden), findsNothing);
     expect(tips.seen(GameTips.hiddenTip), isFalse);
     await drain(tester);
   });
@@ -143,13 +146,13 @@ void main() {
     );
     await pump(tester, data: small);
     await tester.pump();
-    expect(find.text(GameTips.smallMessage), findsOneWidget);
+    expect(find.text(_l10n.tipSmall), findsOneWidget);
     await drain(tester);
   });
 
   testWidgets('no covered-layer tip on a plain board', (tester) async {
     await pump(tester);
     await tester.pump();
-    expect(find.text(GameTips.hiddenMessage), findsNothing);
+    expect(find.text(_l10n.tipHidden), findsNothing);
   });
 }
