@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tint_engine/tint_engine.dart' show TutorialLevels;
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
@@ -101,6 +102,25 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     'reason': 'loop',
   });
 
+  void restarted(LevelPlayState s) => _log(AnalyticsEvents.levelRestart, {
+    'level': s.levelNumber,
+    'moves': s.moves,
+    'restarts': s.restarts,
+  });
+
+  /// Leaving from the pause sheet. A won level was already logged as
+  /// complete, so only an unfinished one counts as a quit.
+  void quit(LevelPlayState s) {
+    if (s.isWon) return;
+    _log(AnalyticsEvents.levelQuit, {
+      'level': s.levelNumber,
+      'moves': s.moves,
+      'hints': s.hintsUsed,
+      'undos': LevelBloc.maxUndos - s.undosLeft,
+      'restarts': s.restarts,
+    });
+  }
+
   /// Logs a paid helper. Other outcomes need only feedback on screen.
   void helperUsed(HelperResult result) {
     final source = switch (result.outcome) {
@@ -129,6 +149,9 @@ class GameSessionCubit extends Cubit<GameSessionState> {
       'undos': LevelBloc.maxUndos - s.undosLeft,
       'restarts': s.restarts,
     });
+    if (s.levelNumber == TutorialLevels.count && !_isDaily && !_isZen) {
+      _log(AnalyticsEvents.tutorialComplete, {'stars': s.stars});
+    }
     unawaited(_stockPotions(s));
     unawaited(_countWin(s));
     if (_isZen) {
@@ -140,6 +163,10 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     }
     if (_isDaily) {
       final coins = await _daily.completeChallenge(dayKey: challengeDay);
+      _log(AnalyticsEvents.dailyChallengeComplete, {
+        'stars': s.stars,
+        'moves': s.moves,
+      });
       _incoming(coins);
       _emitIfOpen(state.copyWith(reward: coins));
       await _economy.earn(coins, reason: LedgerReason.dailyChallenge);
@@ -186,7 +213,6 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     try {
       if (!await _ads.showRewarded(AdPlacement.doubleReward)) return;
       _policy.rewardedShown();
-      _log(AnalyticsEvents.rewardedAd, {'placement': 'double_reward'});
       final bonus = state.reward;
       _incoming(bonus);
       _emitIfOpen(state.copyWith(doubled: true, reward: bonus * 2));

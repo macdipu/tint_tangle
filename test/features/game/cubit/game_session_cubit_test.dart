@@ -331,5 +331,50 @@ void main() {
       ]);
       expect(s.analytics.events.last.params['reason'], 'loop');
     });
+
+    test('restart and quit are logged; a won level is not a quit', () async {
+      final s = _Session();
+      final cubit = await s.start();
+      addTearDown(s.dispose);
+      final playing = LevelPlayState(
+        levelNumber: 7,
+        initial: _board,
+        board: _board,
+        par: 1,
+        restarts: 1,
+      );
+      cubit
+        ..restarted(playing)
+        ..quit(playing)
+        ..quit(_won(7));
+      await Future<void>.delayed(Duration.zero);
+      expect(s.analytics.names, [
+        AnalyticsEvents.levelRestart,
+        AnalyticsEvents.levelQuit,
+      ]);
+      expect(s.analytics.events.first.params['restarts'], 1);
+    });
+
+    test('winning level 2 completes the tutorial', () async {
+      final s = _Session(level: TutorialLevels.count);
+      final cubit = await s.start();
+      addTearDown(s.dispose);
+      await cubit.won(_won(TutorialLevels.count));
+      expect(s.analytics.names, [
+        AnalyticsEvents.levelComplete,
+        AnalyticsEvents.tutorialComplete,
+      ]);
+    });
+
+    test('a solved Daily is logged', () async {
+      final s = _Session(level: 0);
+      final cubit = await s.start(challengeDay: DailyRules.dateKey(s.now));
+      addTearDown(s.dispose);
+      await cubit.won(_won(0));
+      expect(s.analytics.names, [
+        AnalyticsEvents.levelComplete,
+        AnalyticsEvents.dailyChallengeComplete,
+      ]);
+    });
   });
 }

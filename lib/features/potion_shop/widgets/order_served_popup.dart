@@ -6,7 +6,6 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
-import 'package:tint_tangle/services/analytics/analytics_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// After an order is served: the coins it paid, and an optional rewarded ad
@@ -37,16 +36,10 @@ class _OrderServedState extends State<_OrderServed> {
     final ads = context.read<AdsService>();
     final economy = context.read<EconomyCubit>();
     final policy = context.read<InterstitialPolicy>();
-    final analytics = context.read<AnalyticsService>();
     final navigator = Navigator.of(context);
     final watched = await ads.showRewarded(AdPlacement.doubleOrder);
     if (watched) {
       policy.rewardedShown();
-      unawaited(
-        analytics.log(AnalyticsEvents.rewardedAd, {
-          'placement': 'double_order',
-        }),
-      );
       await economy.earn(widget.coins, reason: LedgerReason.doubleOrder);
       navigator.pop();
       return;

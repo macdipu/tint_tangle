@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/app/router/app_router.dart';
+import 'package:tint_tangle/app/screen_view_logger.dart';
 import 'package:tint_tangle/core/config/app_info.dart';
 import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
@@ -204,7 +205,11 @@ class TintTangleApp extends StatelessWidget {
                                 .routerDelegate
                                 .navigatorKey
                                 .currentContext,
-                            child: child!,
+                            child: ScreenViewLogger(
+                              router: appRouter,
+                              analytics: analytics,
+                              child: child!,
+                            ),
                           ),
                         ),
                       ),

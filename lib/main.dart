@@ -26,6 +26,7 @@ import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/services/ads/admob_ads_service.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
+import 'package:tint_tangle/services/ads/analytics_ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
 import 'package:tint_tangle/services/notifications/local_reminder_service.dart';
@@ -48,16 +49,18 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   // Rewarded ads only exist on Android for now. Starting them must never
   // block or break launch, so init runs in the background.
-  final ads = !kIsWeb && Platform.isAndroid
-      ? AdMobAdsService()
-      : const NoAdsService();
-  unawaited(ads.init());
   // Off unless built with --dart-define=ANALYTICS_ENABLED=true. Firebase
   // replaces the debug logger when google-services.json is added.
   const analyticsOn = bool.fromEnvironment('ANALYTICS_ENABLED');
   const analytics = analyticsOn
       ? DebugAnalyticsService()
       : NoAnalyticsService();
+  // Every ad shown is logged by the wrapper, not by each caller.
+  final ads = AnalyticsAdsService(
+    !kIsWeb && Platform.isAndroid ? AdMobAdsService() : const NoAdsService(),
+    analytics,
+  );
+  unawaited(ads.init());
   final blobs = BlobStore(
     prefs,
     onRecovery: (key, how) => unawaited(

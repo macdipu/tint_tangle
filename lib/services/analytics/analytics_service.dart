@@ -6,10 +6,21 @@ abstract final class AnalyticsEvents {
   static const levelComplete = 'level_complete';
   static const levelStuck = 'level_stuck';
   static const levelRestart = 'level_restart';
+
+  /// Left a level from the pause sheet without winning.
+  static const levelQuit = 'level_quit';
   static const helperUsed = 'helper_used';
-  static const rewardedAd = 'rewarded_ad';
-  static const shopPurchase = 'shop_purchase';
+
+  /// Level 2 won: the hand-held tutorial is over.
+  static const tutorialComplete = 'tutorial_complete';
   static const dailyChallengeComplete = 'daily_challenge_complete';
+
+  /// The router moved to a new screen (`screen`: its path pattern).
+  static const screenView = 'screen_view';
+
+  /// Logged by AnalyticsAdsService for every rewarded ad and interstitial.
+  static const rewardedAd = 'rewarded_ad';
+  static const interstitialAd = 'interstitial_ad';
 
   /// A save blob was unreadable and the previous copy (or nothing) was used.
   static const saveRecovered = 'save_recovered';

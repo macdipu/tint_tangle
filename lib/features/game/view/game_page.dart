@@ -343,6 +343,10 @@ class _LevelViewState extends State<_LevelView> {
             listenWhen: (a, b) => !a.circling && b.circling,
             listener: (context, s) => _session.circling(s),
           ),
+          BlocListener<LevelBloc, LevelPlayState>(
+            listenWhen: (a, b) => b.restarts > a.restarts,
+            listener: (context, s) => _session.restarted(s),
+          ),
           // The pause sheet can switch sound while the level is up.
           BlocListener<SettingsCubit, SettingsState>(
             listenWhen: (a, b) => a.soundOn != b.soundOn,
@@ -352,7 +356,10 @@ class _LevelViewState extends State<_LevelView> {
         child: RewardSoundsScope(
           sounds: _rewardSounds,
           child: GamePauseScope(
-            onMenu: () => context.go('/'),
+            onMenu: () {
+              _session.quit(context.read<LevelBloc>().state);
+              context.go('/');
+            },
             skipOffer: _skipOffer,
             onSkip: () => unawaited(_skip()),
             // Freeze pours and effects under the sheet.

@@ -348,7 +348,6 @@ void main() {
     await settle(tester);
 
     expect(ads.shown, [AdPlacement.bonusCoins]);
-    expect(analytics.names, [AnalyticsEvents.rewardedAd]);
     expect(economy.state, 1000 + DailyRules.bonusAdCoins);
     expect(
       find.text('${DailyRules.bonusAdsPerDay - 1} left today'),
@@ -364,6 +363,5 @@ void main() {
     await settle(tester);
 
     expect(economy.state, 1000);
-    expect(analytics.events, isEmpty);
   });
 }

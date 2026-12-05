@@ -8,7 +8,6 @@ import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
-import 'package:tint_tangle/services/analytics/analytics_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Optional rewarded ad for a few coins, capped per day. Hidden when no ad
@@ -33,13 +32,9 @@ class _BonusCoinsButtonState extends State<BonusCoinsButton> {
     final ads = context.read<AdsService>();
     final daily = context.read<DailyCubit>();
     final economy = context.read<EconomyCubit>();
-    final analytics = context.read<AnalyticsService>();
     final policy = context.read<InterstitialPolicy>();
     if (!await ads.showRewarded(AdPlacement.bonusCoins)) return;
     policy.rewardedShown();
-    unawaited(
-      analytics.log(AnalyticsEvents.rewardedAd, {'placement': 'bonus_coins'}),
-    );
     // Taken now: the button hides once the last daily ad is claimed.
     final from = mounted ? _buttonRect() : null;
     final amount = await daily.claimBonusAd();
