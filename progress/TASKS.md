@@ -173,3 +173,12 @@ Correctness (P1):
 - [x] Cause: `FlameAudio.play` made a native AudioPlayer per sound and never freed it (low-latency mode)
 - [x] `SfxVoiceBank`: fixed players per effect, shared app-wide; leak regression test
 - [ ] Owner: play 10+ levels on a phone, confirm no slowdown and that every sound still plays
+
+## Art: stronger 3D look (asset_gen)
+**DONE (chowdhury, 2026-12-05)**, device check pending
+- [x] Glass: wall thickness with inner refraction edge, right-edge bounce light, soft volume band, thick lens base, lip with height
+- [x] Contact shadow and caustic under every jar (back sprite)
+- [x] Pedestals: polished specular banding, lit chamfer, recessed dish, base line (all four finishes)
+- [x] Glossy liquid: highlight moved toward the light, deeper far side (palette hues unchanged)
+- [x] Regenerated assets, updated 10 bottle/pedestal goldens; feature graphic regenerated
+- [ ] Owner: look at a level on a phone; re-upload the feature graphic to Play Console if keeping it

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:tint_tangle/core/constants/palette.dart';
@@ -127,6 +128,8 @@ void _tier(
     ..drawPath(
       side,
       Paint()
+        // Polished turned material: a sharp specular band left of centre
+        // (top-left light) and a faint second band from the room behind.
         ..shader = Gradient.linear(
           Offset(topRect.left, 0),
           Offset(topRect.right, 0),
@@ -134,11 +137,14 @@ void _tier(
             darken(dark, 0.35),
             dark,
             mid,
-            lighten(mid, 0.18),
+            lighten(mid, 0.45),
+            lighten(mid, 0.12),
             mid,
-            darken(dark, 0.25),
+            lighten(mid, 0.1),
+            dark,
+            darken(dark, 0.4),
           ],
-          const [0, 0.12, 0.4, 0.55, 0.78, 1],
+          const [0, 0.1, 0.24, 0.32, 0.4, 0.6, 0.72, 0.88, 1],
         ),
     )
     // Dark lip under the top surface.
@@ -162,19 +168,53 @@ void _tier(
           const [0, 0.5, 1],
         ),
     )
-    // Bright rim line and soft inner dish.
-    ..drawOval(
+    // Chamfer: the near edge catches the light, the far edge sits in shade.
+    ..drawArc(
       topRect,
+      0,
+      math.pi,
+      false,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
-        ..color = alpha(white, 0.55),
+        ..shader = Gradient.linear(
+          topRect.centerLeft,
+          topRect.centerRight,
+          [alpha(white, 0.5), alpha(white, 0.85), alpha(white, 0.35)],
+          const [0, 0.35, 1],
+        ),
     )
+    ..drawArc(
+      topRect,
+      math.pi,
+      math.pi,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = alpha(darken(dark, 0.3), 0.45),
+    )
+    // Recessed dish, darker on its far (top) lip.
     ..drawOval(
       topRect.deflate(rx * 0.18),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = alpha(darken(mid, 0.4), 0.30),
+        ..shader = Gradient.linear(
+          Offset(0, center.dy - ry),
+          Offset(0, center.dy + ry),
+          [alpha(darken(mid, 0.5), 0.5), alpha(white, 0.25)],
+        ),
+    )
+    // Crisp dark line where the wall meets what is below.
+    ..drawArc(
+      bottomRect,
+      0,
+      math.pi,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = alpha(darken(dark, 0.5), 0.6),
     );
 }

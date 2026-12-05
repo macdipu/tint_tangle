@@ -12,6 +12,8 @@ void paintBottleBack(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
   final path = j.glass;
   final bounds = path.getBounds();
 
+  _paintGroundContact(canvas, j);
+
   canvas.drawPath(
     path,
     Paint()
@@ -68,6 +70,46 @@ void paintBottleBack(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
   }
 }
 
+/// Grounds the bottle on its pedestal: a tight dark contact shadow under
+/// the base, and the light the glass focuses onto the shelf (a caustic)
+/// offset away from the top-left light. Drawn under the glass, in the strip
+/// below [JarSpec.bottom] that every jar keeps free.
+void _paintGroundContact(Canvas canvas, JarSpec j) {
+  final cx = (j.bodyLeft + j.bodyRight) / 2;
+  final w = j.bodyRight - j.bodyLeft;
+  canvas
+    ..drawOval(
+      Rect.fromCenter(
+        center: Offset(cx + 6, j.bottom - 2),
+        width: w * 1.02,
+        height: 18,
+      ),
+      Paint()
+        ..color = alpha(const Color(0xFF0A0218), 0.55)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    )
+    ..drawOval(
+      Rect.fromCenter(
+        center: Offset(cx, j.bottom),
+        width: w * 0.86,
+        height: 12,
+      ),
+      Paint()
+        ..color = alpha(black, 0.5)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    )
+    ..drawOval(
+      Rect.fromCenter(
+        center: Offset(cx + w * 0.28, j.bottom + 10),
+        width: w * 0.34,
+        height: 9,
+      ),
+      Paint()
+        ..color = alpha(lighten(j.glassTint, 0.5), 0.35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+}
+
 final _liquid = <JarSpec, LiquidRenderer>{};
 
 /// Liquid layers bottom to top, drawn by the same renderer the game uses.
@@ -106,6 +148,10 @@ void paintBottleFront(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
         ),
     )
     ..restore();
+
+  _paintWallThickness(canvas, j);
+  _paintVolumeLight(canvas, j);
+  _paintThickBase(canvas, j);
 
   // Outline: bright inner line + darker outer line.
   canvas
@@ -208,6 +254,154 @@ void paintBottleFront(Canvas canvas, Size size, [JarSpec j = JarSpec.flask]) {
   if (j.ribs > 0) _paintRibs(canvas, j);
   if (j.sodaGlass) _paintSodaDetails(canvas, j);
   _paintRim(canvas, j);
+}
+
+/// Real glass has walls: a band just inside the outline where light bends.
+/// Lit from the top left, the left wall glows and the right wall darkens,
+/// and a crisp line marks where the wall meets the hollow. A cool bounce
+/// light along the right edge lifts the far side off the background.
+void _paintWallThickness(Canvas canvas, JarSpec j) {
+  final path = j.glass;
+  final across = [Offset(j.bodyLeft, 0), Offset(j.bodyRight, 0)];
+  canvas
+    ..save()
+    ..clipPath(path)
+    // Wall band (the stroke is centred on the outline; the clip keeps the
+    // inner half, so the wall is about 9 units thick).
+    ..drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 18
+        ..shader = Gradient.linear(
+          across[0],
+          across[1],
+          [
+            alpha(white, 0.22),
+            alpha(white, 0.06),
+            alpha(const Color(0xFF12052B), 0.10),
+            alpha(const Color(0xFF12052B), 0.30),
+          ],
+          const [0, 0.35, 0.7, 1],
+        ),
+    );
+
+  // Inner edge of the wall: a ring from 9 to 11 units in, cut out of a
+  // wider stroke so it follows any jar shape.
+  canvas
+    ..saveLayer(path.getBounds().inflate(4), Paint())
+    ..drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 22
+        ..shader = Gradient.linear(
+          across[0],
+          across[1],
+          [
+            alpha(white, 0.55),
+            alpha(white, 0.18),
+            alpha(white, 0.10),
+            alpha(lighten(j.glassTint, 0.3), 0.40),
+          ],
+          const [0, 0.4, 0.75, 1],
+        ),
+    )
+    ..drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 18
+        ..blendMode = BlendMode.dstOut,
+    )
+    ..restore();
+
+  // Bounce light on the far (right) edge.
+  canvas
+    ..drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 12
+        ..shader = Gradient.linear(
+          across[0],
+          across[1],
+          [
+            alpha(lighten(j.glassTint, 0.4), 0),
+            alpha(lighten(j.glassTint, 0.4), 0),
+            alpha(lighten(j.glassTint, 0.4), 0.45),
+          ],
+          const [0, 0.8, 1],
+        )
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+    )
+    ..restore();
+}
+
+/// A wide, soft vertical glow on the lit side: the curved front of the
+/// cylinder catching the light, so the body reads round, not flat.
+void _paintVolumeLight(Canvas canvas, JarSpec j) {
+  final w = j.bodyRight - j.bodyLeft;
+  final left = j.bodyLeft + w * 0.10;
+  final right = j.bodyLeft + w * 0.46;
+  canvas
+    ..save()
+    ..clipPath(j.glass)
+    ..drawRect(
+      Rect.fromLTRB(left, j.neckTop, right, j.bottom),
+      Paint()
+        ..shader = Gradient.linear(
+          Offset(left, 0),
+          Offset(right, 0),
+          [
+            alpha(white, 0),
+            alpha(white, 0.13),
+            alpha(white, 0.05),
+            alpha(white, 0),
+          ],
+          const [0, 0.3, 0.6, 1],
+        ),
+    )
+    ..restore();
+}
+
+/// The thick glass floor seen through the front: a lens that focuses light
+/// into a bright crescent at the front and a dark inner rim behind it.
+void _paintThickBase(Canvas canvas, JarSpec j) {
+  final lens = Rect.fromLTRB(
+    j.bodyLeft + 12,
+    j.bottom - 30,
+    j.bodyRight - 12,
+    j.bottom - 4,
+  );
+  canvas
+    ..save()
+    ..clipPath(j.glass)
+    ..drawOval(
+      lens,
+      Paint()
+        ..shader = Gradient.linear(
+          lens.topCenter,
+          lens.bottomCenter,
+          [
+            alpha(const Color(0xFF12052B), 0.28),
+            alpha(const Color(0xFF12052B), 0),
+            alpha(white, 0.22),
+          ],
+          const [0, 0.5, 1],
+        ),
+    )
+    ..drawArc(
+      lens.deflate(4),
+      math.pi * 1.1,
+      math.pi * 0.8,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = alpha(const Color(0xFF12052B), 0.35),
+    )
+    ..restore();
 }
 
 /// Ribs running up the shoulder towards the neck, a green edge to the
@@ -372,6 +566,39 @@ void _paintRim(Canvas canvas, JarSpec j) {
     height: 26,
   );
   final inner = outer.deflate(6);
+
+  // The lip is a short ring of thick glass: draw its side first so the top
+  // sits on something, shaded like a tiny cylinder lit from the left.
+  const lipHeight = 7.0;
+  final below = outer.shift(const Offset(0, lipHeight));
+  final side = Path()
+    ..moveTo(outer.left, outer.center.dy)
+    ..arcTo(below, math.pi, -math.pi, false)
+    ..lineTo(outer.right, outer.center.dy)
+    ..close();
+  canvas
+    ..drawPath(
+      side,
+      Paint()
+        ..shader = Gradient.linear(
+          outer.centerLeft,
+          outer.centerRight,
+          [
+            alpha(const Color(0xFF8E9BD6), 0.85),
+            alpha(white, 0.9),
+            alpha(const Color(0xFFB9C8FF), 0.7),
+            alpha(const Color(0xFF5C6699), 0.85),
+          ],
+          const [0, 0.28, 0.6, 1],
+        ),
+    )
+    ..drawPath(
+      side,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = alpha(const Color(0xFF12052B), 0.45),
+    );
 
   canvas
     ..drawOval(

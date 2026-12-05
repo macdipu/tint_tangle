@@ -162,3 +162,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 15:19 · machine: chowdhury · branch: main@6dce7f4
 - **Summary:** Fixed lag after 5-6 levels: sound effects leaked one native AudioPlayer per play; now a fixed shared SfxVoiceBank
 - **Next:** Owner: play 10+ levels on a device to confirm smooth play and sounds
+
+### 2026-12-05 16:47 · machine: chowdhury · branch: main@74d9753
+- **Summary:** Stronger 3D art: glass walls, lip, contact shadows, metal pedestals, rounder liquid; assets and goldens regenerated
+- **Next:** Owner: check a level on a phone and re-upload the feature graphic

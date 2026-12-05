@@ -215,14 +215,17 @@ class _ColorPaints {
         ..shader = Gradient.linear(
           Offset(jar.liquidLeft, 0),
           Offset(jar.liquidRight, 0),
+          // Lit from the top left: the bright band sits left of centre and
+          // the far side falls off further, so the column reads round.
           [
-            _mix(c, 0xFF000000, 0.38),
+            _mix(c, 0xFF000000, 0.34),
             c,
-            _mix(c, 0xFFFFFFFF, 0.22),
+            _mix(c, 0xFFFFFFFF, 0.30),
             c,
-            _mix(c, 0xFF000000, 0.42),
+            _mix(c, 0xFF000000, 0.24),
+            _mix(c, 0xFF000000, 0.50),
           ],
-          const [0, 0.16, 0.45, 0.8, 1],
+          const [0, 0.14, 0.34, 0.6, 0.86, 1],
         ),
       surface = Paint()
         ..shader = Gradient.radial(
