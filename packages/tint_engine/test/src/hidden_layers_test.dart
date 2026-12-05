@@ -85,6 +85,8 @@ void main() {
     test('attempt 0 is the default spread, others move layers', () {
       final s = board(77);
       final first = HiddenLayers.apply(s, 77);
+      // Spelled out on purpose: attempt 0 must be the default spread.
+      // ignore: avoid_redundant_argument_values
       expect(HiddenLayers.apply(s, 77, attempt: 0), first);
       final other = HiddenLayers.apply(s, 77, attempt: 3);
       expect(covered(other), covered(first));

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
@@ -28,7 +29,13 @@ class MenuTopBar extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         CoinCounter(value: coins, iconSize: 30),
-        StarCounter(value: stars, iconSize: 30),
+        // Stars open the Profile page: the menu has no room for another
+        // side button on small phones.
+        GamePressable(
+          semanticLabel: 'Profile, $stars stars',
+          onPressed: () => context.go('/profile'),
+          child: StarCounter(value: stars, iconSize: 30),
+        ),
         _FlameCapsule(days: streak),
       ],
     );

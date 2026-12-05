@@ -230,3 +230,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 20:40 · machine: chowdhury · branch: main@7eee35c
 - **Summary:** Forced-guess check for hidden layers (ForcedGuessCheck, pack covers via level_gen --covers)
 - **Next:** M11: bottle skins / profile and stats; or M10 analytics coverage
+
+### 2026-12-05 20:58 · machine: chowdhury · branch: main@660258c
+- **Summary:** Profile page with stats and chapter mastery (/profile, from menu stars and Missions)
+- **Next:** M10 analytics coverage, or M11 familiar outfits / shop upgrades

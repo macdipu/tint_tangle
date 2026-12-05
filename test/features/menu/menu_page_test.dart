@@ -66,6 +66,13 @@ void main() {
     });
   }
 
+  testWidgets('stars in the top bar open /profile', (tester) async {
+    await MenuHarness().pump(tester);
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Profile, \d+ stars$')));
+    await _settle(tester);
+    expect(find.text('route /profile'), findsOneWidget);
+  });
+
   testWidgets('daily gift: the card opens the calendar, collect pays', (
     tester,
   ) async {

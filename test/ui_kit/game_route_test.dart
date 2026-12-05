@@ -95,6 +95,7 @@ void main() {
       'zen',
       'more-soon',
       'missions',
+      'profile',
       'potions',
       'levels',
       'daily',

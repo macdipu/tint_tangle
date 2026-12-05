@@ -173,6 +173,12 @@ class _MissionsPageState extends State<MissionsPage> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  GameButton(
+                    label: 'Your stats',
+                    width: 280,
+                    onPressed: () => context.go('/profile'),
+                  ),
                 ],
               ),
             ),

@@ -155,7 +155,7 @@ Correctness (P1):
 - [x] Small bottles from L151 (2026-12-05): capacity 3 empty bottle, `SmallBottles` + `Bottle.isComplete` (engine), `level_gen.dart --small` added 34 to the pack (`"small": [i]`), cork plug (`PlugRenderer`), one-time tip, golden `bottle_small`
 - [x] Forced-guess check for hidden layers (2026-12-05): `ForcedGuessCheck` (engine) looks for a line to every reveal that is safe in up to 6 other colorings; level tool stores `"cover": [attempt, count]` for 143 of 260 covered levels (69 other spread, 74 fewer layers; 81% of covered layers kept); pack test on 5 levels. Levels past 300 unchecked
 - [x] Zen Mode; after-L300 "more soon" screen (2026-12-05): /zen from level 30 (menu Zen card), endless generated calm levels (one color under current, 4-7 colors, 2 empties, safe opening), 3 coins a win, no interstitials, no progress or stars saved; resumable via the `zen` attempt slot. Level 300 Next and menu Play past 300 open /more-soon
-- [ ] Bottle skins, liquid effects; profile, stats (achievements and return-player gift done 2026-12-05)
+- [x] Bottle skins, liquid effects (done in M12 P3-P4); profile and stats (2026-12-05): /profile page opened from the menu star counter and a "Your stats" button on Missions; Progress, Streaks, Lab tiles and per-chapter star Mastery, all added up from existing saves (no new counters; coins earned = listed earning ledger reasons only). Verified on emulator with a fresh save; mastery rows with data widget-tested only
 - [x] Familiar (from M5, done 2026-12-05 with the Potion Shop)
 - [x] x2 order coins ad: opt-in "Double it" in the Order served popup (placement `doubleOrder`, reason `double_order`, paid only on completion)
 - [ ] Seasonal events (needs Remote Config); familiar outfits; shop upgrades

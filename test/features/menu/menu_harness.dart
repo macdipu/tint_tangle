@@ -91,7 +91,14 @@ class MenuHarness {
         path: '/',
         builder: (context, state) => MenuPage(clock: () => now),
         routes: [
-          for (final p in ['shop', 'levels', 'settings', 'daily', 'kit'])
+          for (final p in [
+            'shop',
+            'levels',
+            'settings',
+            'daily',
+            'kit',
+            'profile',
+          ])
             GoRoute(path: p, builder: (context, state) => _stub('/$p')),
           GoRoute(
             path: 'play/:level',

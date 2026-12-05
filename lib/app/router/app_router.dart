@@ -5,6 +5,7 @@ import 'package:tint_tangle/features/game/view/game_page.dart';
 import 'package:tint_tangle/features/level_select/view/level_select_page.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
 import 'package:tint_tangle/features/potion_shop/view/potion_shop_page.dart';
+import 'package:tint_tangle/features/profile/view/profile_page.dart';
 import 'package:tint_tangle/features/settings/view/settings_page.dart';
 import 'package:tint_tangle/features/store/view/store_page.dart';
 import 'package:tint_tangle/features/zen/view/more_soon_page.dart';
@@ -57,6 +58,10 @@ final appRouter = GoRouter(
           path: 'missions',
           pageBuilder: (context, state) =>
               gamePage(state, const MissionsPage()),
+        ),
+        GoRoute(
+          path: 'profile',
+          pageBuilder: (context, state) => gamePage(state, const ProfilePage()),
         ),
         GoRoute(
           path: 'potions',
