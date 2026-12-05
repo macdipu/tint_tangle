@@ -149,6 +149,8 @@ A level can be hard, but never unfair:
 - **Hint** shows the next optimal move from the current state; 3 hints in a row should get a stuck player out of any dead-end region.
 - Helps stack: extra bottle + hint makes even a Boss easy.
 
+**Measured (2026-12-05):** `tool/level_gen/helped_report.dart` scores every pack level with and without the extra bottle. On the analyzer score the helped/free ratio averages 0.59 (0.58-0.63 per slot): 135 levels inside 0.3-0.6, 152 just above, 11 below. The rule above assumed the extra bottle turns 1 empty into 2; the pack has 2 empties everywhere (M8), so help adds a third. Counting risk only (traps and dead ends, without par, since help barely shortens a solution) the ratio is near 0 on easy slots and 0.2-0.25 on hard and boss: the extra bottle removes almost every trap. Levels were not re-picked: the band cannot be met by choosing among 2-empty layouts, and moving to 1-empty levels is a design change for the owner. Re-run the report after any pack change.
+
 Helpers are tuned to **lower difficulty by one to two slot types**, never to auto-win.
 
 | Helper | How player gets it | Effect on level | Approx. difficulty drop |

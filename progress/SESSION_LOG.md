@@ -234,3 +234,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 20:58 · machine: chowdhury · branch: main@660258c
 - **Summary:** Profile page with stats and chapter mastery (/profile, from menu stars and Missions)
 - **Next:** M10 analytics coverage, or M11 familiar outfits / shop upgrades
+
+### 2026-12-05 21:40 · machine: chowdhury · branch: main@22d7e18
+- **Summary:** Analytics funnel/ads wrapper, game strings to ARB + spoken labels, extra-bottle ratio report (cloud save deferred by owner)
+- **Next:** Owner: decide 1-empty hard/boss levels; release prep

@@ -17,7 +17,7 @@ One task in progress per machine. Update checkboxes as you go.
 - [x] Weighted A* solver (solved/unsolvable/unknown), hint, dead-end rate
 - [x] Difficulty score (LevelAnalyzer) + Stars
 - [x] Tests: 57 passing (rules, 1000 seeded levels, levels 1-300, two-path rule on average)
-- [ ] Follow-up (M4 level tool): per-slot difficulty targets, extra-bottle 0.3-0.6x ratio check, no-forced-guess and first-3-moves trap checks, measure coverage
+- [x] Follow-up (M4 level tool): per-slot difficulty targets (targetRank), first-3-moves trap checks (M8 OpeningCheck), no-forced-guess (ForcedGuessCheck), extra-bottle ratio measured (helped_report.dart, see M4). Coverage not measured: installing the coverage tool globally needs owner permission
 
 ## M2: Asset generators
 **DONE (2026-12-03), follow-ups listed below**
@@ -45,7 +45,7 @@ One task in progress per machine. Update checkboxes as you go.
 - [x] tool/level_gen: levels 1-300 JSON (assets/levels/levels.json, ~80s, deterministic; seed = level number)
 - [x] PackLevelRepository (runtime fallback past 300), ProgressCubit + PrefsProgressRepository, level select grid, menu continue button, win saves stars; verified on emulator
 - [x] Level tool: 6 candidates per level, picked by slot difficulty rank (sawtooth visible in scores; ~6 min to regenerate)
-- [ ] Level tool: extra-bottle 0.3-0.6x ratio check, trap checks (see M1 follow-up)
+- [x] Level tool: extra-bottle ratio (2026-12-05): `tool/level_gen/helped_report.dart` reports helped/free per level; mean 0.59 on the analyzer score (135 in 0.3-0.6, 152 just above), risk-only near 0 because help adds a third empty bottle. Not re-picked; 1-empty levels would be an owner design call (LEVEL_PLAN 5.0.2 note)
 - [x] Level select: scroll to current level, pack chapters (DONE 2026-12-04 in M9a G2)
 
 ## M5: Economy and hooks
