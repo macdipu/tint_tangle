@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
+import 'package:tint_tangle/features/zen/zen_rules.dart';
 
 /// A level left half played, kept so the player can pick it up again after
 /// the app was closed or they went back to the menu.
@@ -25,9 +26,14 @@ class LevelAttempt extends Equatable {
   static const version = 1;
 
   /// Which puzzle this is: `level:<n>`, or `daily:<yyyymmdd>` so a challenge
-  /// left overnight does not carry into the next day's puzzle.
+  /// left overnight does not carry into the next day's puzzle, or `zen`
+  /// (one Zen level at a time; a stale one fails the layout check).
   static String slotFor({required int level, int? challengeDay}) =>
-      level == 0 ? 'daily:$challengeDay' : 'level:$level';
+      switch (level) {
+        0 => 'daily:$challengeDay',
+        ZenRules.level => 'zen',
+        _ => 'level:$level',
+      };
 
   /// Takes what is worth keeping from [state], or null when there is
   /// nothing to resume (fresh, won).

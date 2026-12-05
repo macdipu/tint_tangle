@@ -7,6 +7,8 @@ import 'package:tint_tangle/features/menu/view/menu_page.dart';
 import 'package:tint_tangle/features/potion_shop/view/potion_shop_page.dart';
 import 'package:tint_tangle/features/settings/view/settings_page.dart';
 import 'package:tint_tangle/features/store/view/store_page.dart';
+import 'package:tint_tangle/features/zen/view/more_soon_page.dart';
+import 'package:tint_tangle/features/zen/zen_rules.dart';
 import 'package:tint_tangle/ui_kit/gallery/kit_gallery_page.dart';
 import 'package:tint_tangle/ui_kit/navigation/game_route.dart';
 
@@ -34,6 +36,22 @@ final appRouter = GoRouter(
         GoRoute(
           path: 'shop',
           pageBuilder: (context, state) => gamePage(state, const StorePage()),
+        ),
+        GoRoute(
+          path: 'zen',
+          pageBuilder: (context, state) => gamePage(
+            state,
+            GamePage(
+              // Each next Zen level comes with a new n: a fresh bloc and game.
+              key: ValueKey('zen:${state.uri.queryParameters['n']}'),
+              level: ZenRules.level,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: 'more-soon',
+          pageBuilder: (context, state) =>
+              gamePage(state, const MoreSoonPage()),
         ),
         GoRoute(
           path: 'missions',

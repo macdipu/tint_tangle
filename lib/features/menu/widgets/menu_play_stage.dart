@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_bob.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
@@ -34,8 +35,12 @@ class MenuPlayStage extends StatelessWidget {
                 label: 'Play',
                 icon: 'icon_play',
                 width: _width * 0.9,
-                semanticLabel: 'Play level $next',
-                onPressed: () => context.go('/play/$next'),
+                semanticLabel: next > LevelPlan.lastLevel
+                    ? 'All levels done'
+                    : 'Play level $next',
+                onPressed: () => context.go(
+                  next > LevelPlan.lastLevel ? '/more-soon' : '/play/$next',
+                ),
               ),
             ),
             const SizedBox(height: 8),

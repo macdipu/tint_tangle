@@ -92,6 +92,8 @@ void main() {
       'kit',
       'settings',
       'shop',
+      'zen',
+      'more-soon',
       'missions',
       'potions',
       'levels',

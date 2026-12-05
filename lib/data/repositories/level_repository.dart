@@ -18,6 +18,12 @@ class LevelData {
   final int par;
 }
 
+/// The levels the game ships with. Past the last one the player gets the
+/// "more soon" screen instead of endless generated levels.
+abstract final class LevelPlan {
+  static const lastLevel = 300;
+}
+
 /// Source of levels. M4 adds a pack-backed implementation for levels 1-300.
 abstract interface class LevelRepository {
   Future<LevelData> load(int level);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
@@ -11,6 +12,7 @@ import 'package:tint_tangle/features/game/cubit/game_session_state.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
 import 'package:tint_tangle/features/review/review_prompter.dart';
+import 'package:tint_tangle/features/zen/zen_rules.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -71,6 +73,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
   int _wonStars = 0;
 
   bool get _isDaily => level == 0;
+  bool get _isZen => level == ZenRules.level;
 
   void _log(String name, Map<String, Object> params) =>
       unawaited(_analytics.log(name, params));
@@ -128,6 +131,13 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     });
     unawaited(_stockPotions(s));
     unawaited(_countWin(s));
+    if (_isZen) {
+      _incoming(ZenRules.coins);
+      _emitIfOpen(state.copyWith(reward: ZenRules.coins));
+      await _economy.earn(ZenRules.coins, reason: LedgerReason.zen);
+      await _engagement?.zenSolved();
+      return;
+    }
     if (_isDaily) {
       final coins = await _daily.completeChallenge(dayKey: challengeDay);
       _incoming(coins);
@@ -205,6 +215,9 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     if (state.leaving) return null;
     emit(state.copyWith(leaving: true));
     if (_isDaily) return '/';
+    // Zen never shows interstitials; each next Zen level gets its own
+    // location so the page is rebuilt.
+    if (_isZen) return '/zen?n=${DateTime.now().millisecondsSinceEpoch}';
     _policy.levelCompleted();
     if (_policy.canShow(nextLevel: level + 1, restarts: restarts) &&
         _ads.interstitialReady) {
@@ -217,6 +230,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
         firstClear: state.firstClear,
       );
     }
+    if (level >= LevelPlan.lastLevel) return '/more-soon';
     return '/play/${level + 1}';
   }
 }

@@ -29,6 +29,7 @@ import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
 import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
+import 'package:tint_tangle/features/zen/zen_rules.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
@@ -57,6 +58,10 @@ class _GamePageState extends State<GamePage> {
   }
 
   Future<LevelData> _load(LevelRepository repo) async {
+    // Read before any await: the context must not be used across gaps.
+    final zen = widget.level == ZenRules.level;
+    final engagement = zen ? context.read<EngagementCubit>() : null;
+    final cleared = zen ? context.read<ProgressCubit>().state.nextLevel - 1 : 0;
     await _audio.init();
     // Level 0 is the Daily Challenge. Remember its day: finishing after
     // midnight still credits the puzzle that was played.
@@ -64,6 +69,11 @@ class _GamePageState extends State<GamePage> {
       final now = DateTime.now();
       _challengeDay = DailyRules.dateKey(now);
       return await Isolate.run(() => DailyRules.challengeLevel(now));
+    }
+    if (engagement != null) {
+      await engagement.load();
+      final n = engagement.state.save.zenSolved;
+      return await Isolate.run(() => ZenRules.levelFor(n, cleared));
     }
     return await repo.load(widget.level);
   }

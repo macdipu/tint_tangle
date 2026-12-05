@@ -91,6 +91,12 @@ class EngagementCubit extends Cubit<EngagementState> {
     await _write(_advance(state.save, MissionKind.serveOrders, 1));
   }
 
+  /// Moves Zen Mode on to its next level.
+  Future<void> zenSolved() async {
+    await load();
+    await _write(state.save.copyWith(zenSolved: state.save.zenSolved + 1));
+  }
+
   /// Takes the reward of mission [index]. Returns the coins, or 0.
   Future<int> claimMission(int index) async {
     await load();

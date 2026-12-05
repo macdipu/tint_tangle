@@ -79,6 +79,7 @@ class EngagementSave extends Equatable {
     this.bestStreak = 0,
     this.lastChestMs = 0,
     this.milestonesClaimed = 0,
+    this.zenSolved = 0,
   });
 
   factory EngagementSave.fromJson(Map<String, Object?> json) => EngagementSave(
@@ -91,6 +92,7 @@ class EngagementSave extends Equatable {
     bestStreak: json['bestStreak'] as int? ?? 0,
     lastChestMs: json['lastChestMs'] as int? ?? 0,
     milestonesClaimed: json['milestonesClaimed'] as int? ?? 0,
+    zenSolved: json['zenSolved'] as int? ?? 0,
   );
 
   static const spec = BlobSpec(key: 'engagement', version: 1);
@@ -109,6 +111,10 @@ class EngagementSave extends Equatable {
   /// Milestone chests opened; one comes every 10 levels cleared.
   final int milestonesClaimed;
 
+  /// Zen levels solved; picks the next Zen level. Added without a version
+  /// bump: older saves have 0.
+  final int zenSolved;
+
   EngagementSave copyWith({
     int? missionDay,
     List<Mission>? missions,
@@ -116,6 +122,7 @@ class EngagementSave extends Equatable {
     int? bestStreak,
     int? lastChestMs,
     int? milestonesClaimed,
+    int? zenSolved,
   }) => EngagementSave(
     missionDay: missionDay ?? this.missionDay,
     missions: missions ?? this.missions,
@@ -123,6 +130,7 @@ class EngagementSave extends Equatable {
     bestStreak: bestStreak ?? this.bestStreak,
     lastChestMs: lastChestMs ?? this.lastChestMs,
     milestonesClaimed: milestonesClaimed ?? this.milestonesClaimed,
+    zenSolved: zenSolved ?? this.zenSolved,
   );
 
   Map<String, Object?> toJson() => {
@@ -132,6 +140,7 @@ class EngagementSave extends Equatable {
     'bestStreak': bestStreak,
     'lastChestMs': lastChestMs,
     'milestonesClaimed': milestonesClaimed,
+    'zenSolved': zenSolved,
   };
 
   @override
@@ -142,5 +151,6 @@ class EngagementSave extends Equatable {
     bestStreak,
     lastChestMs,
     milestonesClaimed,
+    zenSolved,
   ];
 }

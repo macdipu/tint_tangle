@@ -182,3 +182,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:00 · machine: chowdhury · branch: main@532db11
 - **Summary:** Daily missions, win streak, free and level chests with fixed rewards; menu Missions card
 - **Next:** Zen Mode and after-L300 screen
+
+### 2026-12-05 19:06 · machine: chowdhury · branch: main@637fa07
+- **Summary:** Zen Mode (L30+, endless calm levels, no interstitials) and after-L300 more-soon screen
+- **Next:** Haptics review (owner asked); phone check of shop, missions, zen

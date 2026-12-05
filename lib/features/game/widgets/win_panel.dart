@@ -6,6 +6,7 @@ import 'package:tint_tangle/features/game/widgets/bouncing.dart';
 import 'package:tint_tangle/features/game/widgets/double_coins_button.dart';
 import 'package:tint_tangle/features/game/widgets/milestone_tube.dart';
 import 'package:tint_tangle/features/game/widgets/win_stars.dart';
+import 'package:tint_tangle/features/zen/zen_rules.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// "Level complete!" panel: stars stamp in, then the won coins fly from the
@@ -115,10 +116,15 @@ class _WinPanelState extends State<WinPanel> {
   @override
   Widget build(BuildContext context) {
     final daily = widget.levelNumber == 0;
+    final zen = widget.levelNumber == ZenRules.level;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 360),
       child: GamePanel(
-        title: daily ? 'Daily complete!' : 'Level complete!',
+        title: daily
+            ? 'Daily complete!'
+            : zen
+            ? 'Calm and sorted'
+            : 'Level complete!',
         padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -146,7 +152,7 @@ class _WinPanelState extends State<WinPanel> {
                       ),
               ),
             ),
-            if (!daily && widget.showMilestone) ...[
+            if (!daily && !zen && widget.showMilestone) ...[
               const SizedBox(height: 8),
               MilestoneTube(levelNumber: widget.levelNumber),
             ],

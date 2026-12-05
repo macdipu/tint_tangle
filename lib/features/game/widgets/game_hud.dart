@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/widgets/pause_button.dart';
+import 'package:tint_tangle/features/zen/zen_rules.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Top of the game screen: pause button, level ribbon with the move count,
@@ -34,10 +35,11 @@ class GameHud extends StatelessWidget {
               builder: (context, s) => Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Ribbon(
-                    s.levelNumber == 0 ? 'Daily' : 'Level ${s.levelNumber}',
-                    minWidth: 150,
-                  ),
+                  Ribbon(switch (s.levelNumber) {
+                    0 => 'Daily',
+                    ZenRules.level => 'Zen',
+                    final n => 'Level $n',
+                  }, minWidth: 150),
                   // Tucked into the ribbon's tail space, so the HUD stays
                   // clear of the board's top inset.
                   Transform.translate(

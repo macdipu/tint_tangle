@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:tint_tangle/features/zen/zen_rules.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Bubbling flask with a short tip while a level loads.
@@ -19,7 +20,11 @@ class GameLoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: GameLoader(
-      label: levelNumber == 0 ? 'Brewing the daily' : 'Brewing level',
+      label: switch (levelNumber) {
+        0 => 'Brewing the daily',
+        ZenRules.level => 'Brewing something calm',
+        _ => 'Brewing level',
+      },
       tip: tips[levelNumber % tips.length],
     ),
   );

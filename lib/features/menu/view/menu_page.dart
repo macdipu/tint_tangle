@@ -7,6 +7,7 @@ import 'package:tint_tangle/features/menu/widgets/menu_missions_card.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_play_stage.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_side_buttons.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_top_bar.dart';
+import 'package:tint_tangle/features/menu/widgets/menu_zen_card.dart';
 import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
@@ -60,6 +61,7 @@ class MenuPage extends StatelessWidget {
                                   MenuDailyCards(clock: clock),
                                   const SizedBox(height: 14),
                                   const MenuMissionsCard(),
+                                  const MenuZenCard(),
                                 ],
                               ),
                             ),

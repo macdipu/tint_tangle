@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/level_select/widgets/chapter_list.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
@@ -10,7 +11,7 @@ import 'package:tint_tangle/ui_kit/ui_kit.dart';
 class LevelSelectPage extends StatelessWidget {
   const LevelSelectPage({this.onOpenLevel, this.onBack, super.key});
 
-  static const shownLevels = 300;
+  static const int shownLevels = LevelPlan.lastLevel;
 
   /// Opens a level; defaults to the `/play/N` route.
   final ValueChanged<int>? onOpenLevel;
