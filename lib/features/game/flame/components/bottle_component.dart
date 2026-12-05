@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
+import 'package:tint_tangle/core/constants/palette.dart';
 import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
@@ -54,6 +55,10 @@ class BottleComponent extends PositionComponent with TapCallbacks {
 
   /// Liquid runs bottom to top. Mutated in place while pouring.
   List<LiquidLayer> layers;
+
+  /// Covered layers sit at the bottom, so the first run tells.
+  bool get _hasCovered =>
+      layers.isNotEmpty && layers.first.color == TintPalette.mystery;
 
   /// Hinted bottles pulse a soft glow.
   bool highlighted = false;
@@ -176,8 +181,13 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     renderer.paint(canvas, layers, counterRotation: -angle);
     front.render(canvas, size: size, overridePaint: _spritePaint);
     final symbols = this.symbols;
-    if (showSymbols && symbols != null) {
-      symbols.paint(canvas, layers, counterRotation: -angle);
+    if (symbols != null && (showSymbols || _hasCovered)) {
+      symbols.paint(
+        canvas,
+        layers,
+        counterRotation: -angle,
+        coveredOnly: !showSymbols,
+      );
       symbolsDrawn = symbols.lastDrawn;
     } else {
       symbolsDrawn = 0;

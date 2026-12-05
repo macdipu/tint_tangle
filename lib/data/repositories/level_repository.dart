@@ -48,7 +48,7 @@ class RuntimeLevelRepository implements LevelRepository {
     final generated = generator.generate(runtimeParams, level);
     return LevelData(
       number: level,
-      board: generated.state,
+      board: HiddenLayers.apply(generated.state, level),
       par: generated.solutionLength,
     );
   }
@@ -82,10 +82,13 @@ class PackLevelRepository implements LevelRepository {
       final number = map['n'] as int;
       result[number] = LevelData(
         number: number,
-        board: LevelState.fromLayers([
-          for (final b in map['bottles'] as List<dynamic>)
-            (b as List<dynamic>).cast<int>(),
-        ]),
+        board: HiddenLayers.apply(
+          LevelState.fromLayers([
+            for (final b in map['bottles'] as List<dynamic>)
+              (b as List<dynamic>).cast<int>(),
+          ]),
+          number,
+        ),
         par: map['par'] as int,
       );
     }

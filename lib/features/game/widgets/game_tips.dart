@@ -10,15 +10,19 @@ import 'package:tint_tangle/ui_kit/ui_kit.dart';
 /// One-time tips about the helpers, each shown once per install as an info
 /// toast: the hint the first time it is affordable during play (or used),
 /// the extra bottle the first time it is offered (stuck or circling sheet)
-/// or used. Never on the tutorial levels, never over the win panel.
+/// or used; covered layers on the first level that has them. Never on the
+/// tutorial levels, never over the win panel.
 class GameTips extends StatefulWidget {
   const GameTips({required this.child, super.key});
 
   static const hintTip = 'first_hint';
   static const bottleTip = 'first_bottle';
+  static const hiddenTip = 'first_hidden';
 
   static const hintMessage = 'Stuck? A hint shows one good pour';
   static const bottleMessage = 'An extra empty bottle gives you room';
+  static const hiddenMessage =
+      'Dark layers are hidden. Pour off what is above to see them';
 
   /// Levels 1-2 teach by hand pointer; tips would talk over it.
   static const tutorialLevels = {1, 2};
@@ -40,6 +44,12 @@ class _GameTipsState extends State<GameTips> {
   void initState() {
     super.initState();
     _last = context.read<LevelBloc>().state;
+    // The first board with covered layers explains them before any pour.
+    if (_last.board.bottles.any((b) => b.hidden > 0)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _show(context, GameTips.hiddenTip, GameTips.hiddenMessage);
+      });
+    }
   }
 
   static bool _bottleOffered(LevelPlayState a, LevelPlayState b) =>

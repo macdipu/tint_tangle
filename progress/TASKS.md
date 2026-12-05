@@ -150,9 +150,10 @@ Correctness (P1):
 ## M11: Engagement features (P3)
 **IN PROGRESS (chowdhury, 2026-12-05)**
 - [x] Daily missions (3/day); win streak; milestone chests (fixed rewards) (2026-12-05): /missions page, menu Missions card from level 3, streak = wins in a row with no restart (bonus 15/30/60 at 3/5/10, then every 10), free chest 25 coins every 4 h, level chest 100 coins + hint every 10 levels
-- [ ] Special mechanics from L40+: hidden layers, locked bottle, small bottles (engine + generator + intro levels)
+- [x] Hidden layers from L41 (2026-12-05): `Bottle.hidden` + `HiddenLayers.apply` (engine), dark "?" layers, one-time tip on the first covered board, golden `bottle_covered`. See the "As built" note under the LEVEL_PLAN intro table
+- [ ] Special mechanics: locked bottle, small bottles (engine + generator + intro levels); forced-guess check for hidden layers
 - [x] Zen Mode; after-L300 "more soon" screen (2026-12-05): /zen from level 30 (menu Zen card), endless generated calm levels (one color under current, 4-7 colors, 2 empties, safe opening), 3 coins a win, no interstitials, no progress or stars saved; resumable via the `zen` attempt slot. Level 300 Next and menu Play past 300 open /more-soon
-- [ ] Bottle skins, liquid effects; profile, stats, achievements; return-player gift
+- [ ] Bottle skins, liquid effects; profile, stats (achievements and return-player gift done 2026-12-05)
 - [x] Familiar (from M5, done 2026-12-05 with the Potion Shop)
 - [x] x2 order coins ad: opt-in "Double it" in the Order served popup (placement `doubleOrder`, reason `double_order`, paid only on completion)
 - [ ] Seasonal events (needs Remote Config); familiar outfits; shop upgrades

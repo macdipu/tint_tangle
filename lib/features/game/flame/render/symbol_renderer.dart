@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:tint_tangle/core/constants/palette.dart';
 import 'package:tint_tangle/features/game/flame/look/jar_spec.dart';
 import 'package:tint_tangle/features/game/flame/render/colour_symbols.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
@@ -40,6 +41,7 @@ class SymbolRenderer {
     Canvas canvas,
     List<LiquidLayer> layers, {
     double counterRotation = 0,
+    bool coveredOnly = false,
   }) {
     lastDrawn = 0;
     if (layers.isEmpty) return;
@@ -59,13 +61,20 @@ class SymbolRenderer {
       final layer = layers[i];
       final amount = layer.amount;
       if (amount <= 0) continue;
+      // Covered layers always get their question mark; colour symbols
+      // only in colour-blind mode.
+      final covered = layer.color == TintPalette.mystery;
       final id = ColourSymbols.idOf(layer.color);
+      final path = covered
+          ? ColourSymbols.question
+          : coveredOnly || id == null
+          ? null
+          : ColourSymbols.forId(id);
       // Merged runs of one colour get one symbol per whole layer.
       final bands = amount < 1.5 ? 1 : amount.round();
       final bandUnits = amount / bands;
-      if (id != null && bandUnits >= minBand) {
+      if (path != null && bandUnits >= minBand) {
         final s = bandUnits >= 0.7 ? 1.0 : bandUnits / 0.7;
-        final path = ColourSymbols.forId(id);
         for (var b = 0; b < bands; b++) {
           // Middle of the band, measured in liquid units from the bottom.
           final mid = units + (b + 0.5) * bandUnits;

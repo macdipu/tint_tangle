@@ -214,3 +214,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:52 · machine: chowdhury · branch: main@29e0359
 - **Summary:** x2 order coins rewarded ad in the Potion Shop
 - **Next:** M11: familiar outfits / shop upgrades, or special mechanics from L40+
+
+### 2026-12-05 20:06 · machine: chowdhury · branch: main@78c0732
+- **Summary:** Hidden layers mechanic from L41 (engine, render, tip, golden)
+- **Next:** M11: locked bottle and small bottles; forced-guess check

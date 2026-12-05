@@ -114,7 +114,11 @@ class BoardComponent extends PositionComponent
   }
 
   List<LiquidLayer> _layersOf(Bottle b) => LiquidLayer.fromColors([
-    for (final c in b.layers) TintPalette.liquid[c % TintPalette.liquid.length],
+    for (var i = 0; i < b.length; i++)
+      if (b.isHidden(i))
+        TintPalette.mystery
+      else
+        TintPalette.liquid[b.layers[i] % TintPalette.liquid.length],
   ]);
 
   void _rebuild(LevelPlayState state) {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 /// Default number of layers a bottle can hold.
@@ -5,18 +7,32 @@ const defaultBottleCapacity = 4;
 
 /// An immutable bottle: color ids stacked bottom to top.
 class Bottle extends Equatable {
-  Bottle(List<int> layers, {this.capacity = defaultBottleCapacity})
-    : layers = List.unmodifiable(layers),
-      assert(layers.length <= capacity, 'More layers than capacity');
+  /// [hidden] bottom layers start covered (the hidden-layers mechanic). The
+  /// top layer is always shown, so the count is clamped below [layers]'
+  /// length.
+  Bottle(
+    List<int> layers, {
+    this.capacity = defaultBottleCapacity,
+    int hidden = 0,
+  }) : layers = List.unmodifiable(layers),
+       hidden = math.max(0, math.min(hidden, layers.length - 1)),
+       assert(layers.length <= capacity, 'More layers than capacity');
 
   /// Color ids, index 0 is the bottom layer.
   final List<int> layers;
   final int capacity;
 
+  /// Bottom layers still covered. Only what the player sees: pours, the
+  /// solver and winning all use the real colors, so a level's par holds.
+  final int hidden;
+
   int get length => layers.length;
   int get freeSpace => capacity - layers.length;
   bool get isEmpty => layers.isEmpty;
   bool get isFull => layers.length == capacity;
+
+  /// Whether layer [index] (0 = bottom) is covered.
+  bool isHidden(int index) => index < hidden;
 
   /// Color on top, or null when empty.
   int? get topColor => layers.isEmpty ? null : layers.last;
@@ -38,24 +54,35 @@ class Bottle extends Equatable {
   /// Solved bottle: empty, or full of a single color.
   bool get isSolved => isEmpty || (isFull && isUniform);
 
-  /// A copy without the top [count] layers.
+  /// A copy without the top [count] layers. A covered layer that ends up on
+  /// top is revealed, and stays revealed.
   Bottle removeTop(int count) {
     assert(count >= 0 && count <= layers.length, 'Cannot remove $count');
-    return Bottle(layers.sublist(0, layers.length - count), capacity: capacity);
+    return Bottle(
+      layers.sublist(0, layers.length - count),
+      capacity: capacity,
+      hidden: hidden,
+    );
   }
 
-  /// A copy with [count] layers of [color] added on top.
+  /// A copy with [count] layers of [color] added on top. A finished bottle
+  /// shows everything: its colors are no longer a secret.
   Bottle addTop(int color, int count) {
     assert(count >= 0 && count <= freeSpace, 'Not enough space for $count');
-    return Bottle([
-      ...layers,
-      ...List.filled(count, color),
-    ], capacity: capacity);
+    final next = [...layers, ...List.filled(count, color)];
+    final done = next.length == capacity && next.every((c) => c == color);
+    return Bottle(next, capacity: capacity, hidden: done ? 0 : hidden);
   }
 
-  @override
-  List<Object?> get props => [layers, capacity];
+  /// A copy with [count] bottom layers covered.
+  Bottle withHidden(int count) =>
+      Bottle(layers, capacity: capacity, hidden: count);
 
   @override
-  String toString() => 'Bottle($layers/$capacity)';
+  List<Object?> get props => [layers, capacity, hidden];
+
+  @override
+  String toString() => hidden == 0
+      ? 'Bottle($layers/$capacity)'
+      : 'Bottle($layers/$capacity, $hidden hidden)';
 }

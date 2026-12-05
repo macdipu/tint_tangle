@@ -4,6 +4,7 @@
 /// Must never import Flutter or Flame.
 library;
 
+export 'src/generator/hidden_layers.dart';
 export 'src/generator/level_generator.dart';
 export 'src/generator/level_params.dart';
 export 'src/generator/opening_repair.dart';

@@ -50,8 +50,8 @@ Solver-measured score (see design doc 4.2) decides the final pick, so two levels
 | 4-10 | 3-4 | 5-6 | 2 | 4 | 0 | Easy wins, build confidence |
 | 11-20 | 4-6 | 6-8 | 2 | 4 | 0 | Onboarding, still no real spikes |
 | 21-40 | 6-7 | 8-9 | 2 | 4 | 0 | Sawtooth starts |
-| 41-60 | 7-8 | 9-10 | 2 | 4 | up to 15% | Hidden layers from L25 intro |
-| 61-100 | 8-9 | 10-11 | 2 (boss 1) | 4 / some 5 | up to 25% | Tall bottles from L50 |
+| 41-60 | 7-8 | 9-10 | 2 | 4 | up to 15% | Hidden layers from L41 intro (as built) |
+| 61-100 | 8-9 | 10-11 | 2 (boss 1) | 4 / some 5 | up to 22% | Tall bottles from L50 |
 | 101-150 | 9-10 | 11-12 | 2 (hard/boss 1) | 4 / 5 | up to 30% | Locked bottles from L80 |
 | 151-300 | 10-12 | 12-14 | 1-2 | 4 / 5 | up to 40% | All mechanics mixed |
 | 300+ | 10-12 | 12-14 | 1-2 | 4 / 5 | up to 40% | Endless, plateau + variety |
@@ -112,6 +112,8 @@ Levels 1-20 stay low and smooth on purpose: no player should quit before learnin
 | 25 | 5 | 7 | 2 | Breather intro | **Hidden layers** (few, easy) | Free hint |
 | 26-29 | 6-7 | 8-9 | 2 | Sawtooth w/ hidden | | |
 | 30 | 7 | 9 | 2 | Boss | Mixed hidden layers | |
+
+**As built (2026-12-05):** hidden layers start at level 41 (2 covered layers and a one-time tip), not 25, because levels 25-40 had already shipped without them. The share is 15% (41-60), 22% (61-100), 30% (101-150), 40% (151-300), halved on breathers, at most 2 per bottle, never the top layer. Covering is worked out from the level number (`HiddenLayers.apply` in the engine), so the bundled pack is unchanged. A covered layer shows when it reaches the top and stays shown; a finished bottle shows everything. Pours, the solver and par use the real colors. The "no forced guessing" check below is not built yet: with at most 2 covered layers per bottle and a free undo budget, a wrong guess costs undos, not the level.
 
 Interstitials start only after level 20.
 

@@ -26,6 +26,10 @@ abstract final class TintPalette {
     Color(0xFFFFA30E), // 11 amber (L* 74)
   ];
 
+  /// A covered layer (hidden-layers mechanic): smoky violet, darker than
+  /// any liquid so it never reads as a colour to sort.
+  static const mystery = Color(0xFF3A2456);
+
   /// Symbol names for color-blind mode, same order as [liquid].
   static const symbols = <String>[
     'circle',

@@ -57,9 +57,19 @@ void main() {
   });
 
   group('SymbolRenderer', () {
-    void paint(SymbolRenderer r, List<LiquidLayer> layers, {double rot = 0}) {
+    void paint(
+      SymbolRenderer r,
+      List<LiquidLayer> layers, {
+      double rot = 0,
+      bool coveredOnly = false,
+    }) {
       final recorder = PictureRecorder();
-      r.paint(Canvas(recorder), layers, counterRotation: rot);
+      r.paint(
+        Canvas(recorder),
+        layers,
+        counterRotation: rot,
+        coveredOnly: coveredOnly,
+      );
       recorder.endRecording().dispose();
     }
 
@@ -86,5 +96,26 @@ void main() {
       paint(r, const []);
       expect(r.lastDrawn, 0);
     });
+
+    test('covered layers get a question mark, even without colour-blind', () {
+      final r = SymbolRenderer();
+      final layers = LiquidLayer.fromColors([
+        TintPalette.mystery,
+        TintPalette.mystery,
+        TintPalette.liquid[2],
+      ]);
+      paint(r, layers, coveredOnly: true);
+      expect(r.lastDrawn, 2);
+      paint(r, layers);
+      expect(r.lastDrawn, 3);
+    });
+  });
+
+  test('the question mark differs from every colour symbol', () {
+    final q = _signature(ColourSymbols.question);
+    for (var i = 0; i < ColourSymbols.count; i++) {
+      expect(_signature(ColourSymbols.forId(i)), isNot(q));
+    }
+    expect(ColourSymbols.idOf(TintPalette.mystery), isNull);
   });
 }

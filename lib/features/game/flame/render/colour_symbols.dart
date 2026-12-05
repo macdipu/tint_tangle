@@ -28,6 +28,9 @@ abstract final class ColourSymbols {
   /// board colours do.
   static Path forId(int id) => _paths[id % _paths.length];
 
+  /// A question mark for a covered layer, the same size as the symbols.
+  static final Path question = _question();
+
   /// Colour id of a palette [color], or null for a colour outside it.
   static int? idOf(Color color) => _ids[color];
 
@@ -111,6 +114,39 @@ abstract final class ColourSymbols {
           ..addOval(Rect.fromCircle(center: Offset.zero, radius: r * 0.5));
     }
     throw ArgumentError.value(name, 'name', 'unknown colour symbol');
+  }
+
+  static Path _question() {
+    const r = radius;
+    const cy = -r * 0.38;
+    // The hook: a ring cut open at the lower left, ending above the stem.
+    final ring = Path.combine(
+      PathOperation.difference,
+      Path()..addOval(
+        Rect.fromCircle(center: const Offset(0, cy), radius: r * 0.62),
+      ),
+      Path()..addOval(
+        Rect.fromCircle(center: const Offset(0, cy), radius: r * 0.3),
+      ),
+    );
+    final hook = Path.combine(
+      PathOperation.difference,
+      ring,
+      Path()..addRect(const Rect.fromLTRB(-r, cy, 0, r)),
+    );
+    final stem = Path()
+      ..addRect(
+        const Rect.fromLTRB(-r * 0.16, cy + r * 0.3, r * 0.16, r * 0.45),
+      );
+    final dot = Path()
+      ..addOval(
+        Rect.fromCircle(center: const Offset(0, r * 0.78), radius: r * 0.19),
+      );
+    return Path.combine(
+      PathOperation.union,
+      Path.combine(PathOperation.union, hook, stem),
+      dot,
+    );
   }
 
   static Path _polygon(int sides, double r, double start, {double dy = 0}) {

@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tint_engine/tint_engine.dart';
+import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
@@ -20,6 +22,7 @@ void main() {
     WidgetTester tester, {
     int coins = 500,
     int level = 7,
+    LevelData? data,
   }) async {
     h = GameHarness(coins: coins);
     await h.load();
@@ -29,7 +32,7 @@ void main() {
           value: tips,
           child: const GameToastHost(child: GameTips(child: SizedBox.expand())),
         ),
-        level: puzzle(number: level),
+        level: data ?? puzzle(number: level),
       ),
     );
     await tester.pump();
@@ -92,5 +95,27 @@ void main() {
     expect(find.text(GameTips.bottleMessage), findsOneWidget);
     expect(tips.seen(GameTips.bottleTip), isTrue);
     await drain(tester);
+  });
+
+  testWidgets('covered layers get their tip once, at the start', (
+    tester,
+  ) async {
+    final p = puzzle(number: 41);
+    final covered = LevelData(
+      number: 41,
+      board: LevelState([for (final b in p.board.bottles) b.withHidden(2)]),
+      par: p.par,
+    );
+    await pump(tester, data: covered);
+    await tester.pump();
+    expect(find.text(GameTips.hiddenMessage), findsOneWidget);
+    expect(tips.seen(GameTips.hiddenTip), isTrue);
+    await drain(tester);
+  });
+
+  testWidgets('no covered-layer tip on a plain board', (tester) async {
+    await pump(tester);
+    await tester.pump();
+    expect(find.text(GameTips.hiddenMessage), findsNothing);
   });
 }
