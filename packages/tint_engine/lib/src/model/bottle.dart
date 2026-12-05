@@ -14,6 +14,7 @@ class Bottle extends Equatable {
     List<int> layers, {
     this.capacity = defaultBottleCapacity,
     int hidden = 0,
+    this.lock,
   }) : layers = List.unmodifiable(layers),
        hidden = math.max(0, math.min(hidden, layers.length - 1)),
        assert(layers.length <= capacity, 'More layers than capacity');
@@ -25,6 +26,11 @@ class Bottle extends Equatable {
   /// Bottom layers still covered. Only what the player sees: pours, the
   /// solver and winning all use the real colors, so a level's par holds.
   final int hidden;
+
+  /// Key color of a locked bottle (the locked-bottle mechanic), or null.
+  /// It cannot be poured from or into until another bottle is full of the
+  /// key color; see `LevelState.isLocked`.
+  final int? lock;
 
   int get length => layers.length;
   int get freeSpace => capacity - layers.length;
@@ -62,6 +68,7 @@ class Bottle extends Equatable {
       layers.sublist(0, layers.length - count),
       capacity: capacity,
       hidden: hidden,
+      lock: lock,
     );
   }
 
@@ -71,15 +78,24 @@ class Bottle extends Equatable {
     assert(count >= 0 && count <= freeSpace, 'Not enough space for $count');
     final next = [...layers, ...List.filled(count, color)];
     final done = next.length == capacity && next.every((c) => c == color);
-    return Bottle(next, capacity: capacity, hidden: done ? 0 : hidden);
+    return Bottle(
+      next,
+      capacity: capacity,
+      hidden: done ? 0 : hidden,
+      lock: lock,
+    );
   }
 
   /// A copy with [count] bottom layers covered.
   Bottle withHidden(int count) =>
-      Bottle(layers, capacity: capacity, hidden: count);
+      Bottle(layers, capacity: capacity, hidden: count, lock: lock);
+
+  /// A copy locked until a bottle is full of [color] (null unlocks).
+  Bottle withLock(int? color) =>
+      Bottle(layers, capacity: capacity, hidden: hidden, lock: color);
 
   @override
-  List<Object?> get props => [layers, capacity, hidden];
+  List<Object?> get props => [layers, capacity, hidden, lock];
 
   @override
   String toString() => hidden == 0

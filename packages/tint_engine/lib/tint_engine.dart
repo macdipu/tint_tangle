@@ -7,6 +7,7 @@ library;
 export 'src/generator/hidden_layers.dart';
 export 'src/generator/level_generator.dart';
 export 'src/generator/level_params.dart';
+export 'src/generator/locked_bottles.dart';
 export 'src/generator/opening_repair.dart';
 export 'src/generator/seeded_rng.dart';
 export 'src/generator/tutorial_levels.dart';

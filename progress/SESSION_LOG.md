@@ -218,3 +218,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 20:06 · machine: chowdhury · branch: main@78c0732
 - **Summary:** Hidden layers mechanic from L41 (engine, render, tip, golden)
 - **Next:** M11: locked bottle and small bottles; forced-guess check
+
+### 2026-12-05 20:15 · machine: chowdhury · branch: main@f043140
+- **Summary:** Locked bottles from L101 (engine rule, pack locks via level_gen --locks, padlock render, tip)
+- **Next:** M11: small bottles; forced-guess check for hidden layers

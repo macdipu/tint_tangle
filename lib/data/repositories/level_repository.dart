@@ -86,7 +86,7 @@ class PackLevelRepository implements LevelRepository {
           LevelState.fromLayers([
             for (final b in map['bottles'] as List<dynamic>)
               (b as List<dynamic>).cast<int>(),
-          ]),
+          ], locks: _locks(map['lock'])),
           number,
         ),
         par: map['par'] as int,
@@ -94,6 +94,12 @@ class PackLevelRepository implements LevelRepository {
     }
     bundledCount = result.length;
     return result;
+  }
+
+  /// `"lock": [bottle, key color]` from the level tool, when present.
+  static Map<int, int> _locks(Object? raw) {
+    if (raw is! List || raw.length != 2) return const {};
+    return {raw[0] as int: raw[1] as int};
   }
 
   @override

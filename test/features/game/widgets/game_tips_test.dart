@@ -113,6 +113,24 @@ void main() {
     await drain(tester);
   });
 
+  testWidgets('a lock gets its tip first, covered layers wait', (tester) async {
+    final p = puzzle(number: 101);
+    final both = LevelData(
+      number: 101,
+      board: LevelState([
+        p.board.bottles[0].withHidden(2).withLock(3),
+        ...p.board.bottles.skip(1),
+      ]),
+      par: p.par,
+    );
+    await pump(tester, data: both);
+    await tester.pump();
+    expect(find.text(GameTips.lockMessage), findsOneWidget);
+    expect(find.text(GameTips.hiddenMessage), findsNothing);
+    expect(tips.seen(GameTips.hiddenTip), isFalse);
+    await drain(tester);
+  });
+
   testWidgets('no covered-layer tip on a plain board', (tester) async {
     await pump(tester);
     await tester.pump();

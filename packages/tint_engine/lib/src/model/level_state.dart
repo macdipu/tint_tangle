@@ -6,16 +6,36 @@ class LevelState extends Equatable {
   LevelState(List<Bottle> bottles) : bottles = List.unmodifiable(bottles);
 
   /// Builds a state from plain layer lists (handy for tests and level files).
+  /// [locks] maps a bottle index to its key color.
   factory LevelState.fromLayers(
     List<List<int>> layers, {
     int capacity = defaultBottleCapacity,
+    Map<int, int> locks = const {},
   }) {
-    return LevelState([for (final l in layers) Bottle(l, capacity: capacity)]);
+    return LevelState([
+      for (var i = 0; i < layers.length; i++)
+        Bottle(layers[i], capacity: capacity, lock: locks[i]),
+    ]);
   }
 
   final List<Bottle> bottles;
 
   int get bottleCount => bottles.length;
+
+  /// Whether bottle [index] is still locked: it has a key color and no
+  /// bottle is full of that color yet. Worked out from the board, so an
+  /// undo that breaks the key bottle locks it again.
+  bool isLocked(int index) {
+    final key = bottles[index].lock;
+    if (key == null) return false;
+    for (final b in bottles) {
+      if (b.isFull && b.isUniform && b.topColor == key) return false;
+    }
+    return true;
+  }
+
+  /// True when any bottle starts with a lock.
+  bool get hasLocks => bottles.any((b) => b.lock != null);
 
   /// Won when every bottle is empty or full with a single color.
   bool get isWon => bottles.every((b) => b.isSolved);
@@ -47,6 +67,8 @@ class LevelState extends Equatable {
       for (final b in bottles)
         String.fromCharCodes([
           48 + b.capacity,
+          // A locked bottle differs from an open one with the same layers.
+          if (b.lock != null) ...[76, 48 + b.lock!],
           for (final c in b.layers) 48 + c,
         ]),
     ]..sort();

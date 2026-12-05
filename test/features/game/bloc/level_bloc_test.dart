@@ -190,6 +190,38 @@ void main() {
     );
 
     blocTest<LevelBloc, LevelPlayState>(
+      'a locked bottle shakes instead of being picked up or filled',
+      build: () => LevelBloc(
+        level: LevelData(
+          number: 101,
+          board: LevelState.fromLayers(
+            const [
+              [1, 1, 2, 2],
+              [2, 2, 1, 1],
+              [3, 3, 3],
+              [],
+            ],
+            locks: const {2: 1},
+          ),
+          par: 5,
+        ),
+      ),
+      act: (b) => b
+        ..add(const BottleTapped(2))
+        ..add(const BottleTapped(0))
+        ..add(const BottleTapped(2)),
+      expect: () => [
+        isA<LevelPlayState>()
+            .having((s) => s.invalidIndex, 'invalidIndex', 2)
+            .having((s) => s.selected, 'selected', isNull),
+        isA<LevelPlayState>().having((s) => s.selected, 'selected', 0),
+        isA<LevelPlayState>()
+            .having((s) => s.invalidTick, 'invalidTick', 2)
+            .having((s) => s.moves, 'moves', 0),
+      ],
+    );
+
+    blocTest<LevelBloc, LevelPlayState>(
       'solving the level reports won with stars',
       build: () => make(oneMoveToWin()),
       act: (b) => b

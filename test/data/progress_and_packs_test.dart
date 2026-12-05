@@ -80,6 +80,28 @@ void main() {
       expect(repo.bundledCount, 300);
     });
 
+    test(
+      'locks start at level 101 and stay on medium-or-harder levels',
+      () async {
+        var locked = 0;
+        for (var n = 1; n <= 300; n++) {
+          final board = (await repo.load(n)).board;
+          if (!board.hasLocks) continue;
+          locked++;
+          expect(LockedBottles.wanted(n), isTrue, reason: 'level $n');
+          final i = board.bottles.indexWhere((b) => b.lock != null);
+          expect(board.isLocked(i), isTrue, reason: 'level $n opens at once');
+          expect(
+            board.bottles[i].layers,
+            isNot(contains(board.bottles[i].lock)),
+            reason: 'level $n locks its own key',
+          );
+        }
+        expect((await repo.load(101)).board.hasLocks, isTrue);
+        expect(locked, greaterThan(60));
+      },
+    );
+
     test('is deterministic for a given level', () async {
       final a = await repo.load(42);
       final b = await PackLevelRepository(bundle: _FileBundle()).load(42);

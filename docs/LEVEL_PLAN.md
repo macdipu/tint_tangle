@@ -52,7 +52,7 @@ Solver-measured score (see design doc 4.2) decides the final pick, so two levels
 | 21-40 | 6-7 | 8-9 | 2 | 4 | 0 | Sawtooth starts |
 | 41-60 | 7-8 | 9-10 | 2 | 4 | up to 15% | Hidden layers from L41 intro (as built) |
 | 61-100 | 8-9 | 10-11 | 2 (boss 1) | 4 / some 5 | up to 22% | Tall bottles from L50 |
-| 101-150 | 9-10 | 11-12 | 2 (hard/boss 1) | 4 / 5 | up to 30% | Locked bottles from L80 |
+| 101-150 | 9-10 | 11-12 | 2 (hard/boss 1) | 4 / 5 | up to 30% | Locked bottles from L101 (as built) |
 | 151-300 | 10-12 | 12-14 | 1-2 | 4 / 5 | up to 40% | All mechanics mixed |
 | 300+ | 10-12 | 12-14 | 1-2 | 4 / 5 | up to 40% | Endless, plateau + variety |
 
@@ -114,6 +114,8 @@ Levels 1-20 stay low and smooth on purpose: no player should quit before learnin
 | 30 | 7 | 9 | 2 | Boss | Mixed hidden layers | |
 
 **As built (2026-12-05):** hidden layers start at level 41 (2 covered layers and a one-time tip), not 25, because levels 25-40 had already shipped without them. The share is 15% (41-60), 22% (61-100), 30% (101-150), 40% (151-300), halved on breathers, at most 2 per bottle, never the top layer. Covering is worked out from the level number (`HiddenLayers.apply` in the engine), so the bundled pack is unchanged. A covered layer shows when it reaches the top and stays shown; a finished bottle shows everything. Pours, the solver and par use the real colors. The "no forced guessing" check below is not built yet: with at most 2 covered layers per bottle and a free undo budget, a wrong guess costs undos, not the level.
+
+**As built (2026-12-05), locked bottles:** from level 101 every medium, hard, medium-hard and boss level tries to lock one filled bottle (level 101 always tries). The padlock shows a key color; the bottle cannot be poured from or into while no bottle is full of that color. Locked or not is worked out from the board, so an undo that breaks the key bottle locks it again. The locked bottle never holds its own key color. The level tool (`level_gen.dart --locks`) adds the lock to the existing pack, keeping layouts, and only when the level still solves and its opening stays safe; par is re-measured. 80 of 101 eligible levels got a lock, 19 of them one move more par. A one-time tip explains it on the first locked board.
 
 Interstitials start only after level 20.
 

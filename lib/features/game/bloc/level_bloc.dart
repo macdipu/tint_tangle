@@ -78,6 +78,17 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
 
     final selected = state.selected;
 
+    // A locked bottle cannot be picked up or poured into: shake it.
+    if (board.isLocked(index)) {
+      emit(
+        state.copyWith(
+          invalidTick: state.invalidTick + 1,
+          invalidIndex: () => index,
+        ),
+      );
+      return;
+    }
+
     // Nothing picked up yet: pick up a non-empty bottle.
     if (selected == null) {
       if (board.bottles[index].isEmpty) return;

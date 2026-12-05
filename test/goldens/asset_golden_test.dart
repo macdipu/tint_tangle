@@ -7,6 +7,7 @@ import 'package:tint_tangle/core/constants/palette.dart';
 import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/render/bottle_geometry.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
+import 'package:tint_tangle/features/game/flame/render/lock_renderer.dart';
 import 'package:tint_tangle/features/game/flame/render/symbol_renderer.dart';
 
 import '../../tool/asset_gen/painters/background_painter.dart';
@@ -99,6 +100,30 @@ void main() {
         liquid.paint(c, layers);
         paintBottleFront(c, s);
         marks.paint(c, layers, coveredOnly: true);
+      },
+      jar.designSize,
+      const Size(128, 320),
+    );
+  });
+
+  testWidgets('locked bottle', (tester) async {
+    const jar = JarSpec.flask;
+    final liquid = const GlossyLiquid().createRenderer(jar);
+    final lock = LockRenderer();
+    final layers = LiquidLayer.fromColors([
+      colors[1],
+      colors[3],
+      colors[2],
+      colors[3],
+    ]);
+    await _golden(
+      tester,
+      'bottle_locked',
+      (c, s) {
+        paintBottleBack(c, s);
+        liquid.paint(c, layers);
+        paintBottleFront(c, s);
+        lock.paint(c, colors[0]);
       },
       jar.designSize,
       const Size(128, 320),

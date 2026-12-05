@@ -77,6 +77,43 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWithGame<TintTangleGame>(
+    'a locked bottle shows its padlock until the key color is done',
+    () => _game(
+      LevelBloc(
+        level: LevelData(
+          number: 101,
+          board: LevelState.fromLayers(
+            const [
+              [1, 1, 1, 2],
+              [2, 2, 2, 1],
+              [3, 3, 3, 3],
+              [],
+            ],
+            locks: const {2: 1},
+          ),
+          par: 3,
+        ),
+      ),
+      tutorialHand: false,
+    ),
+    (game) async {
+      await _settle(game);
+      BottleComponent bottle(int i) => game
+          .descendants()
+          .whereType<BottleComponent>()
+          .firstWhere((b) => b.index == i);
+      expect(bottle(2).lockColor, isNotNull);
+      expect(bottle(0).lockColor, isNull);
+      _render(game);
+      await _play(game, const Move(from: 0, to: 3, count: 1, color: 2));
+      await _play(game, const Move(from: 1, to: 0, count: 1, color: 1));
+      expect(game.bloc.state.board.isLocked(2), isFalse);
+      expect(bottle(2).lockColor, isNull);
+      _render(game);
+    },
+  );
+
+  testWithGame<TintTangleGame>(
     'L1: hand shows the pour and is removed on win',
     () => _game(_tutorialBloc(1)),
     (game) async {

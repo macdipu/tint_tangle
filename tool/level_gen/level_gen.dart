@@ -12,7 +12,10 @@
 //    rate) and the 10-level sawtooth slot picks a difficulty rank:
 //    breathers easiest, bosses hardest.
 // 4. Par is the exact minimum when the optimal search finishes.
-// 5. When no seed passes (common from 10 colours), OpeningRepair swaps
+// 5. From level 101, medium-or-harder levels lock one filled bottle
+//    (LockedBottles) when a lock keeps them solvable; par is re-measured.
+//    `--locks` adds locks to the existing pack without rebuilding it.
+// 6. When no seed passes (common from 10 colours), OpeningRepair swaps
 //    layers in a generated layout until its opening is safe.
 //
 // Levels are independent, so they are built in parallel isolates; the
@@ -59,7 +62,28 @@ int safeDepth(int level) {
 
 typedef Candidate = ({LevelState state, LevelAnalysis analysis});
 
+/// Lock choices tried per level before it stays open.
+const maxLockTries = 16;
+
+/// Locks one bottle of [n]'s chosen layout (LockedBottles), or null when no
+/// tried lock keeps the level solvable with a safe opening.
+Candidate? lockLevel(int n, LevelState state) {
+  if (!LockedBottles.wanted(n) || state.hasLocks) return null;
+  const analyzer = LevelAnalyzer();
+  const opening = OpeningCheck();
+  for (final c in LockedBottles.candidates(state, n).take(maxLockTries)) {
+    final locked = LockedBottles.apply(state, c.bottle, c.key);
+    if (!opening.isSafe(locked, depth: safeDepth(n))) continue;
+    final a = analyzer.analyze(locked, seed: n);
+    if (a.solvable) return (state: locked, analysis: a);
+  }
+  stderr.writeln('level $n: no safe lock, left open');
+  return null;
+}
+
 Future<void> main(List<String> args) async {
+  // `--locks` adds locks to the bundled pack without rebuilding layouts.
+  if (args.isNotEmpty && args.first == '--locks') return await _addLocks();
   final count = args.isNotEmpty ? int.parse(args.first) : levelCount;
   final workers = Platform.numberOfProcessors.clamp(1, 8);
   final watch = Stopwatch()..start();
@@ -77,7 +101,7 @@ Future<void> main(List<String> args) async {
   final fallbacks = parts.fold(0, (sum, p) => sum + p.fallbacks);
   final repaired = parts.fold(0, (sum, p) => sum + p.repaired);
 
-  final file = File('assets/levels/levels.json')
+  final file = File(_packPath)
     ..createSync(recursive: true)
     ..writeAsStringSync(
       const JsonEncoder().convert({'version': 1, 'levels': levels}),
@@ -85,6 +109,48 @@ Future<void> main(List<String> args) async {
   stdout.writeln(
     'Wrote ${file.path} (${file.lengthSync() ~/ 1024} KB), '
     'repaired: $repaired, fallbacks: $fallbacks, ${watch.elapsed.inSeconds}s',
+  );
+}
+
+const _packPath = 'assets/levels/levels.json';
+
+Future<void> _addLocks() async {
+  final watch = Stopwatch()..start();
+  final file = File(_packPath);
+  final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  final entries = [
+    for (final e in json['levels'] as List<dynamic>) e as Map<String, dynamic>,
+  ];
+  final workers = Platform.numberOfProcessors.clamp(1, 8);
+  final todo = [
+    for (final e in entries)
+      if (LockedBottles.wanted(e['n'] as int) && e['lock'] == null) e,
+  ];
+  final parts = await Future.wait([
+    for (var w = 0; w < workers; w++)
+      Isolate.run(() {
+        final out = <int, Map<String, Object>>{};
+        for (var i = w; i < todo.length; i += workers) {
+          final e = todo[i];
+          final n = e['n'] as int;
+          final state = LevelState.fromLayers([
+            for (final b in e['bottles'] as List<dynamic>)
+              (b as List<dynamic>).cast<int>(),
+          ]);
+          final locked = lockLevel(n, state);
+          if (locked != null) out[n] = _entry(n, locked.state, locked.analysis);
+        }
+        return out;
+      }),
+  ]);
+  final locked = {for (final p in parts) ...p};
+  final levels = [for (final e in entries) locked[e['n'] as int] ?? e];
+  file.writeAsStringSync(
+    const JsonEncoder().convert({'version': 1, 'levels': levels}),
+  );
+  stdout.writeln(
+    'Locked ${locked.length} of ${todo.length} levels, '
+    '${watch.elapsed.inSeconds}s',
   );
 }
 
@@ -148,7 +214,8 @@ Future<void> main(List<String> args) async {
       passing.sort((a, b) => a.analysis.score.compareTo(b.analysis.score));
       chosen = passing[(targetRank(n) * (passing.length - 1)).round()];
     }
-    levels.add(_entry(n, chosen.state, chosen.analysis));
+    final kept = lockLevel(n, chosen.state) ?? chosen;
+    levels.add(_entry(n, kept.state, kept.analysis));
 
     if (n % 10 == 0) {
       final a = chosen.analysis;
@@ -168,4 +235,7 @@ Map<String, Object> _entry(int n, LevelState state, LevelAnalysis a) => {
   'par': a.par,
   'score': double.parse(a.score.toStringAsFixed(1)),
   'bottles': [for (final b in state.bottles) b.layers],
+  // [bottle index, key color] of the locked bottle (LockedBottles).
+  for (var i = 0; i < state.bottleCount; i++)
+    if (state.bottles[i].lock != null) 'lock': [i, state.bottles[i].lock!],
 };

@@ -19,6 +19,7 @@ abstract final class PourRules {
     if (from == to) return false;
     if (from < 0 || to < 0) return false;
     if (from >= state.bottleCount || to >= state.bottleCount) return false;
+    if (state.isLocked(from) || state.isLocked(to)) return false;
     final src = state.bottles[from];
     final dst = state.bottles[to];
     if (src.isEmpty || dst.isFull) return false;

@@ -8,6 +8,7 @@ import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/game/flame/render/board_layout.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_layer.dart';
 import 'package:tint_tangle/features/game/flame/render/liquid_renderer.dart';
+import 'package:tint_tangle/features/game/flame/render/lock_renderer.dart';
 import 'package:tint_tangle/features/game/flame/render/stream_painter.dart';
 import 'package:tint_tangle/features/game/flame/render/symbol_renderer.dart';
 
@@ -22,6 +23,7 @@ class BottleComponent extends PositionComponent with TapCallbacks {
     required this.onTap,
     required this.layers,
     this.symbols,
+    this.locks,
     this.jar = JarSpec.flask,
     this.cork = const WoodCork(),
   }) : super(
@@ -46,6 +48,25 @@ class BottleComponent extends PositionComponent with TapCallbacks {
 
   /// Colour-blind symbols, drawn over the glass when [showSymbols] is on.
   final SymbolRenderer? symbols;
+
+  /// Draws the padlock while [lockColor] is set.
+  final LockRenderer? locks;
+
+  /// Key color while this bottle is locked, else null. Set by the board.
+  Color? lockColor;
+
+  /// The key color just opened, fading out over [_unlockTime].
+  Color? _opened;
+  double _unlockT = 0;
+  static const _unlockTime = 0.35;
+
+  /// Opens the lock with a short fade.
+  void unlock() {
+    if (lockColor == null) return;
+    _opened = lockColor;
+    lockColor = null;
+    _unlockT = 0;
+  }
 
   /// Set by the board from the colour-blind setting.
   bool showSymbols = false;
@@ -137,6 +158,10 @@ class BottleComponent extends PositionComponent with TapCallbacks {
   void update(double dt) {
     super.update(dt);
     _time += dt;
+    if (_opened != null) {
+      _unlockT += dt;
+      if (_unlockT >= _unlockTime) _opened = null;
+    }
     final target = selected ? 1.0 : 0.0;
     _lift += (target - _lift) * (1 - math.exp(-dt * 16));
     if (_shake > 0) _shake = math.max(0, _shake - dt);
@@ -191,6 +216,16 @@ class BottleComponent extends PositionComponent with TapCallbacks {
       symbolsDrawn = symbols.lastDrawn;
     } else {
       symbolsDrawn = 0;
+    }
+    final locks = this.locks;
+    if (locks != null) {
+      final key = lockColor;
+      final opened = _opened;
+      if (key != null) {
+        locks.paint(canvas, key);
+      } else if (opened != null) {
+        locks.paint(canvas, opened, opacity: 1 - _unlockT / _unlockTime);
+      }
     }
     if (highlighted) {
       _hintRing.color = Color.fromRGBO(255, 222, 120, 0.6 + 0.4 * pulse);
