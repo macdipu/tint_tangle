@@ -187,6 +187,11 @@ Correctness (P1):
 - [x] Regenerated assets, updated 10 bottle/pedestal goldens; feature graphic regenerated
 - [ ] Owner: look at a level on a phone; re-upload the feature graphic to Play Console if keeping it
 
+## Haptics (owner request 2026-12-05)
+**DONE (chowdhury, 2026-12-05)**
+- [x] Board haptics: pick, pour, finished bottle, refused move, win, star stamp; Settings switch "Vibration (haptics)" turns all off
+- [ ] Owner check on a phone: strength feels right
+
 ## Art: 3D background and buttons
 **DONE (chowdhury, 2026-12-05)**, device check pending
 - [x] Lab background is a room with depth (`tool/asset_gen/painters/lab_scene.dart`): deep arched window with moon and stars, stone wall, light shafts, blurred potion shelves, perspective workbench, calm middle

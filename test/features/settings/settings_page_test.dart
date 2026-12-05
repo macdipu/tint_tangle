@@ -97,7 +97,7 @@ void main() {
     expect(find.text('Music'), findsOneWidget);
     expect(find.text('Colour-blind symbols'), findsOneWidget);
     expect(find.text('Sound'), findsOneWidget);
-    expect(find.text('Vibration'), findsOneWidget);
+    expect(find.text('Vibration (haptics)'), findsOneWidget);
     expect(find.text('Reduce motion'), findsOneWidget);
     expect(find.text('Daily reminders'), findsOneWidget);
     expect(find.text('Tint Tangle'), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(settings.state.soundOn, isFalse);
 
-    await tester.tap(find.text('Vibration'));
+    await tester.tap(find.text('Vibration (haptics)'));
     await tester.pumpAndSettle();
     expect(settings.state.vibrationOn, isFalse);
 

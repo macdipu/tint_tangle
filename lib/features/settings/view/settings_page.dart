@@ -43,7 +43,7 @@ class SettingsPage extends StatelessWidget {
                           onChanged: (on) => cubit.setMusic(on: on),
                         ),
                         GameToggleRow(
-                          label: 'Vibration',
+                          label: 'Vibration (haptics)',
                           value: settings.vibrationOn,
                           onChanged: (on) => cubit.setVibration(on: on),
                         ),

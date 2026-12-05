@@ -34,6 +34,8 @@ import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/services/analytics/analytics_service.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
+import 'package:tint_tangle/services/haptics/game_haptics.dart';
+import 'package:tint_tangle/services/haptics/haptics_service.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 class GamePage extends StatefulWidget {
@@ -136,6 +138,10 @@ class _LevelViewState extends State<_LevelView> {
     look: context.read<LookCubit>().state,
     settings: context.read<SettingsCubit>(),
     tutorialHand: true,
+    haptics: GameHaptics(
+      const SystemHapticsService(),
+      () => context.read<SettingsCubit>().state.vibrationOn,
+    ),
   );
 
   late final GameSessionCubit _session = GameSessionCubit(
@@ -321,7 +327,10 @@ class _LevelViewState extends State<_LevelView> {
                     coinTarget: _coinTarget,
                     onDouble: _session.watchDouble,
                     onNext: () => unawaited(_next(context)),
-                    onStarStamp: () => widget.audio.play(Sfx.star),
+                    onStarStamp: () {
+                      widget.audio.play(Sfx.star);
+                      _game.haptics.star();
+                    },
                     showMilestone: _session.state.firstClear,
                   ),
                 ],

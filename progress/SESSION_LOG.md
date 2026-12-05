@@ -186,3 +186,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:06 · machine: chowdhury · branch: main@637fa07
 - **Summary:** Zen Mode (L30+, endless calm levels, no interstitials) and after-L300 more-soon screen
 - **Next:** Haptics review (owner asked); phone check of shop, missions, zen
+
+### 2026-12-05 19:08 · machine: chowdhury · branch: main@1c26150
+- **Summary:** Board haptics (pick, pour, bottle done, refused move, win) behind the Vibration (haptics) setting
+- **Next:** Owner phone check: haptics, Potion Shop, Missions, Zen

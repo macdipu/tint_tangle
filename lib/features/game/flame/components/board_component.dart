@@ -51,6 +51,10 @@ class BoardComponent extends PositionComponent
   int? _lastSelected;
   LevelStatus _lastStatus = LevelStatus.idle;
 
+  /// Finished bottles last time, so a new one buzzes once; null until the
+  /// first state, so a resumed level does not buzz for old ones.
+  int? _lastDone;
+
   // Active pour.
   Move? _move;
   double _t = 0;
@@ -179,6 +183,7 @@ class BoardComponent extends PositionComponent
       return;
     }
     final hint = state.hint;
+    var done = 0;
     for (var i = 0; i < _bottles.length; i++) {
       _bottles[i]
         ..layers = _layersOf(state.board.bottles[i])
@@ -188,9 +193,18 @@ class BoardComponent extends PositionComponent
         ..highlighted = hint != null && (hint.from == i || hint.to == i)
         ..priority = 0;
     }
+    for (final b in _bottles) {
+      if (b.completed) done++;
+    }
+    // The win has its own, stronger buzz.
+    if (_lastDone != null && done > _lastDone! && !state.isWon) {
+      game.haptics.bottleDone();
+    }
+    _lastDone = done;
 
     if (state.selected != _lastSelected) {
       audio.play(state.selected != null ? Sfx.select : Sfx.deselect);
+      if (state.selected != null) game.haptics.select();
     }
     _lastSelected = state.selected;
 
@@ -199,10 +213,12 @@ class BoardComponent extends PositionComponent
       final i = state.invalidIndex;
       if (i != null && i < _bottles.length) _bottles[i].shake();
       audio.play(Sfx.invalid);
+      game.haptics.invalid();
     }
 
     if (state.status == LevelStatus.won && _lastStatus != LevelStatus.won) {
       audio.play(Sfx.win);
+      game.haptics.win();
       var n = 0;
       for (final b in _bottles) {
         if (b.layers.isNotEmpty) b.hop(0.08 * n++);
@@ -238,6 +254,7 @@ class BoardComponent extends PositionComponent
     src.priority = 20;
     _stream.color = color;
     audio.play(Sfx.pour);
+    game.haptics.pour();
   }
 
   @override

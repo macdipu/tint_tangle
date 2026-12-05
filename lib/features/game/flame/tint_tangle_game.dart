@@ -9,6 +9,7 @@ import 'package:tint_tangle/features/game/flame/components/board_component.dart'
 import 'package:tint_tangle/features/game/flame/look/look.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/services/audio/audio_service.dart';
+import 'package:tint_tangle/services/haptics/game_haptics.dart';
 
 /// The Flame view of one level. Rules live in [LevelBloc].
 class TintTangleGame extends FlameGame {
@@ -18,6 +19,7 @@ class TintTangleGame extends FlameGame {
     this.look = Look.standard,
     this.settings,
     this.tutorialHand = false,
+    this.haptics = GameHaptics.off,
   });
 
   /// Everything equipped (jar, liquid, cork, pour, shelf, background),
@@ -30,6 +32,9 @@ class TintTangleGame extends FlameGame {
   /// Player settings, read every frame so Settings toggles (colour-blind
   /// symbols, reduce motion) apply live. Null means all off.
   final SettingsCubit? settings;
+
+  /// Board buzzes (pick, pour, finished bottle, refused move, win).
+  final GameHaptics haptics;
 
   /// Allows the pointing hand on the hand-made tutorial levels.
   final bool tutorialHand;
