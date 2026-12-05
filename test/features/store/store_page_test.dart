@@ -276,7 +276,8 @@ void main() {
     await openHelpers(tester);
     expect(find.byType(StoreItemCard), findsNothing);
 
-    await tester.tap(find.text('Start'));
+    await tester.ensureVisible(find.text('1 hour'));
+    await tester.tap(find.text('1 hour'));
     await tester.pumpAndSettle();
     // The confirm popup sits on top of the helper rows' own Buy buttons.
     await tester.tap(find.text('Buy').last);
@@ -284,7 +285,24 @@ void main() {
 
     expect(policy.calmActive, isTrue);
     expect(economy.state, 1000 - CoinRules.calmHourPrice);
-    expect(find.text('Calm Hour on'), findsOneWidget);
+    expect(find.text('Ad breaks off'), findsOneWidget);
+    await settle(tester);
+  });
+
+  testWidgets('Calm Day runs 24 hours; no second pass while it runs', (
+    tester,
+  ) async {
+    await pump(tester, coins: 5000);
+    await openHelpers(tester);
+    await tester.ensureVisible(find.text('24 hours'));
+    await tester.tap(find.text('24 hours'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buy').last);
+    await tester.pumpAndSettle();
+
+    expect(policy.calmMinutesLeft, 24 * 60);
+    expect(economy.state, 5000 - CoinRules.calmDayPrice);
+    expect(find.text('1 hour'), findsNothing);
     await settle(tester);
   });
 
@@ -306,7 +324,8 @@ void main() {
     await pump(tester, coins: 10);
     await openHelpers(tester);
 
-    await tester.tap(find.text('Start'));
+    await tester.ensureVisible(find.text('1 hour'));
+    await tester.tap(find.text('1 hour'));
     await tester.pumpAndSettle();
     expect(find.text('Not enough coins'), findsOneWidget);
     expect(policy.calmActive, isFalse);

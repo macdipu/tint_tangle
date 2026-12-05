@@ -13,6 +13,7 @@ abstract final class LedgerReason {
   static const buyItem = 'buy_item';
   static const buyBundle = 'buy_bundle';
   static const calmHour = 'calm_hour';
+  static const calmDay = 'calm_day';
   static const undoPack = 'undo_pack';
   static const buyHelper = 'buy_helper';
   static const potionOrder = 'potion_order';

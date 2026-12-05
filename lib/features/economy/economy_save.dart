@@ -101,6 +101,9 @@ class EconomySave extends Equatable {
   /// Entitlement id that pauses between-level interstitials.
   static const noInterstitials = 'no_interstitials';
 
+  /// Entitlement id of a Calm Day (24 h without between-level ads).
+  static const noInterstitialsDay = 'no_interstitials_day';
+
   final int coins;
   final Set<String> owned;
   final Map<String, String> equipped;

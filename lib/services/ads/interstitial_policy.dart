@@ -1,6 +1,10 @@
 /// Persists when Calm Hour ends (the app uses LedgerCalmStore).
 abstract interface class CalmStore {
   int? get calmUntilMillis;
+
+  /// End of a Calm Day pass, kept apart from Calm Hour so each can be
+  /// clamped to its own length against clock rollback.
+  int? get calmDayUntilMillis;
   Future<void> saveCalmUntil(int millis);
 }
 
@@ -8,6 +12,9 @@ abstract interface class CalmStore {
 class FakeCalmStore implements CalmStore {
   @override
   int? calmUntilMillis;
+
+  @override
+  int? calmDayUntilMillis;
 
   @override
   Future<void> saveCalmUntil(int millis) async => calmUntilMillis = millis;
@@ -18,8 +25,9 @@ class FakeCalmStore implements CalmStore {
 /// Rules (LEVEL_PLAN 5, PLAY_POLICY D): never before level 21, never in
 /// Zen Mode or the Daily Challenge (callers simply do not ask), never
 /// mid-play, at least [minLevelsBetween] levels and [minGap] apart, and not
-/// during Calm Hour (bought with coins), not within [rewardedGap] of a
-/// rewarded ad, and not after a level the player had to restart 3+ times.
+/// during Calm Hour or Calm Day (bought with coins), not within
+/// [rewardedGap] of a rewarded ad, and not after a level the player had
+/// to restart 3+ times.
 class InterstitialPolicy {
   InterstitialPolicy({
     this.store,
@@ -34,6 +42,9 @@ class InterstitialPolicy {
 
   /// Calm Hour length.
   static const calmDuration = Duration(minutes: 60);
+
+  /// Calm Day length: the longest ad break coins can buy (design D9).
+  static const calmDayDuration = Duration(hours: 24);
 
   final CalmStore? store;
   final DateTime Function() _clock;
@@ -50,26 +61,32 @@ class InterstitialPolicy {
   DateTime? _lastRewarded;
   int _levelsSinceAd = 0;
 
-  DateTime? get calmUntil {
-    final ms = store?.calmUntilMillis;
-    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  /// Time left on a pass ending at [ms], or zero. Never more than [max]
+  /// from now, so moving the clock back cannot stretch a pass.
+  Duration _left(int? ms, Duration max) {
+    if (ms == null) return Duration.zero;
+    final left = DateTime.fromMillisecondsSinceEpoch(ms).difference(_clock());
+    return left > Duration.zero && left <= max ? left : Duration.zero;
   }
 
-  /// Active while the end time is ahead, but never longer than one Calm Hour
-  /// from now, so moving the clock back cannot stretch it.
-  bool get calmActive {
-    final until = calmUntil;
-    if (until == null) return false;
-    final left = until.difference(_clock());
-    return left > Duration.zero && left <= calmDuration;
+  Duration get _calmLeft {
+    final hour = _left(store?.calmUntilMillis, calmDuration);
+    final day = _left(store?.calmDayUntilMillis, calmDayDuration);
+    return hour > day ? hour : day;
   }
 
-  /// Minutes of Calm Hour left (0 when inactive).
-  int get calmMinutesLeft =>
-      calmActive ? (calmUntil!.difference(_clock()).inSeconds + 59) ~/ 60 : 0;
+  /// A Calm Hour or Calm Day is running.
+  bool get calmActive => _calmLeft > Duration.zero;
+
+  /// Minutes of ad break left (0 when inactive).
+  int get calmMinutesLeft => (_calmLeft.inSeconds + 59) ~/ 60;
 
   /// When a Calm Hour bought now would end (ms since epoch).
   int calmEndMillis() => _clock().add(calmDuration).millisecondsSinceEpoch;
+
+  /// When a Calm Day bought now would end (ms since epoch).
+  int calmDayEndMillis() =>
+      _clock().add(calmDayDuration).millisecondsSinceEpoch;
 
   Future<void> startCalm() async {
     await store?.saveCalmUntil(calmEndMillis());

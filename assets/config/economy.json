@@ -4,6 +4,7 @@
   "extraBottlePrice": 160,
   "undoPackPrice": 50,
   "calmHourPrice": 400,
+  "calmDayPrice": 3000,
   "baseLevelReward": 8,
   "maxLevelReward": 25,
   "levelRewardStep": 2,

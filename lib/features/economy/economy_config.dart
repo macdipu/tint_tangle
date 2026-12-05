@@ -13,6 +13,7 @@ class EconomyConfig {
     this.extraBottlePrice = 160,
     this.undoPackPrice = 50,
     this.calmHourPrice = 400,
+    this.calmDayPrice = 3000,
     this.baseLevelReward = 8,
     this.maxLevelReward = 25,
     this.levelRewardStep = 2,
@@ -43,6 +44,7 @@ class EconomyConfig {
       extraBottlePrice: read('extraBottlePrice', d.extraBottlePrice),
       undoPackPrice: read('undoPackPrice', d.undoPackPrice),
       calmHourPrice: read('calmHourPrice', d.calmHourPrice),
+      calmDayPrice: read('calmDayPrice', d.calmDayPrice),
       baseLevelReward: read('baseLevelReward', d.baseLevelReward),
       maxLevelReward: read('maxLevelReward', d.maxLevelReward),
       levelRewardStep: read('levelRewardStep', d.levelRewardStep),
@@ -98,6 +100,10 @@ class EconomyConfig {
   final int extraBottlePrice;
   final int undoPackPrice;
   final int calmHourPrice;
+
+  /// 24 h without between-level ads. Priced so rewarded coins alone cannot
+  /// keep it running every day.
+  final int calmDayPrice;
 
   /// First-clear reward for level 1; grows by [levelRewardStep] every ten
   /// levels up to [maxLevelReward].

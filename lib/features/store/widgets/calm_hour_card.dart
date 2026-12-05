@@ -8,12 +8,14 @@ import 'package:tint_tangle/features/store/widgets/buy_confirm_popup.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
-/// Calm Hour: no between-level ads for 60 minutes, paid with coins. While it
-/// runs the card shows the minutes left instead of the price.
+/// Ad breaks off for a while, paid with coins: Calm Hour (60 minutes) or
+/// Calm Day (24 hours). Only one pass runs at a time and none stacks, so
+/// coins never buy more than 24 hours ahead (design D9). While one runs
+/// the card shows the time left instead of the prices.
 class CalmHourCard extends StatefulWidget {
   const CalmHourCard({required this.coins, super.key});
 
-  /// Current balance, so the price turns red before it is tapped.
+  /// Current balance, so prices turn red before they are tapped.
   final int coins;
 
   @override
@@ -21,28 +23,30 @@ class CalmHourCard extends StatefulWidget {
 }
 
 class _CalmHourCardState extends State<CalmHourCard> {
-  static int get _price => CoinRules.calmHourPrice;
-
-  Future<void> _buy() async {
+  Future<void> _buy({required bool day}) async {
     final policy = context.read<InterstitialPolicy>();
     final economy = context.read<EconomyCubit>();
-    if (economy.state < _price) {
+    final price = day ? CoinRules.calmDayPrice : CoinRules.calmHourPrice;
+    if (policy.calmActive) return;
+    if (economy.state < price) {
       _notEnough();
       return;
     }
     final yes = await showBuyConfirm(
       context,
-      title: 'Calm Hour',
-      message: 'No ad breaks between levels for 60 minutes.',
-      price: _price,
+      title: day ? 'Calm Day' : 'Calm Hour',
+      message: day
+          ? 'No ad breaks between levels for 24 hours.'
+          : 'No ad breaks between levels for 60 minutes.',
+      price: price,
     );
-    if (!yes) return;
+    if (!yes || !mounted) return;
     // One ledger write: the coins and the pass can never come apart.
     final bought = await economy.ledger.buyEntitlement(
-      EconomySave.noInterstitials,
-      price: _price,
-      untilMillis: policy.calmEndMillis(),
-      reason: LedgerReason.calmHour,
+      day ? EconomySave.noInterstitialsDay : EconomySave.noInterstitials,
+      price: price,
+      untilMillis: day ? policy.calmDayEndMillis() : policy.calmEndMillis(),
+      reason: day ? LedgerReason.calmDay : LedgerReason.calmHour,
     );
     if (bought) {
       if (mounted) setState(() {});
@@ -57,6 +61,9 @@ class _CalmHourCardState extends State<CalmHourCard> {
     icon: GameToastIcon.coin,
   );
 
+  String _left(int minutes) =>
+      minutes >= 60 ? '${minutes ~/ 60} h ${minutes % 60} min' : '$minutes min';
+
   @override
   Widget build(BuildContext context) {
     final policy = context.read<InterstitialPolicy>();
@@ -68,26 +75,43 @@ class _CalmHourCardState extends State<CalmHourCard> {
         children: [
           Text(
             active
-                ? 'Brewing in peace: ${policy.calmMinutesLeft} min left'
-                : 'No ad breaks between levels for 60 minutes.',
+                ? 'Brewing in peace: ${_left(policy.calmMinutesLeft)} left'
+                : 'No ad breaks between levels for a while.',
             textAlign: TextAlign.center,
             style: GameTextStyles.body,
           ),
           const SizedBox(height: 10),
           if (active)
             const GameBadge(
-              text: 'Calm Hour on',
+              text: 'Ad breaks off',
               color: GameColors.success,
               height: 26,
             )
           else
-            GameButton(
-              label: 'Start',
-              variant: GameButtonVariant.gold,
-              price: _price,
-              canAfford: widget.coins >= _price,
-              width: 200,
-              onPressed: _buy,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                GameButton(
+                  label: '1 hour',
+                  variant: GameButtonVariant.gold,
+                  price: CoinRules.calmHourPrice,
+                  canAfford: widget.coins >= CoinRules.calmHourPrice,
+                  width: 170,
+                  semanticLabel: 'Start Calm Hour',
+                  onPressed: () => _buy(day: false),
+                ),
+                GameButton(
+                  label: '24 hours',
+                  variant: GameButtonVariant.gold,
+                  price: CoinRules.calmDayPrice,
+                  canAfford: widget.coins >= CoinRules.calmDayPrice,
+                  width: 170,
+                  semanticLabel: 'Start Calm Day',
+                  onPressed: () => _buy(day: true),
+                ),
+              ],
             ),
         ],
       ),

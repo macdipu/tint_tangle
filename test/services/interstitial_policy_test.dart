@@ -78,6 +78,19 @@ void main() {
     expect(policy.canShow(nextLevel: 50, restarts: 3), isFalse);
   });
 
+  test('Calm Day blocks ads for 24 hours and is clamped too', () {
+    store.calmDayUntilMillis = policy.calmDayEndMillis();
+    expect(policy.calmActive, isTrue);
+    expect(policy.calmMinutesLeft, 24 * 60);
+    now = now.add(const Duration(hours: 23));
+    expect(policy.calmActive, isTrue);
+    now = now.add(const Duration(hours: 1, minutes: 1));
+    expect(policy.calmActive, isFalse);
+    store.calmDayUntilMillis = policy.calmDayEndMillis();
+    now = now.subtract(const Duration(hours: 2));
+    expect(policy.calmActive, isFalse, reason: 'clock moved back');
+  });
+
   test('moving the clock back cannot stretch Calm Hour', () async {
     await policy.startCalm();
     now = now.subtract(const Duration(hours: 2));

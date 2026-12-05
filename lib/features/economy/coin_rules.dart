@@ -13,6 +13,7 @@ abstract final class CoinRules {
   static int get extraBottlePrice => _c.extraBottlePrice;
   static int get undoPackPrice => _c.undoPackPrice;
   static int get calmHourPrice => _c.calmHourPrice;
+  static int get calmDayPrice => _c.calmDayPrice;
 
   static int get baseLevelReward => _c.baseLevelReward;
   static int get maxLevelReward => _c.maxLevelReward;

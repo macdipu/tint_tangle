@@ -22,6 +22,7 @@ void main() {
       'extraBottlePrice': d.extraBottlePrice,
       'undoPackPrice': d.undoPackPrice,
       'calmHourPrice': d.calmHourPrice,
+      'calmDayPrice': d.calmDayPrice,
       'baseLevelReward': d.baseLevelReward,
       'maxLevelReward': d.maxLevelReward,
       'levelRewardStep': d.levelRewardStep,
