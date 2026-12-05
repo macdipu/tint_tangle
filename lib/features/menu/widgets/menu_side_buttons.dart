@@ -1,11 +1,34 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
+import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/store/catalog/catalog.dart';
+import 'package:tint_tangle/features/store/store_nudge.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 /// Round buttons down the right side of the lab: Potion Shop, Store, Levels,
 /// Settings.
 class MenuSideButtons extends StatelessWidget {
   const MenuSideButtons({super.key});
+
+  /// Looks the player can buy now and has not seen in the Store yet.
+  int _newLooks(BuildContext context) {
+    // Depending on the route rebuilds this when the menu is back on top,
+    // so looks seen in the Store clear the badge.
+    ModalRoute.isCurrentOf(context);
+    context.watch<EconomyCubit>();
+    final cleared = context.select<ProgressCubit, int>(
+      (c) => c.state.nextLevel - 1,
+    );
+    final tips = context.read<TipsRepository>();
+    return StoreNudge.affordable(
+      context.read<Catalog>(),
+      context.read<EconomyCubit>().ledger.save,
+      clearedLevel: cleared,
+    ).where((i) => !tips.seen('${StoreNudge.seenPrefix}${i.id}')).length;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +51,10 @@ class MenuSideButtons extends StatelessWidget {
           child: RoundIconButton(
             icon: 'icon_coin',
             base: 'round_gold',
-            semanticLabel: 'Store',
+            badge: _newLooks(context) > 0 ? '!' : null,
+            semanticLabel: _newLooks(context) > 0
+                ? 'Store, new looks you can buy'
+                : 'Store',
             size: 60,
             onPressed: () => context.go('/shop'),
           ),

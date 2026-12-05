@@ -30,7 +30,10 @@ import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
 import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
+import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
+import 'package:tint_tangle/features/store/store_nudge.dart';
+import 'package:tint_tangle/features/store/store_strings.dart';
 import 'package:tint_tangle/features/zen/zen_rules.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
@@ -240,6 +243,25 @@ class _LevelViewState extends State<_LevelView> {
     }
   }
 
+  /// A win that makes a new look affordable says so (design §8). The
+  /// ledger pays in the same turn as the announcement, so by the time this
+  /// listener runs the balance already holds [reward].
+  void _storeNudge(int reward) {
+    final ledger = context.read<EconomyCubit>().ledger;
+    final items = StoreNudge.newlyAffordable(
+      context.read<Catalog>(),
+      ledger.save,
+      before: ledger.coins - reward,
+      clearedLevel: context.read<ProgressCubit>().state.nextLevel - 1,
+    );
+    if (items.isEmpty) return;
+    GameToast.show(
+      context,
+      message: 'You can now buy ${StoreStrings.name(items.first)} in the Store',
+      icon: GameToastIcon.coin,
+    );
+  }
+
   SkipOffer? _skipOffer() {
     final level = context.read<LevelBloc>().state.levelNumber;
     if (!SkipRules.allowed(level, firstClear: _session.state.firstClear)) {
@@ -282,6 +304,10 @@ class _LevelViewState extends State<_LevelView> {
               _reward.value = s.reward;
               _doubled.value = s.doubled;
             },
+          ),
+          BlocListener<GameSessionCubit, GameSessionState>(
+            listenWhen: (a, b) => a.reward == 0 && b.reward > 0,
+            listener: (context, s) => _storeNudge(s.reward),
           ),
           BlocListener<GameSessionCubit, GameSessionState>(
             listenWhen: (a, b) => a.streakBonus == 0 && b.streakBonus > 0,

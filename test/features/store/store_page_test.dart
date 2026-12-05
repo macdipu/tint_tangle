@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
@@ -33,6 +34,7 @@ void main() {
   late FakeAdsService ads;
   late FakeAnalyticsService analytics;
   late InterstitialPolicy policy;
+  late FakeTipsRepository tips;
 
   const confirm = 'Add this to your lab? It is equipped right away.';
 
@@ -52,6 +54,7 @@ void main() {
     ads = FakeAdsService(ready: adReady);
     analytics = FakeAnalyticsService();
     policy = InterstitialPolicy(store: LedgerCalmStore(ledger));
+    tips = FakeTipsRepository();
     addTearDown(economy.close);
     addTearDown(daily.close);
     addTearDown(progress.close);
@@ -69,6 +72,7 @@ void main() {
           RepositoryProvider<AnalyticsService>.value(value: analytics),
           RepositoryProvider<InterstitialPolicy>.value(value: policy),
           RepositoryProvider<Catalog>.value(value: testCatalog()),
+          RepositoryProvider<TipsRepository>.value(value: tips),
         ],
         child: MultiBlocProvider(
           providers: [

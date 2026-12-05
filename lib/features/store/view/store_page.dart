@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/economy_save.dart';
 import 'package:tint_tangle/features/game/flame/look/look.dart';
@@ -8,6 +11,7 @@ import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/store/catalog/catalog.dart';
 import 'package:tint_tangle/features/store/cubit/store_cubit.dart';
 import 'package:tint_tangle/features/store/item_state.dart';
+import 'package:tint_tangle/features/store/store_nudge.dart';
 import 'package:tint_tangle/features/store/store_strings.dart';
 import 'package:tint_tangle/features/store/widgets/bonus_coins_button.dart';
 import 'package:tint_tangle/features/store/widgets/buy_confirm_popup.dart';
@@ -36,8 +40,23 @@ class StorePage extends StatelessWidget {
 class _StoreView extends StatelessWidget {
   const _StoreView();
 
+  /// Every look affordable now counts as seen, so the menu badge clears.
+  void _markSeen(BuildContext context) {
+    final tips = context.read<TipsRepository>();
+    final cleared = context.read<ProgressCubit>().state.nextLevel - 1;
+    for (final item in StoreNudge.affordable(
+      context.read<Catalog>(),
+      context.read<EconomyCubit>().ledger.save,
+      clearedLevel: cleared,
+    )) {
+      final id = '${StoreNudge.seenPrefix}${item.id}';
+      if (!tips.seen(id)) unawaited(tips.markSeen(id));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    _markSeen(context);
     final coins = context.select<EconomyCubit, int>((c) => c.state);
     final store = context.watch<StoreCubit>();
     final state = store.state;
