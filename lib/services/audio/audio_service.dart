@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:tint_tangle/services/audio/sfx_voice_bank.dart';
 
 /// Sound effects in assets/audio/sfx.
 enum Sfx {
@@ -29,8 +28,15 @@ abstract interface class AudioService {
   set enabled(bool value);
 }
 
-/// Real implementation on top of flame_audio.
+/// Real implementation on top of a shared [SfxVoiceBank].
+///
+/// Cheap to create: every instance plays through the same fixed set of
+/// players; only [enabled] is its own.
 class FlameAudioService implements AudioService {
+  FlameAudioService({SfxVoiceBank? bank}) : _bank = bank ?? SfxVoiceBank.shared;
+
+  final SfxVoiceBank _bank;
+
   @override
   bool enabled = true;
 
@@ -42,20 +48,13 @@ class FlameAudioService implements AudioService {
       // Missing audio must never stop the game from starting.
       debugPrint('Audio preload failed: $e');
     }
+    await _bank.init();
   }
 
   @override
   void play(Sfx sfx) {
     if (!enabled) return;
-    unawaited(_safePlay(sfx.file));
-  }
-
-  Future<void> _safePlay(String file) async {
-    try {
-      await FlameAudio.play(file);
-    } on Object catch (e) {
-      debugPrint('Audio play failed for $file: $e');
-    }
+    _bank.play(sfx);
   }
 }
 

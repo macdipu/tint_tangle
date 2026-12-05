@@ -167,3 +167,9 @@ Correctness (P1):
 - [ ] P5 Sources: chests (4 h + milestone), daily missions, win streak, achievement coins, return gift; economy simulation test
 - [ ] P6 Sinks: Calm Day (24 h cap, no stacking), skip level (no stars, daily cap), streak freeze, undo pack
 - [ ] P7 Nudges + analytics: affordable nudge on win, Store badge, ledger events
+
+## Perf: lag after several levels
+**DONE (chowdhury, 2026-12-05)**, device check pending
+- [x] Cause: `FlameAudio.play` made a native AudioPlayer per sound and never freed it (low-latency mode)
+- [x] `SfxVoiceBank`: fixed players per effect, shared app-wide; leak regression test
+- [ ] Owner: play 10+ levels on a phone, confirm no slowdown and that every sound still plays

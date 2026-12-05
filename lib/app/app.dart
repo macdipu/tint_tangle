@@ -213,7 +213,7 @@ class _KitScopes extends StatefulWidget {
 }
 
 class _KitScopesState extends State<_KitScopes> {
-  // flame_audio caches clips globally, so one service serves the whole app.
+  // Players are shared (SfxVoiceBank), so one service serves the whole app.
   final AudioService _audio = FlameAudioService();
   late final GameFeedback _feedback = GameFeedback.fromSettings(
     context.read<SettingsCubit>(),

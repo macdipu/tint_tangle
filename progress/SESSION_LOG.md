@@ -158,3 +158,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-04 21:50 · machine: chowdhury · branch: main@f986634
 - **Summary:** Play Console setup: declarations, Data safety, listing draft; release crash fix; titled feature graphic; screenshots
 - **Next:** Owner accepts IARC terms and enables GitHub Pages; then content rating, store settings, internal testing upload
+
+### 2026-12-05 15:19 · machine: chowdhury · branch: main@6dce7f4
+- **Summary:** Fixed lag after 5-6 levels: sound effects leaked one native AudioPlayer per play; now a fixed shared SfxVoiceBank
+- **Next:** Owner: play 10+ levels on a device to confirm smooth play and sounds
