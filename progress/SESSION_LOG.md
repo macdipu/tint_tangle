@@ -166,3 +166,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 16:47 · machine: chowdhury · branch: main@74d9753
 - **Summary:** Stronger 3D art: glass walls, lip, contact shadows, metal pedestals, rounder liquid; assets and goldens regenerated
 - **Next:** Owner: check a level on a phone and re-upload the feature graphic
+
+### 2026-12-05 16:54 · machine: chowdhury · branch: main@f03d037
+- **Summary:** 3D lab room background and domed candy buttons; assets and goldens regenerated
+- **Next:** Owner: check menu and a level on a phone

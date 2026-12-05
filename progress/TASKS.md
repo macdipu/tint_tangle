@@ -182,3 +182,9 @@ Correctness (P1):
 - [x] Glossy liquid: highlight moved toward the light, deeper far side (palette hues unchanged)
 - [x] Regenerated assets, updated 10 bottle/pedestal goldens; feature graphic regenerated
 - [ ] Owner: look at a level on a phone; re-upload the feature graphic to Play Console if keeping it
+
+## Art: 3D background and buttons
+**DONE (chowdhury, 2026-12-05)**, device check pending
+- [x] Lab background is a room with depth (`tool/asset_gen/painters/lab_scene.dart`): deep arched window with moon and stars, stone wall, light shafts, blurred potion shelves, perspective workbench, calm middle
+- [x] Candy buttons (wide, round, red, close): shaded lip with bounce light, domed face with inner bevel and shadow, gloss with hot spot, contact shadow
+- [x] Regenerated assets; updated 7 goldens (background, buttons, kit surfaces)
