@@ -104,11 +104,17 @@ void main() {
       final cubit = make();
       await cubit.levelWon(stars: 3, restarts: 0, usedHelpers: false);
       expect(await cubit.claimMission(0), 0, reason: '1 of 2 wins');
-      expect(await cubit.claimMission(1), 40);
+      expect(
+        await cubit.claimMission(1),
+        EngagementRules.missionCoins[MissionKind.threeStars],
+      );
       expect(await cubit.claimMission(1), 0);
       await cubit.orderServed();
-      expect(await cubit.claimMission(2), 30);
-      expect(ledger.coins, 70);
+      expect(
+        await cubit.claimMission(2),
+        EngagementRules.missionCoins[MissionKind.serveOrders],
+      );
+      expect(ledger.coins, 45);
     });
 
     test('a restart breaks the streak; 3 in a row pays', () async {

@@ -43,7 +43,11 @@ void main() {
         final o = PotionShopRules.makeOrder(Random(seed), 5);
         expect(o.wants.keys.every((c) => c < 3), isTrue);
         expect(o.customer.unlockLevel, lessThanOrEqualTo(5));
-        expect(o.coins, 20 + 10 * o.potionCount);
+        expect(
+          o.coins,
+          PotionShopRules.coinsPerOrder +
+              PotionShopRules.coinsPerPotion * o.potionCount,
+        );
       }
     });
 

@@ -107,7 +107,7 @@ Normal water sort games end when the level ends. **In Tint Tangle, every sorted 
 - Feed it with coins-bought treats → it gives a small **daily gift** (coins, hint, or extra bottle).
 - Unlock outfits/hats with coins.
 - **Why it hooks:** emotional attachment; "check on my familiar" is a gentle daily reason to open the app. It never dies or gets sad-shamed if you miss days; it just naps.
-- **As built (v1, 2026-12-05):** one potion per bottle that ends a level full of one color (cap 99 per color). Max 3 orders; empty slots refill 4 h after the shop was last full; swap an order for 30 coins. An order pays 20 + 10 per potion plus the customer's tip (farmer 10%, knight 15%, wizard 20% from L10, witch 30% from L25, dragon 50% from L50). The familiar (owl, cat, slime or fox, picked once) grows at 3, 7 and 14 days played, naps until the day's first win, and gives 20-50 coins a day; a 25-coin treat before the gift adds one hint. Not yet: outfits, shop upgrades, x2 order ad, 3-star tips.
+- **As built (v1, 2026-12-05):** one potion per bottle that ends a level full of one color (cap 99 per color). Max 3 orders; empty slots refill 4 h after the shop was last full; swap an order for 30 coins. An order pays 10 + 8 per potion plus the customer's tip (farmer 10%, knight 15%, wizard 20% from L10, witch 30% from L25, dragon 50% from L50). The familiar (owl, cat, slime or fox, picked once) grows at 3, 7 and 14 days played, naps until the day's first win, and gives 20-50 coins a day; a 25-coin treat before the gift adds one hint. Not yet: outfits, shop upgrades, x2 order ad, 3-star tips.
 
 ### Hook 3: Color Mixing levels (unique mechanic)
 - From level 40, special **Cauldron bottles** appear: pour Blue onto Yellow inside a cauldron and it becomes Green.

@@ -16,20 +16,20 @@ abstract final class EngagementRules {
     MissionKind.serveOrders: 1,
   };
   static const Map<MissionKind, int> missionCoins = {
-    MissionKind.winLevels: 30,
-    MissionKind.threeStars: 40,
-    MissionKind.noHelpers: 40,
-    MissionKind.serveOrders: 30,
+    MissionKind.winLevels: 20,
+    MissionKind.threeStars: 25,
+    MissionKind.noHelpers: 25,
+    MissionKind.serveOrders: 20,
   };
 
   /// Free chest: fixed coins, once every [chestEvery].
   static const chestEvery = Duration(hours: 4);
-  static const chestCoins = 25;
+  static const chestCoins = 15;
 
   /// Milestone chest: one per [milestoneLevels] levels cleared, fixed
   /// coins plus one hint.
   static const milestoneLevels = 10;
-  static const milestoneCoins = 100;
+  static const milestoneCoins = 60;
 
   /// Streak lengths that pay, and what they pay; every 10 after the last
   /// pays the last amount again.

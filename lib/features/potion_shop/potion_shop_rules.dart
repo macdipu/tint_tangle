@@ -17,9 +17,9 @@ abstract final class PotionShopRules {
   static const refreshPrice = 30;
 
   /// Coins per potion in an order, plus a flat amount per order. With the
-  /// tip an order pays about 40-110.
-  static const coinsPerPotion = 10;
-  static const coinsPerOrder = 20;
+  /// tip an order pays about 20-80 (tuned by the economy simulation test).
+  static const coinsPerPotion = 8;
+  static const coinsPerOrder = 10;
 
   /// One treat a day; a fed familiar adds a hint to its gift.
   static const treatPrice = 25;
