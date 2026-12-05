@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tint_tangle/features/game/view/game_page.dart';
 import 'package:tint_tangle/features/level_select/view/level_select_page.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
+import 'package:tint_tangle/features/potion_shop/view/potion_shop_page.dart';
 import 'package:tint_tangle/features/settings/view/settings_page.dart';
 import 'package:tint_tangle/features/store/view/store_page.dart';
 import 'package:tint_tangle/ui_kit/gallery/kit_gallery_page.dart';
@@ -32,6 +33,11 @@ final appRouter = GoRouter(
         GoRoute(
           path: 'shop',
           pageBuilder: (context, state) => gamePage(state, const StorePage()),
+        ),
+        GoRoute(
+          path: 'potions',
+          pageBuilder: (context, state) =>
+              gamePage(state, const PotionShopPage()),
         ),
         GoRoute(
           path: 'levels',

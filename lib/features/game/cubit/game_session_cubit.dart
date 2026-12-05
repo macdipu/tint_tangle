@@ -8,6 +8,7 @@ import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_state.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
 import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 import 'package:tint_tangle/services/ads/interstitial_policy.dart';
@@ -31,6 +32,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     this.challengeDay,
     this.onCoinsIncoming,
     this._review,
+    this._shop,
   }) : _progress = progress,
        super(
          GameSessionState(firstClear: level > progress.state.nextLevel - 1),
@@ -54,6 +56,10 @@ class GameSessionCubit extends Cubit<GameSessionState> {
   final InterstitialPolicy _policy;
   final AnalyticsService _analytics;
   final ReviewPrompter? _review;
+
+  /// Stocks potions from the finished bottles; null in tests that do not
+  /// care about the shop.
+  final PotionShopCubit? _shop;
 
   /// Stars of this visit's win, for the review prompt on the way out.
   int _wonStars = 0;
@@ -114,6 +120,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
       'undos': LevelBloc.maxUndos - s.undosLeft,
       'restarts': s.restarts,
     });
+    unawaited(_stockPotions(s));
     if (_isDaily) {
       final coins = await _daily.completeChallenge(dayKey: challengeDay);
       _incoming(coins);
@@ -136,6 +143,12 @@ class GameSessionCubit extends Cubit<GameSessionState> {
       reason: previous > 0 ? LedgerReason.starBonus : LedgerReason.levelWin,
     );
     await _progress.levelCompleted(s.levelNumber, s.stars);
+  }
+
+  Future<void> _stockPotions(LevelPlayState s) async {
+    final made = await _shop?.levelWon(s.board);
+    final count = made?.values.fold(0, (a, b) => a + b) ?? 0;
+    if (count > 0) _emitIfOpen(state.copyWith(potions: count));
   }
 
   /// Optional rewarded ad: pays the win's coins a second time.

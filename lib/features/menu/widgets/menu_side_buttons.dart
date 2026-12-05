@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
-/// Round buttons down the right side of the lab: Store, Levels, Settings.
+/// Round buttons down the right side of the lab: Potion Shop, Store, Levels,
+/// Settings.
 class MenuSideButtons extends StatelessWidget {
   const MenuSideButtons({super.key});
 
@@ -11,6 +12,17 @@ class MenuSideButtons extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        _Captioned(
+          caption: 'Potions',
+          child: RoundIconButton(
+            icon: 'icon_add_bottle',
+            base: 'round_green',
+            semanticLabel: 'Potion Shop',
+            size: 60,
+            onPressed: () => context.go('/potions'),
+          ),
+        ),
+        const SizedBox(height: 14),
         _Captioned(
           caption: 'Store',
           child: RoundIconButton(

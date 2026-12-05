@@ -174,3 +174,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 17:26 · machine: chowdhury · branch: main@33e648d
 - **Summary:** Lag: turned off per-frame audio position polling; added a soak test that plays 10 levels and logs frames and memory
 - **Next:** Familiar + potion orders, undo pack/inventory, missions/streak/chests, Zen, economy tuning
+
+### 2026-12-05 17:50 · machine: chowdhury · branch: main@5dc1a49
+- **Summary:** Potion Shop + Familiar: potions from finished bottles, 3 orders restocking every 4 h, familiar with daily gift and treat; menu Potions button
+- **Next:** Daily missions, win streak, chests; then Zen Mode and after-L300 screen

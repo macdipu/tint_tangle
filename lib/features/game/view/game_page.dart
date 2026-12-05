@@ -24,6 +24,7 @@ import 'package:tint_tangle/features/game/widgets/game_tips.dart';
 import 'package:tint_tangle/features/game/widgets/helper_bar.dart';
 import 'package:tint_tangle/features/game/widgets/report_rect.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
+import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
 import 'package:tint_tangle/features/review/review_prompter.dart';
 import 'package:tint_tangle/features/settings/cubit/settings_cubit.dart';
 import 'package:tint_tangle/features/store/cubit/look_cubit.dart';
@@ -137,6 +138,7 @@ class _LevelViewState extends State<_LevelView> {
     analytics: context.read<AnalyticsService>(),
     onCoinsIncoming: _coinTarget.hold,
     review: context.read<ReviewPrompter>(),
+    shop: context.read<PotionShopCubit>(),
   )..started();
 
   /// The win panel animates coin flights from these (see WinPanel); they
@@ -229,6 +231,15 @@ class _LevelViewState extends State<_LevelView> {
               _reward.value = s.reward;
               _doubled.value = s.doubled;
             },
+          ),
+          BlocListener<GameSessionCubit, GameSessionState>(
+            listenWhen: (a, b) => a.potions == 0 && b.potions > 0,
+            listener: (context, s) => GameToast.show(
+              context,
+              message: s.potions == 1
+                  ? '+1 potion for the shop'
+                  : '+${s.potions} potions for the shop',
+            ),
           ),
           BlocListener<LevelBloc, LevelPlayState>(
             listenWhen: (a, b) =>

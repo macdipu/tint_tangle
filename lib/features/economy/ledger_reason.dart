@@ -16,6 +16,7 @@ abstract final class LedgerReason {
   static const undoPack = 'undo_pack';
   static const buyHelper = 'buy_helper';
   static const potionOrder = 'potion_order';
+  static const orderRefresh = 'order_refresh';
   static const familiarGift = 'familiar_gift';
   static const familiarTreat = 'familiar_treat';
   static const mission = 'mission';

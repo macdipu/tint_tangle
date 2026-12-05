@@ -12,6 +12,7 @@ import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
+import 'package:tint_tangle/data/repositories/potion_shop_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/review_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
@@ -76,6 +77,7 @@ Future<void> main() async {
       ledger: ledger,
       catalog: await Catalog.load(),
       daily: PrefsDailyRepository(blobs),
+      potionShop: PrefsPotionShopRepository(blobs),
       ads: ads,
       interstitials: InterstitialPolicy(store: LedgerCalmStore(ledger)),
       analytics: analytics,

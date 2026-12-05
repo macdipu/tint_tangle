@@ -10,6 +10,7 @@ class GameSessionState extends Equatable {
     this.doubled = false,
     this.doubling = false,
     this.leaving = false,
+    this.potions = 0,
   });
 
   /// A first clear counts toward the next milestone; a replay of an already
@@ -29,6 +30,9 @@ class GameSessionState extends Equatable {
   /// Next was tapped; a second tap must not navigate twice.
   final bool leaving;
 
+  /// Potions the finished bottles made for the Potion Shop.
+  final int potions;
+
   /// The x2 offer still makes sense.
   bool get canDouble => reward > 0 && !doubled && !doubling;
 
@@ -37,14 +41,23 @@ class GameSessionState extends Equatable {
     bool? doubled,
     bool? doubling,
     bool? leaving,
+    int? potions,
   }) => GameSessionState(
     firstClear: firstClear,
     reward: reward ?? this.reward,
     doubled: doubled ?? this.doubled,
     doubling: doubling ?? this.doubling,
     leaving: leaving ?? this.leaving,
+    potions: potions ?? this.potions,
   );
 
   @override
-  List<Object?> get props => [firstClear, reward, doubled, doubling, leaving];
+  List<Object?> get props => [
+    firstClear,
+    reward,
+    doubled,
+    doubling,
+    leaving,
+    potions,
+  ];
 }
