@@ -5,6 +5,7 @@ import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger_reason.dart';
+import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_state.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
@@ -33,6 +34,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
     this.onCoinsIncoming,
     this._review,
     this._shop,
+    this._engagement,
   }) : _progress = progress,
        super(
          GameSessionState(firstClear: level > progress.state.nextLevel - 1),
@@ -60,6 +62,10 @@ class GameSessionCubit extends Cubit<GameSessionState> {
   /// Stocks potions from the finished bottles; null in tests that do not
   /// care about the shop.
   final PotionShopCubit? _shop;
+
+  /// Counts wins for missions and the streak; null in tests that do not
+  /// care.
+  final EngagementCubit? _engagement;
 
   /// Stars of this visit's win, for the review prompt on the way out.
   int _wonStars = 0;
@@ -121,6 +127,7 @@ class GameSessionCubit extends Cubit<GameSessionState> {
       'restarts': s.restarts,
     });
     unawaited(_stockPotions(s));
+    unawaited(_countWin(s));
     if (_isDaily) {
       final coins = await _daily.completeChallenge(dayKey: challengeDay);
       _incoming(coins);
@@ -143,6 +150,17 @@ class GameSessionCubit extends Cubit<GameSessionState> {
       reason: previous > 0 ? LedgerReason.starBonus : LedgerReason.levelWin,
     );
     await _progress.levelCompleted(s.levelNumber, s.stars);
+  }
+
+  Future<void> _countWin(LevelPlayState s) async {
+    final bonus =
+        await _engagement?.levelWon(
+          stars: s.stars,
+          restarts: s.restarts,
+          usedHelpers: s.hintsUsed + s.extraBottlesUsed > 0,
+        ) ??
+        0;
+    if (bonus > 0) _emitIfOpen(state.copyWith(streakBonus: bonus));
   }
 
   Future<void> _stockPotions(LevelPlayState s) async {

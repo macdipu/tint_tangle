@@ -11,6 +11,7 @@ class GameSessionState extends Equatable {
     this.doubling = false,
     this.leaving = false,
     this.potions = 0,
+    this.streakBonus = 0,
   });
 
   /// A first clear counts toward the next milestone; a replay of an already
@@ -33,6 +34,9 @@ class GameSessionState extends Equatable {
   /// Potions the finished bottles made for the Potion Shop.
   final int potions;
 
+  /// Coins the win streak paid on this win.
+  final int streakBonus;
+
   /// The x2 offer still makes sense.
   bool get canDouble => reward > 0 && !doubled && !doubling;
 
@@ -42,6 +46,7 @@ class GameSessionState extends Equatable {
     bool? doubling,
     bool? leaving,
     int? potions,
+    int? streakBonus,
   }) => GameSessionState(
     firstClear: firstClear,
     reward: reward ?? this.reward,
@@ -49,6 +54,7 @@ class GameSessionState extends Equatable {
     doubling: doubling ?? this.doubling,
     leaving: leaving ?? this.leaving,
     potions: potions ?? this.potions,
+    streakBonus: streakBonus ?? this.streakBonus,
   );
 
   @override
@@ -59,5 +65,6 @@ class GameSessionState extends Equatable {
     doubling,
     leaving,
     potions,
+    streakBonus,
   ];
 }

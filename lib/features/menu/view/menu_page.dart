@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_daily_cards.dart';
+import 'package:tint_tangle/features/menu/widgets/menu_missions_card.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_play_stage.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_side_buttons.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_top_bar.dart';
@@ -52,7 +53,16 @@ class MenuPage extends StatelessWidget {
                         children: [
                           SizedBox(
                             width: 88,
-                            child: Center(child: MenuDailyCards(clock: clock)),
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  MenuDailyCards(clock: clock),
+                                  const SizedBox(height: 14),
+                                  const MenuMissionsCard(),
+                                ],
+                              ),
+                            ),
                           ),
                           const Expanded(child: Center(child: MenuPlayStage())),
                           const SizedBox(

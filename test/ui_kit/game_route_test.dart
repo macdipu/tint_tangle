@@ -92,6 +92,7 @@ void main() {
       'kit',
       'settings',
       'shop',
+      'missions',
       'potions',
       'levels',
       'daily',

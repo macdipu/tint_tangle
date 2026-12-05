@@ -178,3 +178,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 17:50 · machine: chowdhury · branch: main@5dc1a49
 - **Summary:** Potion Shop + Familiar: potions from finished bottles, 3 orders restocking every 4 h, familiar with daily gift and treat; menu Potions button
 - **Next:** Daily missions, win streak, chests; then Zen Mode and after-L300 screen
+
+### 2026-12-05 19:00 · machine: chowdhury · branch: main@532db11
+- **Summary:** Daily missions, win streak, free and level chests with fixed rewards; menu Missions card
+- **Next:** Zen Mode and after-L300 screen

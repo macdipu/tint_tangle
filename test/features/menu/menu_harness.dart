@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
+import 'package:tint_tangle/data/repositories/engagement_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
 import 'package:tint_tangle/data/repositories/settings_repository.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
+import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_daily_cards.dart';
@@ -51,6 +53,12 @@ class MenuHarness {
   late final daily = DailyCubit(dailyRepo, clock: () => now);
   late final look = LookCubit(ledger);
   late final settings = SettingsCubit(FakeSettingsRepository());
+  late final engagement = EngagementCubit(
+    FakeEngagementRepository(),
+    ledger,
+    cleared: () => progress.state.nextLevel - 1,
+    clock: () => now,
+  );
 
   /// Marks levels 1..[count] as cleared with [stars] each.
   void clearLevels(int count, {int stars = 3}) {
@@ -110,6 +118,7 @@ class MenuHarness {
             BlocProvider.value(value: daily),
             BlocProvider.value(value: look),
             BlocProvider.value(value: settings),
+            BlocProvider.value(value: engagement),
           ],
           child: GameFeedbackScope(
             feedback: GameFeedback(

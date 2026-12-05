@@ -1,0 +1,125 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tint_tangle/data/repositories/economy_repository.dart';
+import 'package:tint_tangle/data/repositories/engagement_repository.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
+import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
+import 'package:tint_tangle/features/engagement/engagement_rules.dart';
+import 'package:tint_tangle/features/engagement/engagement_save.dart';
+
+void main() {
+  group('rules', () {
+    test('three different missions a day, the same all day', () {
+      final a = EngagementRules.missionsFor(20261205);
+      expect(a, hasLength(3));
+      expect(a.map((m) => m.kind).toSet(), hasLength(3));
+      expect(EngagementRules.missionsFor(20261205), a);
+    });
+
+    test('a new day rolls missions, a clock moved back does not', () {
+      final s = EngagementRules.rollDay(const EngagementSave(), 20261205);
+      expect(s.missionDay, 20261205);
+      expect(EngagementRules.rollDay(s, 20261201), s);
+    });
+
+    test('streak pays at 3, 5, 10 and every 10 after', () {
+      expect(
+        [for (var i = 1; i <= 30; i++) EngagementRules.streakBonusFor(i)]
+            .asMap()
+            .entries
+            .where((e) => e.value > 0)
+            .map((e) => e.key + 1),
+        [3, 5, 10, 20, 30],
+      );
+    });
+
+    test('free chest every 4 h, not with the clock moved back', () {
+      const h = 3600 * 1000;
+      expect(EngagementRules.chestReady(0, 5), isTrue);
+      expect(EngagementRules.chestReady(10 * h, 13 * h), isFalse);
+      expect(EngagementRules.chestReady(10 * h, 14 * h), isTrue);
+      expect(EngagementRules.chestReady(10 * h, 2 * h), isFalse);
+    });
+
+    test('json round trip', () {
+      const save = EngagementSave(
+        missionDay: 20261205,
+        missions: [
+          Mission(kind: MissionKind.noHelpers, target: 2, progress: 1),
+        ],
+        winStreak: 4,
+        bestStreak: 9,
+        lastChestMs: 7,
+        milestonesClaimed: 2,
+      );
+      expect(EngagementSave.fromJson(save.toJson()), save);
+    });
+  });
+
+  group('cubit', () {
+    late Ledger ledger;
+    late FakeEngagementRepository repo;
+    late DateTime now;
+    var cleared = 0;
+
+    EngagementCubit make() =>
+        EngagementCubit(repo, ledger, cleared: () => cleared, clock: () => now);
+
+    setUp(() async {
+      now = DateTime(2026, 12, 5, 10);
+      cleared = 0;
+      ledger = Ledger(FakeEconomyRepository(0));
+      await ledger.load();
+      repo = FakeEngagementRepository(
+        const EngagementSave(
+          missionDay: 20261205,
+          missions: [
+            Mission(kind: MissionKind.winLevels, target: 2),
+            Mission(kind: MissionKind.threeStars, target: 1),
+            Mission(kind: MissionKind.serveOrders, target: 1),
+          ],
+        ),
+      );
+    });
+
+    test('wins fill missions; a claim pays once', () async {
+      final cubit = make();
+      await cubit.levelWon(stars: 3, restarts: 0, usedHelpers: false);
+      expect(await cubit.claimMission(0), 0, reason: '1 of 2 wins');
+      expect(await cubit.claimMission(1), 40);
+      expect(await cubit.claimMission(1), 0);
+      await cubit.orderServed();
+      expect(await cubit.claimMission(2), 30);
+      expect(ledger.coins, 70);
+    });
+
+    test('a restart breaks the streak; 3 in a row pays', () async {
+      final cubit = make();
+      await cubit.levelWon(stars: 1, restarts: 0, usedHelpers: true);
+      await cubit.levelWon(stars: 1, restarts: 2, usedHelpers: true);
+      expect(cubit.state.save.winStreak, 0);
+      for (var i = 0; i < 2; i++) {
+        await cubit.levelWon(stars: 1, restarts: 0, usedHelpers: true);
+      }
+      expect(
+        await cubit.levelWon(stars: 1, restarts: 0, usedHelpers: true),
+        15,
+      );
+      expect(cubit.state.save.bestStreak, 3);
+    });
+
+    test('free chest once per 4 h; level chest every 10 levels', () async {
+      final cubit = make();
+      expect(await cubit.openChest(), EngagementRules.chestCoins);
+      expect(await cubit.openChest(), 0);
+      now = now.add(EngagementRules.chestEvery);
+      expect(await cubit.openChest(), EngagementRules.chestCoins);
+
+      expect(await cubit.openMilestone(), 0);
+      cleared = 20;
+      expect(await cubit.openMilestone(), EngagementRules.milestoneCoins);
+      expect(await cubit.openMilestone(), EngagementRules.milestoneCoins);
+      expect(await cubit.openMilestone(), 0);
+      expect(ledger.itemCount(HelperItem.hint), 2);
+    });
+  });
+}

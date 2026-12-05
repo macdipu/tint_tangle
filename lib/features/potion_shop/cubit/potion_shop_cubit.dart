@@ -20,6 +20,7 @@ class PotionShopCubit extends Cubit<PotionShopState> {
     this._ledger, {
     required this._highestLevel,
     DateTime Function()? clock,
+    this.onServed,
   }) : _clock = clock ?? DateTime.now,
        super(const PotionShopState());
 
@@ -27,6 +28,9 @@ class PotionShopCubit extends Cubit<PotionShopState> {
   final Ledger _ledger;
   final int Function() _highestLevel;
   final DateTime Function() _clock;
+
+  /// Told after each order is served (daily missions count them).
+  final Future<void> Function()? onServed;
 
   Future<void> _write(PotionShopSave next) async {
     if (!isClosed) {
@@ -89,6 +93,7 @@ class PotionShopCubit extends Cubit<PotionShopState> {
       ),
     );
     await _ledger.earn(order.payout, LedgerReason.potionOrder);
+    await onServed?.call();
     return order.payout;
   }
 

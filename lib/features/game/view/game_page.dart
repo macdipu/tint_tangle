@@ -10,6 +10,7 @@ import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
 import 'package:tint_tangle/features/game/attempt/level_attempt.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_cubit.dart';
@@ -139,6 +140,7 @@ class _LevelViewState extends State<_LevelView> {
     onCoinsIncoming: _coinTarget.hold,
     review: context.read<ReviewPrompter>(),
     shop: context.read<PotionShopCubit>(),
+    engagement: context.read<EngagementCubit>(),
   )..started();
 
   /// The win panel animates coin flights from these (see WinPanel); they
@@ -231,6 +233,14 @@ class _LevelViewState extends State<_LevelView> {
               _reward.value = s.reward;
               _doubled.value = s.doubled;
             },
+          ),
+          BlocListener<GameSessionCubit, GameSessionState>(
+            listenWhen: (a, b) => a.streakBonus == 0 && b.streakBonus > 0,
+            listener: (context, s) => GameToast.show(
+              context,
+              message: 'Win streak! +${s.streakBonus} coins',
+              icon: GameToastIcon.coin,
+            ),
           ),
           BlocListener<GameSessionCubit, GameSessionState>(
             listenWhen: (a, b) => a.potions == 0 && b.potions > 0,

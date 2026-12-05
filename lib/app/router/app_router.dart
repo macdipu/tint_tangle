@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tint_tangle/features/engagement/view/missions_page.dart';
 import 'package:tint_tangle/features/game/view/game_page.dart';
 import 'package:tint_tangle/features/level_select/view/level_select_page.dart';
 import 'package:tint_tangle/features/menu/view/menu_page.dart';
@@ -33,6 +34,11 @@ final appRouter = GoRouter(
         GoRoute(
           path: 'shop',
           pageBuilder: (context, state) => gamePage(state, const StorePage()),
+        ),
+        GoRoute(
+          path: 'missions',
+          pageBuilder: (context, state) =>
+              gamePage(state, const MissionsPage()),
         ),
         GoRoute(
           path: 'potions',

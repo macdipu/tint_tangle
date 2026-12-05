@@ -95,7 +95,8 @@ void main() {
     expect(_counterText<CoinCounter>(tester), '120');
     // 18:30 -> midnight.
     expect(find.text('5h 30m'), findsOneWidget);
-    final card = tester.widget<DailyIconCard>(find.byType(DailyIconCard));
+    // The missions card sits under the daily ones; the gift is first.
+    final card = tester.widget<DailyIconCard>(find.byType(DailyIconCard).first);
     expect(card.onPressed, isNull);
     expect(card.glowing, isFalse);
   });
@@ -112,7 +113,7 @@ void main() {
     await tester.pump(const Duration(seconds: 30));
     await tester.pump();
 
-    final card = find.byType(DailyIconCard);
+    final card = find.byType(DailyIconCard).first;
     expect(
       find.descendant(of: card, matching: find.text('+30')),
       findsOneWidget,

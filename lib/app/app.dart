@@ -6,6 +6,7 @@ import 'package:tint_tangle/app/router/app_router.dart';
 import 'package:tint_tangle/core/config/app_info.dart';
 import 'package:tint_tangle/data/repositories/attempt_repository.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
+import 'package:tint_tangle/data/repositories/engagement_repository.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/data/repositories/potion_shop_repository.dart';
 import 'package:tint_tangle/data/repositories/progress_repository.dart';
@@ -15,6 +16,7 @@ import 'package:tint_tangle/data/repositories/tips_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/economy/ledger.dart';
+import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
 import 'package:tint_tangle/features/reminders/reminder_host.dart';
@@ -63,6 +65,7 @@ class TintTangleApp extends StatelessWidget {
     this.updates = const NoUpdateService(),
     this.review,
     this.potionShop,
+    this.engagement,
     super.key,
   });
 
@@ -98,6 +101,9 @@ class TintTangleApp extends StatelessWidget {
 
   /// Potion Shop save; null keeps it in memory (tests).
   final PotionShopRepository? potionShop;
+
+  /// Missions, streak and chests save; null keeps it in memory (tests).
+  final EngagementRepository? engagement;
 
   @override
   Widget build(BuildContext context) {
@@ -140,11 +146,19 @@ class TintTangleApp extends StatelessWidget {
           BlocProvider(create: (_) => EconomyCubit(ledger)),
           BlocProvider(create: (_) => LookCubit(ledger)),
           BlocProvider(
+            create: (context) => EngagementCubit(
+              engagement ?? FakeEngagementRepository(),
+              ledger,
+              cleared: () => context.read<ProgressCubit>().state.nextLevel - 1,
+            ),
+          ),
+          BlocProvider(
             create: (context) => PotionShopCubit(
               potionShop ?? FakePotionShopRepository(),
               ledger,
               highestLevel: () =>
                   context.read<ProgressCubit>().state.nextLevel - 1,
+              onServed: () => context.read<EngagementCubit>().orderServed(),
             ),
           ),
         ],
