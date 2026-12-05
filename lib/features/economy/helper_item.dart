@@ -11,7 +11,11 @@ enum HelperItem {
   extraBottle('extra_bottle'),
 
   /// Five more undos in the current level.
-  undoPack('undo_pack');
+  undoPack('undo_pack'),
+
+  /// Keeps the Daily Challenge streak alive over one missed day; used up
+  /// by itself when the next challenge is solved.
+  streakFreeze('streak_freeze');
 
   HelperItem(this.id);
 
@@ -25,7 +29,11 @@ enum HelperItem {
     hint => CoinRules.hintPrice,
     extraBottle => CoinRules.extraBottlePrice,
     undoPack => CoinRules.undoPackPrice,
+    streakFreeze => CoinRules.streakFreezePrice,
   };
+
+  /// Most the player may hold, or null for no limit.
+  int? get maxHeld => this == streakFreeze ? 2 : null;
 
   static HelperItem? byId(String id) {
     for (final i in values) {

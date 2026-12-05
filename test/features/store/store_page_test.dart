@@ -295,8 +295,12 @@ void main() {
     await pump(tester, coins: 5000);
     await openHelpers(tester);
     await tester.ensureVisible(find.text('24 hours'));
+    // The card sits at the bottom edge; pull it up into the middle.
+    await tester.drag(find.text('24 hours'), const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('24 hours'));
     await tester.pumpAndSettle();
+    expect(find.widgetWithText(Ribbon, 'Calm Day'), findsOneWidget);
     await tester.tap(find.text('Buy').last);
     await tester.pumpAndSettle();
 

@@ -21,6 +21,12 @@ class HelperShopCard extends StatelessWidget {
       'One more empty bottle.',
     ),
     (HelperItem.undoPack, 'icon_undo', 'Undo pack', 'Five more undos.'),
+    (
+      HelperItem.streakFreeze,
+      'icon_star',
+      'Streak freeze',
+      'Saves your Daily streak if you miss a day.',
+    ),
   ];
 
   @override
@@ -49,6 +55,9 @@ class HelperShopCard extends StatelessWidget {
                   about: about,
                   held: ledger.itemCount(item),
                   canAfford: coins >= item.basePrice,
+                  full:
+                      item.maxHeld != null &&
+                      ledger.itemCount(item) >= item.maxHeld!,
                 ),
               ),
           ],
@@ -66,6 +75,7 @@ class _HelperRow extends StatelessWidget {
     required this.about,
     required this.held,
     required this.canAfford,
+    required this.full,
   });
 
   final HelperItem item;
@@ -74,6 +84,9 @@ class _HelperRow extends StatelessWidget {
   final String about;
   final int held;
   final bool canAfford;
+
+  /// Holding the most allowed: no more can be bought.
+  final bool full;
 
   Future<void> _buy(BuildContext context) async {
     final ledger = context.read<EconomyCubit>().ledger;
@@ -102,13 +115,13 @@ class _HelperRow extends StatelessWidget {
           ),
         ),
         GameButton(
-          label: 'Buy',
+          label: full ? 'Full' : 'Buy',
           variant: GameButtonVariant.gold,
-          price: item.basePrice,
+          price: full ? null : item.basePrice,
           canAfford: canAfford,
           width: 130,
           semanticLabel: 'Buy one $name',
-          onPressed: () => _buy(context),
+          onPressed: full ? null : () => _buy(context),
         ),
       ],
     );

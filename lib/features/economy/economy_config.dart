@@ -16,6 +16,7 @@ class EconomyConfig {
     this.calmDayPrice = 3000,
     this.skipLevelPrice = 500,
     this.skipsPerDay = 2,
+    this.streakFreezePrice = 250,
     this.baseLevelReward = 8,
     this.maxLevelReward = 25,
     this.levelRewardStep = 2,
@@ -49,6 +50,7 @@ class EconomyConfig {
       calmDayPrice: read('calmDayPrice', d.calmDayPrice),
       skipLevelPrice: read('skipLevelPrice', d.skipLevelPrice),
       skipsPerDay: read('skipsPerDay', d.skipsPerDay),
+      streakFreezePrice: read('streakFreezePrice', d.streakFreezePrice),
       baseLevelReward: read('baseLevelReward', d.baseLevelReward),
       maxLevelReward: read('maxLevelReward', d.maxLevelReward),
       levelRewardStep: read('levelRewardStep', d.levelRewardStep),
@@ -112,6 +114,9 @@ class EconomyConfig {
   /// Skip a level (no stars), at most [skipsPerDay] a day.
   final int skipLevelPrice;
   final int skipsPerDay;
+
+  /// Keeps the Daily Challenge streak over one missed day (hold 2 at most).
+  final int streakFreezePrice;
 
   /// First-clear reward for level 1; grows by [levelRewardStep] every ten
   /// levels up to [maxLevelReward].

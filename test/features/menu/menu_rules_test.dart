@@ -20,6 +20,11 @@ void main() {
 
     test('broken after a missed day, and 0 before loading', () {
       expect(MenuStreak.days(_state(20261204, last: 20261202)), 0);
+      expect(
+        MenuStreak.days(_state(20261204, last: 20261202), freezes: 1),
+        3,
+        reason: 'a held freeze keeps it lit',
+      );
       expect(MenuStreak.days(_state(0, last: 20261204)), 0);
       expect(MenuStreak.days(_state(20261204)), 0);
     });

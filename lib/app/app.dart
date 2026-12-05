@@ -138,7 +138,7 @@ class TintTangleApp extends StatelessWidget {
           ),
           BlocProvider(
             create: (_) {
-              final cubit = DailyCubit(daily);
+              final cubit = DailyCubit(daily, ledger: ledger);
               unawaited(cubit.load());
               return cubit;
             },

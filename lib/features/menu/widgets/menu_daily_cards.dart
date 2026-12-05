@@ -8,6 +8,7 @@ import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
 import 'package:tint_tangle/features/daily/widgets/daily_reward_popup.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/widgets/daily_countdown.dart';
 import 'package:tint_tangle/features/menu/widgets/daily_icon_card.dart';
@@ -165,7 +166,12 @@ class _MenuDailyCardsState extends State<MenuDailyCards> {
     );
     final giftReady = daily.rewardAvailable;
     final challengeReady = !daily.challengeDone;
-    final streak = MenuStreak.days(daily);
+    final streak = MenuStreak.days(
+      daily,
+      freezes: context.read<EconomyCubit>().ledger.itemCount(
+        HelperItem.streakFreeze,
+      ),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

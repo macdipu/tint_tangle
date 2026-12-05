@@ -169,7 +169,7 @@ Correctness (P1):
 - [ ] P5 Sources: chests (4 h + milestone), daily missions, win streak, achievement coins, return gift; economy simulation test
 - [x] P6 Calm Day (2026-12-05): 24 h pass for 3000 coins (`no_interstitials_day` entitlement, own 24 h rollback clamp), one pass at a time, no stacking; Store card offers 1 hour or 24 hours
 - [x] P6 Skip level (2026-12-05): pause sheet "Skip level" 500 coins, 2/day, counts as cleared with 0 stars; not L1-5, bosses, cleared levels, Daily or Zen; confirm first
-- [ ] P6 Sinks: streak freeze (undo pack done)
+- [x] P6 Streak freeze (2026-12-05): Store Helpers row, 250 coins, hold 2 at most; covers missed Daily Challenge days one each, used when the next challenge is solved; menu flame stays lit while freezes cover the gap. P6 done
 - [ ] P7 Nudges + analytics: affordable nudge on win, Store badge, ledger events
 
 ## Perf: lag after several levels

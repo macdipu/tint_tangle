@@ -7,6 +7,7 @@
   "calmDayPrice": 3000,
   "skipLevelPrice": 500,
   "skipsPerDay": 2,
+  "streakFreezePrice": 250,
   "baseLevelReward": 8,
   "maxLevelReward": 25,
   "levelRewardStep": 2,

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/menu/widgets/menu_streak.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
@@ -15,8 +16,11 @@ class MenuTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final coins = context.watch<EconomyCubit>().state;
     final stars = context.select<ProgressCubit, int>((c) => c.state.totalStars);
+    final freezes = context.read<EconomyCubit>().ledger.itemCount(
+      HelperItem.streakFreeze,
+    );
     final streak = context.select<DailyCubit, int>(
-      (c) => MenuStreak.days(c.state),
+      (c) => MenuStreak.days(c.state, freezes: freezes),
     );
     return Wrap(
       spacing: 10,

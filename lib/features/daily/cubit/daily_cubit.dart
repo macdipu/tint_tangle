@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 
 class DailyState extends Equatable {
   const DailyState({this.save = const DailySave(), this.todayKey = 0});
@@ -53,11 +54,14 @@ class DailyState extends Equatable {
 /// Missing a day never takes anything away: the calendar just continues and
 /// only the challenge streak resets (RETENTION_HABIT_REVENUE 3).
 class DailyCubit extends Cubit<DailyState> {
-  DailyCubit(this._repo, {DateTime Function()? clock})
+  DailyCubit(this._repo, {DateTime Function()? clock, this.ledger})
     : _clock = clock ?? DateTime.now,
       super(const DailyState());
 
   final DailyRepository _repo;
+
+  /// Holds streak freezes; null (tests) means none.
+  final Ledger? ledger;
   final DateTime Function() _clock;
 
   Future<void> load() async {
@@ -120,9 +124,17 @@ class DailyCubit extends Cubit<DailyState> {
         state.save.lastChallengeKey >= day) {
       return 0;
     }
-    final continues =
-        state.save.lastChallengeKey ==
-        DailyRules.yesterdayKey(DailyRules.dateOf(day));
+    final last = state.save.lastChallengeKey;
+    var continues = last == DailyRules.yesterdayKey(DailyRules.dateOf(day));
+    // Missed days are covered by held streak freezes, one each.
+    final missed = last == 0 ? 0 : DailyRules.daysBetween(last, day) - 1;
+    final freezes = ledger?.itemCount(HelperItem.streakFreeze) ?? 0;
+    if (!continues && missed > 0 && missed <= freezes) {
+      for (var i = 0; i < missed; i++) {
+        await ledger!.useItem(HelperItem.streakFreeze);
+      }
+      continues = true;
+    }
     final next = state.save.copyWith(
       lastChallengeKey: day,
       challengeStreak: continues ? state.save.challengeStreak + 1 : 1,

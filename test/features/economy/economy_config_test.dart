@@ -25,6 +25,7 @@ void main() {
       'calmDayPrice': d.calmDayPrice,
       'skipLevelPrice': d.skipLevelPrice,
       'skipsPerDay': d.skipsPerDay,
+      'streakFreezePrice': d.streakFreezePrice,
       'baseLevelReward': d.baseLevelReward,
       'maxLevelReward': d.maxLevelReward,
       'levelRewardStep': d.levelRewardStep,

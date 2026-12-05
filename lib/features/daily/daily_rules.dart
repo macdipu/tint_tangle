@@ -53,6 +53,13 @@ abstract final class DailyRules {
   static DateTime dateOf(int key) =>
       DateTime(key ~/ 10000, key ~/ 100 % 100, key % 100);
 
+  /// Whole days from [fromKey] to [toKey] (both yyyymmdd); daylight saving
+  /// cannot shift it.
+  static int daysBetween(int fromKey, int toKey) {
+    DateTime utc(int k) => DateTime.utc(k ~/ 10000, k ~/ 100 % 100, k % 100);
+    return utc(toKey).difference(utc(fromKey)).inDays;
+  }
+
   static int yesterdayKey(DateTime d) =>
       dateKey(DateTime(d.year, d.month, d.day - 1));
 

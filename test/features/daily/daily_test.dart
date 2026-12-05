@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/daily_repository.dart';
+import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/features/daily/cubit/daily_cubit.dart';
 import 'package:tint_tangle/features/daily/daily_rules.dart';
+import 'package:tint_tangle/features/economy/ledger.dart';
 
 void main() {
   group('DailyRules', () {
@@ -140,6 +142,38 @@ void main() {
       await cubit.completeChallenge();
       expect(cubit.state.save.challengeStreak, 1);
     });
+    test('held streak freezes cover missed days, one each', () async {
+      final ledger = Ledger(FakeEconomyRepository(0));
+      await ledger.load();
+      await ledger.grantItem(HelperItem.streakFreeze, 2, LedgerReason.other);
+      cubit = DailyCubit(repo, clock: () => now, ledger: ledger);
+      await cubit.completeChallenge();
+      now = DateTime(2026, 12, 7);
+      await cubit.completeChallenge();
+      expect(cubit.state.save.challengeStreak, 2, reason: '2 days covered');
+      expect(ledger.itemCount(HelperItem.streakFreeze), 0);
+      now = DateTime(2026, 12, 9);
+      await cubit.completeChallenge();
+      expect(cubit.state.save.challengeStreak, 1, reason: 'none left');
+    });
+
+    test('a freeze is not used when too few cover the gap', () async {
+      final ledger = Ledger(FakeEconomyRepository(0));
+      await ledger.load();
+      await ledger.grantItem(HelperItem.streakFreeze, 1, LedgerReason.other);
+      cubit = DailyCubit(repo, clock: () => now, ledger: ledger);
+      await cubit.completeChallenge();
+      now = DateTime(2026, 12, 8);
+      await cubit.completeChallenge();
+      expect(cubit.state.save.challengeStreak, 1);
+      expect(ledger.itemCount(HelperItem.streakFreeze), 1);
+    });
+
+    test('days between keys ignores daylight saving', () {
+      expect(DailyRules.daysBetween(20260328, 20260330), 2);
+      expect(DailyRules.daysBetween(20261231, 20270101), 1);
+    });
+
     test('moving the clock back unlocks nothing', () async {
       now = DateTime(2026, 12, 5);
       await cubit.claimReward();

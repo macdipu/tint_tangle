@@ -190,3 +190,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 19:08 · machine: chowdhury · branch: main@1c26150
 - **Summary:** Board haptics (pick, pour, bottle done, refused move, win) behind the Vibration (haptics) setting
 - **Next:** Owner phone check: haptics, Potion Shop, Missions, Zen
+
+### 2026-12-05 19:21 · machine: chowdhury · branch: main@77bc38b
+- **Summary:** P6 sinks done: Calm Day, skip level (2/day), streak freeze
+- **Next:** M12 P5 rest: achievements, return gift, economy simulation test; P7 nudges
