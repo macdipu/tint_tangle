@@ -14,7 +14,20 @@ enum LevelStatus {
   stuck,
 }
 
-enum HelperKind { hint, extraBottle }
+enum HelperKind {
+  hint,
+  extraBottle,
+
+  /// Five more undos once the free ones are used up.
+  undoPack;
+
+  /// The inventory item that pays for this helper.
+  HelperItem get item => switch (this) {
+    hint => HelperItem.hint,
+    extraBottle => HelperItem.extraBottle,
+    undoPack => HelperItem.undoPack,
+  };
+}
 
 enum HelperOutcome {
   /// Applied and paid with coins.
@@ -22,6 +35,9 @@ enum HelperOutcome {
 
   /// Applied for free (the player watched an ad first).
   paidAd,
+
+  /// Applied using one held from the inventory.
+  usedItem,
 
   /// The solver found no move from here; nothing was charged.
   noHint,
@@ -58,6 +74,7 @@ class LevelPlayState extends Equatable {
     this.undosLeft = LevelBloc.maxUndos,
     this.extraBottlesUsed = 0,
     this.hintsUsed = 0,
+    this.undoPacksUsed = 0,
     this.restarts = 0,
     this.invalidTick = 0,
     this.invalidIndex,
@@ -100,6 +117,20 @@ class LevelPlayState extends Equatable {
   final int undosLeft;
   final int extraBottlesUsed;
   final int hintsUsed;
+
+  /// Undo packs added this level (they make the next one dearer).
+  final int undoPacksUsed;
+
+  /// Coins [kind] costs now: dearer with each use this level, cheaper after
+  /// several restarts (see HelperPrice).
+  int helperPrice(HelperKind kind) => kind.item.priceFor(
+    usedThisLevel: switch (kind) {
+      HelperKind.hint => hintsUsed,
+      HelperKind.extraBottle => extraBottlesUsed,
+      HelperKind.undoPack => undoPacksUsed,
+    },
+    restarts: restarts,
+  );
   final int restarts;
 
   /// Increases on every rejected tap so the view can play shake feedback.
@@ -119,6 +150,13 @@ class LevelPlayState extends Equatable {
   int get moves => history.length;
   bool get isWon => status == LevelStatus.won;
   bool get canUndo => history.isNotEmpty && undosLeft > 0 && !isWon;
+
+  /// Out of undos with moves to take back: an undo pack can be bought.
+  bool get canBuyUndos =>
+      history.isNotEmpty &&
+      undosLeft == 0 &&
+      !isWon &&
+      status != LevelStatus.animating;
   bool get canAddBottle =>
       extraBottlesUsed < LevelBloc.maxExtraBottles &&
       status != LevelStatus.animating &&
@@ -134,6 +172,7 @@ class LevelPlayState extends Equatable {
     int? undosLeft,
     int? extraBottlesUsed,
     int? hintsUsed,
+    int? undoPacksUsed,
     int? restarts,
     int? invalidTick,
     int? Function()? invalidIndex,
@@ -154,6 +193,7 @@ class LevelPlayState extends Equatable {
       undosLeft: undosLeft ?? this.undosLeft,
       extraBottlesUsed: extraBottlesUsed ?? this.extraBottlesUsed,
       hintsUsed: hintsUsed ?? this.hintsUsed,
+      undoPacksUsed: undoPacksUsed ?? this.undoPacksUsed,
       restarts: restarts ?? this.restarts,
       invalidTick: invalidTick ?? this.invalidTick,
       invalidIndex: invalidIndex != null ? invalidIndex() : this.invalidIndex,
@@ -177,6 +217,7 @@ class LevelPlayState extends Equatable {
     undosLeft,
     extraBottlesUsed,
     hintsUsed,
+    undoPacksUsed,
     restarts,
     invalidTick,
     invalidIndex,

@@ -51,7 +51,7 @@ One task in progress per machine. Update checkboxes as you go.
 ## M5: Economy and hooks
 **IN PROGRESS (chowdhury, 2026-12-04)**
 - [x] EconomyCubit + CoinRules (level reward, stars, boss; replays pay only new stars), 150 starter coins, hint 60 / extra bottle 120 paid in-level, coin counter in HUD, +coins on win screen
-- [ ] Helper inventory (undo pack 40), hint refund when solver has no move
+- [x] Helper inventory and undo pack (2026-12-05): Store Helpers panel, held helpers used first, undo pack when free undos run out; hint already charges nothing when the solver has no move
 - [x] Daily challenge (seeded by date, 100 coins, streak; unlocks after level 15) and daily calendar (7 stamps 20-150, unlocks after level 5); menu buttons. PARTIAL (audit): works on device but no calendar view, no reward popup, clock exploit, stale at midnight; see M8/M9
 - [x] Corked + glowing bottle when a bottle is complete
 - [ ] Chest (4 h), win streak
@@ -140,7 +140,7 @@ Correctness (P1):
 - [x] Level select: chapters of 20, boss tiles, star totals, auto-scroll (from M4) (DONE 2026-12-04 in M9a G2)
 - [x] Distinct background scenes: forest (pine walls, tree line, vines, fireflies), ocean (light shafts, caustics, kelp, coral, fish, bubbles), sunset cellar (stone arch, low sun, dunes, birds); lab unchanged byte for byte; props kept off the bottle band; verified in store and in game (DONE 2026-12-04). Shop preview + confirm and Calm Hour card style DONE in M9a G2
 - [ ] Pour polish: tilted bottle keeps its volume (TiltedLiquid: levels by bisection on the inside-of-glass polygon, shading stays on the glass, symbols ride along; DONE 2026-12-04, render-checked mid-pour). Splash droplets where the stream lands (off with reduce motion) DONE 2026-12-04. Left: glug pitch (needs listening); build on M12 P1 JarSpec/PourStyle
-- [ ] Undo pack 40 + helper inventory (from M5)
+- [x] Undo pack + helper inventory (from M5), done 2026-12-05
 - [ ] Analytics coverage (funnel, ads, coins); persistence schema version + safe reads
 - [ ] GamePage split into a session cubit (DONE 2026-12-04: GameSessionCubit owns win pay-out, x2 and free-helper ads, interstitial on Next, analytics; 16 cubit tests; verified on device: replay win, Next double tap, short-of-coins toast). Left: strings to ARB + Semantics
 - [x] In-level save: LevelAttempt replayed from the level layout, saved on app hide and on leaving, cleared on win, resume toast with Restart (DONE 2026-12-04, verified after process kill). Left: audio to ogg, asset size

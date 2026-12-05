@@ -51,6 +51,17 @@ final class HintPressed extends LevelEvent {
   List<Object?> get props => [free];
 }
 
+/// Adds [HelperItem.undosPerPack] undos once the free ones are used up. Uses
+/// a held pack, else coins, unless [free] (already paid by an ad).
+final class UndoPackPressed extends LevelEvent {
+  const UndoPackPressed({this.free = false});
+
+  final bool free;
+
+  @override
+  List<Object?> get props => [free];
+}
+
 /// The player closed the "Going in circles?" sheet to keep trying.
 final class CirclingDismissed extends LevelEvent {
   const CirclingDismissed();

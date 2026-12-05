@@ -22,6 +22,9 @@ class EconomyConfig {
     this.bonusAdCoins = 60,
     this.bonusAdsPerDay = 6,
     this.calendarRewards = const [20, 30, 40, 60, 80, 100, 150],
+    this.helperRepeatStepPercent = 50,
+    this.struggleRestarts = 3,
+    this.struggleDiscountPercent = 25,
   });
 
   /// Reads [json]; a missing or mistyped key keeps its default, so an old
@@ -51,6 +54,15 @@ class EconomyConfig {
       ),
       bonusAdCoins: read('bonusAdCoins', d.bonusAdCoins),
       bonusAdsPerDay: read('bonusAdsPerDay', d.bonusAdsPerDay),
+      helperRepeatStepPercent: read(
+        'helperRepeatStepPercent',
+        d.helperRepeatStepPercent,
+      ),
+      struggleRestarts: read('struggleRestarts', d.struggleRestarts),
+      struggleDiscountPercent: read(
+        'struggleDiscountPercent',
+        d.struggleDiscountPercent,
+      ),
       calendarRewards:
           calendar is List &&
               calendar.isNotEmpty &&
@@ -107,4 +119,14 @@ class EconomyConfig {
 
   /// Daily calendar stamps, day 1 to 7.
   final List<int> calendarRewards;
+
+  /// Each further use of the same helper in one level costs this much more
+  /// (percent of the base price), so leaning on helpers gets dear while the
+  /// free ad option stays the same. Resets every level.
+  final int helperRepeatStepPercent;
+
+  /// After this many restarts of a level, helpers there cost
+  /// [struggleDiscountPercent] less: help is cheaper when it is needed most.
+  final int struggleRestarts;
+  final int struggleDiscountPercent;
 }

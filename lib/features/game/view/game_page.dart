@@ -176,13 +176,15 @@ class _LevelViewState extends State<_LevelView> {
     super.dispose();
   }
 
-  /// Feedback for a hint or extra-bottle request decided by the bloc.
+  /// Feedback for a helper request (hint, extra bottle, undo pack) decided
+  /// by the bloc.
   void _onHelper(BuildContext context, HelperResult result) {
     _session.helperUsed(result);
     GameToast.hide(context);
     switch (result.outcome) {
       case HelperOutcome.paidCoins:
       case HelperOutcome.paidAd:
+      case HelperOutcome.usedItem:
         break;
       case HelperOutcome.noHint:
         GameToast.show(
@@ -197,11 +199,11 @@ class _LevelViewState extends State<_LevelView> {
           if (!await _session.watchFreeHelper()) return;
           // The player may have left the level during the ad.
           if (bloc.isClosed) return;
-          bloc.add(
-            result.kind == HelperKind.hint
-                ? const HintPressed(free: true)
-                : const ExtraBottlePressed(free: true),
-          );
+          bloc.add(switch (result.kind) {
+            HelperKind.hint => const HintPressed(free: true),
+            HelperKind.extraBottle => const ExtraBottlePressed(free: true),
+            HelperKind.undoPack => const UndoPackPressed(free: true),
+          });
         }
 
         GameToast.show(

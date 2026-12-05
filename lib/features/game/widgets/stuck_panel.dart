@@ -20,6 +20,7 @@ class StuckPanel extends StatelessWidget {
     this.title = 'Out of moves?',
     this.message = 'No pour left. Pick a way out:',
     this.onClose,
+    this.bottlePrice,
     super.key,
   });
 
@@ -32,6 +33,7 @@ class StuckPanel extends StatelessWidget {
     required this.onAddBottle,
     required this.onRestart,
     required VoidCallback this.onClose,
+    this.bottlePrice,
     super.key,
   }) : title = 'Going in circles?',
        message = 'Same spots again. Try another way:';
@@ -51,9 +53,13 @@ class StuckPanel extends StatelessWidget {
   /// Shows a close X that calls this (the player wants to keep trying).
   final VoidCallback? onClose;
 
+  /// What a bottle costs now in this level; the base price when null.
+  final int? bottlePrice;
+
   @override
   Widget build(BuildContext context) {
-    final affordable = coins >= CoinRules.extraBottlePrice;
+    final price = bottlePrice ?? CoinRules.extraBottlePrice;
+    final affordable = coins >= price;
     final viaAd = !affordable && adReady;
     return GameSheet(
       title: title,
@@ -82,7 +88,7 @@ class StuckPanel extends StatelessWidget {
             label: '+1 Bottle',
             icon: 'icon_add_bottle',
             width: 260,
-            price: viaAd ? null : CoinRules.extraBottlePrice,
+            price: viaAd ? null : price,
             canAfford: affordable,
             adBadge: viaAd,
             onPressed: canAddBottle ? onAddBottle : null,

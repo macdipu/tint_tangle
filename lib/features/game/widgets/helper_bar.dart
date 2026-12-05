@@ -1,14 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
+import 'package:tint_tangle/features/economy/helper_item.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/widgets/helper_button.dart';
 import 'package:tint_tangle/services/ads/ads_service.dart';
 
-/// Helpers under the board: restart, undo (with uses left), extra bottle
-/// and hint (with their coin price, or an ad badge when the player is short
-/// of coins and an ad is ready). The bloc decides what a press costs.
+/// Helpers under the board: restart, undo (with uses left; once they run
+/// out it sells five more), extra bottle and hint. Each shows a count when
+/// some are held, else its coin price, or an ad badge when the player is
+/// short of coins and an ad is ready. The bloc decides what a press costs.
 class HelperBar extends StatelessWidget {
   const HelperBar({super.key});
 
@@ -16,15 +17,27 @@ class HelperBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final bloc = context.read<LevelBloc>();
     final ads = context.read<AdsService>();
+    final economy = context.read<EconomyCubit>();
     final coins = context.select<EconomyCubit, int>((c) => c.state);
     return BlocBuilder<LevelBloc, LevelPlayState>(
       builder: (context, s) => ListenableBuilder(
-        // An ad finishing loading swaps price tags for ad badges.
-        listenable: ads.readiness,
+        // An ad finishing loading swaps price tags for ad badges; the ledger
+        // changes held helper counts.
+        listenable: Listenable.merge([ads.readiness, economy.ledger]),
         builder: (context, _) {
           final adReady = ads.isReady(AdPlacement.freeHelper);
-          final bottleAffordable = coins >= CoinRules.extraBottlePrice;
-          final hintAffordable = coins >= CoinRules.hintPrice;
+          final ledger = economy.ledger;
+          final heldBottles = ledger.itemCount(HelperItem.extraBottle);
+          final heldHints = ledger.itemCount(HelperItem.hint);
+          final heldPacks = ledger.itemCount(HelperItem.undoPack);
+          final bottlePrice = s.helperPrice(HelperKind.extraBottle);
+          final hintPrice = s.helperPrice(HelperKind.hint);
+          final packPrice = s.helperPrice(HelperKind.undoPack);
+          final bottleAffordable = heldBottles > 0 || coins >= bottlePrice;
+          final hintAffordable = heldHints > 0 || coins >= hintPrice;
+          final packAffordable = heldPacks > 0 || coins >= packPrice;
+          // Out of free undos: the button sells five more.
+          final sellUndos = s.canBuyUndos;
           return SafeArea(
             top: false,
             child: Padding(
@@ -40,19 +53,31 @@ class HelperBar extends StatelessWidget {
                     size: 52,
                     onPressed: () => bloc.add(const RestartPressed()),
                   ),
-                  HelperButton(
-                    icon: 'icon_undo',
-                    label: 'Undo',
-                    count: s.undosLeft,
-                    onPressed: s.canUndo
-                        ? () => bloc.add(const UndoPressed())
-                        : null,
-                  ),
+                  if (sellUndos)
+                    HelperButton(
+                      icon: 'icon_undo',
+                      label: 'Five more undos',
+                      count: heldPacks > 0 ? heldPacks : null,
+                      price: heldPacks > 0 ? null : packPrice,
+                      canAfford: packAffordable,
+                      showAd: !packAffordable && adReady,
+                      onPressed: () => bloc.add(const UndoPackPressed()),
+                    )
+                  else
+                    HelperButton(
+                      icon: 'icon_undo',
+                      label: 'Undo',
+                      count: s.undosLeft,
+                      onPressed: s.canUndo
+                          ? () => bloc.add(const UndoPressed())
+                          : null,
+                    ),
                   HelperButton(
                     icon: 'icon_add_bottle',
                     label: 'Extra bottle',
                     base: 'round_green',
-                    price: CoinRules.extraBottlePrice,
+                    count: heldBottles > 0 ? heldBottles : null,
+                    price: heldBottles > 0 ? null : bottlePrice,
                     canAfford: bottleAffordable,
                     showAd: !bottleAffordable && adReady,
                     onPressed: s.canAddBottle
@@ -63,7 +88,8 @@ class HelperBar extends StatelessWidget {
                     icon: 'icon_hint',
                     label: 'Hint',
                     base: 'round_gold',
-                    price: CoinRules.hintPrice,
+                    count: heldHints > 0 ? heldHints : null,
+                    price: heldHints > 0 ? null : hintPrice,
                     canAfford: hintAffordable,
                     showAd: !hintAffordable && adReady,
                     onPressed:

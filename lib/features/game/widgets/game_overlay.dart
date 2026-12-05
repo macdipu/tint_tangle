@@ -97,6 +97,7 @@ class GameOverlay extends StatelessWidget {
                           onAddBottle: addBottle,
                           onRestart: restart,
                           onClose: () => bloc.add(const CirclingDismissed()),
+                          bottlePrice: s.helperPrice(HelperKind.extraBottle),
                         )
                       : StuckPanel(
                           canUndo: s.canUndo,
@@ -106,6 +107,7 @@ class GameOverlay extends StatelessWidget {
                           onUndo: undo,
                           onAddBottle: addBottle,
                           onRestart: restart,
+                          bottlePrice: s.helperPrice(HelperKind.extraBottle),
                         );
                 },
               ),

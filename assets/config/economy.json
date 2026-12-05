@@ -12,5 +12,8 @@
   "dailyChallengeReward": 100,
   "bonusAdCoins": 60,
   "bonusAdsPerDay": 6,
-  "calendarRewards": [20, 30, 40, 60, 80, 100, 150]
+  "calendarRewards": [20, 30, 40, 60, 80, 100, 150],
+  "helperRepeatStepPercent": 50,
+  "struggleRestarts": 3,
+  "struggleDiscountPercent": 25
 }

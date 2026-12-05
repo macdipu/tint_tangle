@@ -184,6 +184,8 @@ Rules:
 - Cheapest cosmetic reachable on **day 2**, so players learn that saving is worth it.
 - A "dream item" (galaxy liquid, crystal bottle) takes **2-3 weeks** free, **1-2 weeks** with ads: long-term goal.
 - Helper prices stay so a free player can use about **1 extra bottle per 6-8 levels** (tuned 2026-12-05 so optional rewarded ads matter more; every level stays solvable without help); hard levels stay tough, help stays valuable (LEVEL_PLAN two-path rule).
+- **Helper pricing in a level** (2026-12-05): each further use of the same helper in one level costs +50% of its base price (resets next level); after 3 restarts of a level helpers cost 25% less. The price on the button is always what is charged; the ad option stays free. Prices never depend on hidden player data (spend history, ad habits).
+- **Helper inventory:** helpers bought in the Store or given by gifts and chests are held and used before coins.
 - Inflation control: level coin rewards cap at 25; new sinks (skins, upgrades) arrive with each update.
 - All values in remote config for tuning.
 

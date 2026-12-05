@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tint_tangle/data/repositories/tips_repository.dart';
-import 'package:tint_tangle/features/economy/coin_rules.dart';
 import 'package:tint_tangle/features/economy/cubit/economy_cubit.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
@@ -65,7 +64,7 @@ class _GameTipsState extends State<GameTips> {
       _show(context, GameTips.bottleTip, GameTips.bottleMessage);
     } else if (_hintMoment(a, b)) {
       final affordable =
-          context.read<EconomyCubit>().state >= CoinRules.hintPrice;
+          context.read<EconomyCubit>().state >= b.helperPrice(HelperKind.hint);
       if (b.hintsUsed > a.hintsUsed || affordable) {
         _show(context, GameTips.hintTip, GameTips.hintMessage);
       }

@@ -12,6 +12,7 @@ import 'package:tint_tangle/features/store/store_strings.dart';
 import 'package:tint_tangle/features/store/widgets/bonus_coins_button.dart';
 import 'package:tint_tangle/features/store/widgets/buy_confirm_popup.dart';
 import 'package:tint_tangle/features/store/widgets/calm_hour_card.dart';
+import 'package:tint_tangle/features/store/widgets/helper_shop_card.dart';
 import 'package:tint_tangle/features/store/widgets/look_preview.dart';
 import 'package:tint_tangle/features/store/widgets/store_item_card.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
@@ -104,6 +105,8 @@ class _StoreView extends StatelessWidget {
   }
 
   List<Widget> _helpers(StoreCubit store, int coins) => [
+    HelperShopCard(coins: coins),
+    const SizedBox(height: 12),
     for (final item in store.items)
       if (item.grants?.entitlement == EconomySave.noInterstitials)
         CalmHourCard(coins: coins),

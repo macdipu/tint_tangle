@@ -38,6 +38,7 @@ class EconomySave extends Equatable {
     this.equipped = const {},
     this.entitlements = const {},
     this.stats = const {},
+    this.items = const {},
   });
 
   /// A new player's save.
@@ -63,6 +64,12 @@ class EconomySave extends Equatable {
           in ((json['ledgerStats'] as Map?) ?? const <String, Object?>{})
               .entries)
         e.key as String: LedgerStat.fromJson(e.value),
+    },
+    items: {
+      for (final e
+          in ((json['items'] as Map?) ?? const <String, Object?>{}).entries)
+        if (e.value is int && (e.value as int) > 0)
+          e.key as String: e.value as int,
     },
   );
 
@@ -102,18 +109,24 @@ class EconomySave extends Equatable {
   final Map<String, int> entitlements;
   final Map<String, LedgerStat> stats;
 
+  /// Helper inventory: HelperItem id to how many the player holds. Added
+  /// without a version bump: older saves simply have none.
+  final Map<String, int> items;
+
   EconomySave copyWith({
     int? coins,
     Set<String>? owned,
     Map<String, String>? equipped,
     Map<String, int>? entitlements,
     Map<String, LedgerStat>? stats,
+    Map<String, int>? items,
   }) => EconomySave(
     coins: coins ?? this.coins,
     owned: owned ?? this.owned,
     equipped: equipped ?? this.equipped,
     entitlements: entitlements ?? this.entitlements,
     stats: stats ?? this.stats,
+    items: items ?? this.items,
   );
 
   Map<String, Object?> toJson() => {
@@ -124,8 +137,16 @@ class EconomySave extends Equatable {
       for (final e in entitlements.entries) {'id': e.key, 'expiresAt': e.value},
     ],
     'ledgerStats': {for (final e in stats.entries) e.key: e.value.toJson()},
+    'items': items,
   };
 
   @override
-  List<Object?> get props => [coins, owned, equipped, entitlements, stats];
+  List<Object?> get props => [
+    coins,
+    owned,
+    equipped,
+    entitlements,
+    stats,
+    items,
+  ];
 }

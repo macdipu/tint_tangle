@@ -31,6 +31,9 @@ void main() {
       'bonusAdCoins': d.bonusAdCoins,
       'bonusAdsPerDay': d.bonusAdsPerDay,
       'calendarRewards': d.calendarRewards,
+      'helperRepeatStepPercent': d.helperRepeatStepPercent,
+      'struggleRestarts': d.struggleRestarts,
+      'struggleDiscountPercent': d.struggleDiscountPercent,
     });
   });
 

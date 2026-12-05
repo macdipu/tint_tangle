@@ -4,7 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
-import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/features/economy/helper_item.dart';
 import 'package:tint_tangle/features/economy/helper_wallet.dart';
 import 'package:tint_tangle/features/economy/ledger_reason.dart';
 import 'package:tint_tangle/features/game/bloc/loop_detector.dart';
@@ -39,6 +39,7 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     on<RestartPressed>(_onRestart);
     on<ExtraBottlePressed>(_onExtraBottle);
     on<HintPressed>(_onHint);
+    on<UndoPackPressed>(_onUndoPack);
     on<CirclingDismissed>(_onCirclingDismissed);
   }
 
@@ -184,9 +185,51 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
         restarts: state.restarts + 1,
         extraBottlesUsed: state.extraBottlesUsed,
         hintsUsed: state.hintsUsed,
+        undoPacksUsed: state.undoPacksUsed,
       ),
     );
   }
+
+  /// Pays for one [kind]: an ad already watched ([free]), else a held item,
+  /// else coins at the price shown ([LevelPlayState.helperPrice]). Null when
+  /// none of those is possible.
+  Future<_Paid?> _pay(HelperKind kind, {required bool free}) async {
+    if (free) return (outcome: HelperOutcome.paidAd, coins: 0);
+    if (await wallet.tryUseItem(kind.item)) {
+      return (outcome: HelperOutcome.usedItem, coins: 0);
+    }
+    final price = state.helperPrice(kind);
+    if (await wallet.trySpend(price, reason: _reasons[kind]!)) {
+      return (outcome: HelperOutcome.paidCoins, coins: price);
+    }
+    return null;
+  }
+
+  /// Gives back what [_pay] took when the helper could not be applied.
+  Future<void> _unpay(HelperKind kind, _Paid paid) async {
+    switch (paid.outcome) {
+      case HelperOutcome.usedItem:
+        await wallet.returnItem(kind.item);
+      case HelperOutcome.paidCoins:
+        await wallet.refund(paid.coins);
+      case HelperOutcome.paidAd:
+      case HelperOutcome.noHint:
+      case HelperOutcome.shortOfCoins:
+        break;
+    }
+  }
+
+  static const Map<HelperKind, String> _reasons = {
+    HelperKind.hint: LedgerReason.hint,
+    HelperKind.extraBottle: LedgerReason.extraBottle,
+    HelperKind.undoPack: LedgerReason.undoPack,
+  };
+
+  void _shortOfCoins(HelperKind kind, Emitter<LevelPlayState> emit) => emit(
+    state.copyWith(
+      helperResult: () => _result(kind, HelperOutcome.shortOfCoins),
+    ),
+  );
 
   Future<void> _onExtraBottle(
     ExtraBottlePressed event,
@@ -196,21 +239,10 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     _helperBusy = true;
     try {
       const kind = HelperKind.extraBottle;
-      final price = CoinRules.extraBottlePrice;
-      if (!event.free &&
-          !await wallet.trySpend(price, reason: LedgerReason.extraBottle)) {
-        emit(
-          state.copyWith(
-            helperResult: () => _result(kind, HelperOutcome.shortOfCoins),
-          ),
-        );
-        return;
-      }
-      // A pour may have started while paying: give the coins back.
-      if (!state.canAddBottle) {
-        if (!event.free) await wallet.refund(price);
-        return;
-      }
+      final paid = await _pay(kind, free: event.free);
+      if (paid == null) return _shortOfCoins(kind, emit);
+      // A pour may have started while paying: give it back.
+      if (!state.canAddBottle) return await _unpay(kind, paid);
       final board = state.board.withExtraBottle();
       // A new bottle opens new positions: the old loop no longer applies.
       _loops.reset(board.canonicalKey);
@@ -222,10 +254,30 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
           hint: () => null,
           status: LevelStatus.idle,
           circling: false,
-          helperResult: () => _result(
-            kind,
-            event.free ? HelperOutcome.paidAd : HelperOutcome.paidCoins,
-          ),
+          helperResult: () => _result(kind, paid.outcome),
+        ),
+      );
+    } finally {
+      _helperBusy = false;
+    }
+  }
+
+  Future<void> _onUndoPack(
+    UndoPackPressed event,
+    Emitter<LevelPlayState> emit,
+  ) async {
+    if (!state.canBuyUndos || _helperBusy) return;
+    _helperBusy = true;
+    try {
+      const kind = HelperKind.undoPack;
+      final paid = await _pay(kind, free: event.free);
+      if (paid == null) return _shortOfCoins(kind, emit);
+      if (!state.canBuyUndos) return await _unpay(kind, paid);
+      emit(
+        state.copyWith(
+          undosLeft: state.undosLeft + HelperItem.undosPerPack,
+          undoPacksUsed: state.undoPacksUsed + 1,
+          helperResult: () => _result(kind, paid.outcome),
         ),
       );
     } finally {
@@ -255,21 +307,10 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
         );
         return;
       }
-      if (!event.free &&
-          !await wallet.trySpend(
-            CoinRules.hintPrice,
-            reason: LedgerReason.hint,
-          )) {
-        emit(
-          state.copyWith(
-            helperResult: () => _result(kind, HelperOutcome.shortOfCoins),
-          ),
-        );
-        return;
-      }
+      final paid = await _pay(kind, free: event.free);
+      if (paid == null) return _shortOfCoins(kind, emit);
       if (state.board != board || state.isWon) {
-        if (!event.free) await wallet.refund(CoinRules.hintPrice);
-        return;
+        return await _unpay(kind, paid);
       }
       emit(
         state.copyWith(
@@ -277,10 +318,7 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
           hintsUsed: state.hintsUsed + 1,
           selected: () => null,
           circling: false,
-          helperResult: () => _result(
-            kind,
-            event.free ? HelperOutcome.paidAd : HelperOutcome.paidCoins,
-          ),
+          helperResult: () => _result(kind, paid.outcome),
         ),
       );
     } finally {
@@ -306,3 +344,6 @@ class LevelBloc extends Bloc<LevelEvent, LevelPlayState> {
     return next.copyWith(status: LevelStatus.idle);
   }
 }
+
+/// How a helper was paid, and the coins taken (to refund exactly that).
+typedef _Paid = ({HelperOutcome outcome, int coins});

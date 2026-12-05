@@ -25,6 +25,13 @@ class EconomyCubit extends Cubit<int> implements HelperWallet {
   @override
   Future<void> refund(int amount) => ledger.earn(amount, LedgerReason.refund);
 
+  @override
+  Future<bool> tryUseItem(HelperItem item) => ledger.useItem(item);
+
+  @override
+  Future<void> returnItem(HelperItem item) =>
+      ledger.grantItem(item, 1, LedgerReason.refund);
+
   /// Spends [price] if the balance allows. Returns whether it did.
   @override
   Future<bool> trySpend(int price, {required String reason}) =>

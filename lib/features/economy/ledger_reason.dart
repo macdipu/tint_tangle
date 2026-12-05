@@ -13,5 +13,14 @@ abstract final class LedgerReason {
   static const buyItem = 'buy_item';
   static const buyBundle = 'buy_bundle';
   static const calmHour = 'calm_hour';
+  static const undoPack = 'undo_pack';
+  static const buyHelper = 'buy_helper';
+  static const potionOrder = 'potion_order';
+  static const familiarGift = 'familiar_gift';
+  static const familiarTreat = 'familiar_treat';
+  static const mission = 'mission';
+  static const chest = 'chest';
+  static const winStreak = 'win_streak';
+  static const zen = 'zen';
   static const other = 'other';
 }

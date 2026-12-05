@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tint_engine/tint_engine.dart';
 import 'package:tint_tangle/data/repositories/level_repository.dart';
 import 'package:tint_tangle/features/economy/coin_rules.dart';
+import 'package:tint_tangle/features/economy/helper_item.dart';
 import 'package:tint_tangle/features/economy/helper_wallet.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 
@@ -463,6 +464,103 @@ void main() {
         expect(bloc.state.extraBottlesUsed, 1);
         expect(bloc.state.hintsUsed, 1);
         expect(bloc.state.canAddBottle, isFalse);
+        await bloc.close();
+      });
+
+      test('a held helper is used before any coins', () async {
+        final wallet = FakeWallet(500, items: {HelperItem.extraBottle: 1});
+        final bloc = make(puzzle(), wallet: wallet)
+          ..add(const ExtraBottlePressed());
+        await Future<void>.delayed(Duration.zero);
+        expect(wallet.coins, 500);
+        expect(wallet.items[HelperItem.extraBottle], 0);
+        expect(bloc.state.helperResult?.outcome, HelperOutcome.usedItem);
+        await bloc.close();
+      });
+
+      test('each hint in a level costs more than the last', () async {
+        final wallet = FakeWallet(1000);
+        final bloc = make(puzzle(), wallet: wallet);
+        final first = bloc.state.helperPrice(HelperKind.hint);
+        bloc.add(const HintPressed());
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        // Taking the hinted pour clears it, so another hint can be asked.
+        final hint = bloc.state.hint!;
+        bloc
+          ..add(BottleTapped(hint.from))
+          ..add(BottleTapped(hint.to))
+          ..add(const PourAnimationFinished());
+        await Future<void>.delayed(Duration.zero);
+        final second = bloc.state.helperPrice(HelperKind.hint);
+        expect(first, CoinRules.hintPrice);
+        expect(second, greaterThan(first));
+        bloc.add(const HintPressed());
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        expect(wallet.coins, 1000 - first - second);
+        await bloc.close();
+      });
+
+      test('a second bottle in the same level is not sold', () async {
+        final wallet = FakeWallet(1000);
+        final bloc = make(puzzle(), wallet: wallet)
+          ..add(const ExtraBottlePressed());
+        await Future<void>.delayed(Duration.zero);
+        // The level allows one bottle: a second press pays nothing.
+        bloc.add(const ExtraBottlePressed());
+        await Future<void>.delayed(Duration.zero);
+        expect(wallet.coins, 1000 - CoinRules.extraBottlePrice);
+        await bloc.close();
+      });
+    });
+
+    group('undo pack', () {
+      Future<LevelBloc> outOfUndos(HelperWallet wallet) async {
+        final bloc = make(pingPong(), wallet: wallet);
+        // Pour back and forth, undoing each time, until no undos are left.
+        for (var i = 0; i < LevelBloc.maxUndos; i++) {
+          bloc
+            ..add(const BottleTapped(0))
+            ..add(const BottleTapped(2))
+            ..add(const PourAnimationFinished())
+            ..add(const UndoPressed());
+        }
+        bloc
+          ..add(const BottleTapped(0))
+          ..add(const BottleTapped(2))
+          ..add(const PourAnimationFinished());
+        await Future<void>.delayed(Duration.zero);
+        return bloc;
+      }
+
+      test('is only for sale once free undos run out', () async {
+        final bloc = make(pingPong());
+        expect(bloc.state.canBuyUndos, isFalse);
+        await bloc.close();
+        final spent = await outOfUndos(const FreeWallet());
+        expect(spent.state.undosLeft, 0);
+        expect(spent.state.canBuyUndos, isTrue);
+        await spent.close();
+      });
+
+      test('adds five undos for coins', () async {
+        final wallet = FakeWallet(500);
+        final bloc = await outOfUndos(wallet);
+        bloc.add(const UndoPackPressed());
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.undosLeft, HelperItem.undosPerPack);
+        expect(bloc.state.undoPacksUsed, 1);
+        expect(wallet.coins, 500 - CoinRules.undoPackPrice);
+        expect(bloc.state.canUndo, isTrue);
+        await bloc.close();
+      });
+
+      test('a free pack after an ad costs nothing', () async {
+        final wallet = FakeWallet(0);
+        final bloc = await outOfUndos(wallet);
+        bloc.add(const UndoPackPressed(free: true));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.undosLeft, HelperItem.undosPerPack);
+        expect(bloc.state.helperResult?.outcome, HelperOutcome.paidAd);
         await bloc.close();
       });
     });

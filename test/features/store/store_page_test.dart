@@ -278,12 +278,27 @@ void main() {
 
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Buy'));
+    // The confirm popup sits on top of the helper rows' own Buy buttons.
+    await tester.tap(find.text('Buy').last);
     await tester.pumpAndSettle();
 
     expect(policy.calmActive, isTrue);
     expect(economy.state, 1000 - CoinRules.calmHourPrice);
     expect(find.text('Calm Hour on'), findsOneWidget);
+    await settle(tester);
+  });
+
+  testWidgets('Helpers sells a hint into the inventory', (tester) async {
+    await pump(tester);
+    await openHelpers(tester);
+    expect(find.text('Hint  x0'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Buy one Hint'));
+    await tester.pumpAndSettle();
+
+    expect(economy.ledger.itemCount(HelperItem.hint), 1);
+    expect(economy.state, 1000 - HelperItem.hint.basePrice);
+    expect(find.text('Hint  x1'), findsOneWidget);
     await settle(tester);
   });
 

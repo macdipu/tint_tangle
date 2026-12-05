@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:tint_tangle/data/repositories/economy_repository.dart';
 import 'package:tint_tangle/features/economy/economy_save.dart';
+import 'package:tint_tangle/features/economy/helper_item.dart';
 import 'package:tint_tangle/features/economy/ledger_reason.dart';
 
+export 'helper_item.dart';
 export 'ledger_reason.dart';
 
 /// The one place every coin, item and entitlement change goes through.
@@ -123,6 +125,53 @@ class Ledger extends ChangeNotifier {
 
   /// Unequips every slot, so each falls back to its free default.
   Future<void> resetLook() => _commit(_save.copyWith(equipped: const {}));
+
+  /// How many of [item] the player holds.
+  int itemCount(HelperItem item) => _save.items[item.id] ?? 0;
+
+  /// Adds [count] of [item] to the inventory (a gift or chest), logged under
+  /// [reason] with no coins.
+  Future<void> grantItem(HelperItem item, int count, String reason) async {
+    if (count <= 0) return;
+    await _commit(
+      _save.copyWith(
+        items: {..._save.items, item.id: itemCount(item) + count},
+        stats: _stat(reason, 0),
+      ),
+    );
+  }
+
+  /// Uses one [item] from the inventory. Returns whether there was one.
+  Future<bool> useItem(HelperItem item) async {
+    final have = itemCount(item);
+    if (have <= 0) return false;
+    final items = {..._save.items};
+    if (have == 1) {
+      items.remove(item.id);
+    } else {
+      items[item.id] = have - 1;
+    }
+    await _commit(_save.copyWith(items: items));
+    return true;
+  }
+
+  /// Buys [count] of [item] for [price] coins into the inventory, in one
+  /// write.
+  Future<bool> buyHelper(
+    HelperItem item, {
+    required int price,
+    int count = 1,
+  }) async {
+    if (count <= 0 || price < 0 || price > coins) return false;
+    await _commit(
+      _save.copyWith(
+        coins: coins - price,
+        items: {..._save.items, item.id: itemCount(item) + count},
+        stats: _stat(LedgerReason.buyHelper, price),
+      ),
+    );
+    return true;
+  }
 
   int? entitlementUntil(String entitlement) => _save.entitlements[entitlement];
 

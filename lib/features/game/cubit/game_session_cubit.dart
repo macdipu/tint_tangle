@@ -88,11 +88,16 @@ class GameSessionCubit extends Cubit<GameSessionState> {
 
   /// Logs a paid helper. Other outcomes need only feedback on screen.
   void helperUsed(HelperResult result) {
-    final ad = result.outcome == HelperOutcome.paidAd;
-    if (!ad && result.outcome != HelperOutcome.paidCoins) return;
+    final source = switch (result.outcome) {
+      HelperOutcome.paidAd => 'ad',
+      HelperOutcome.paidCoins => 'coins',
+      HelperOutcome.usedItem => 'inventory',
+      HelperOutcome.noHint || HelperOutcome.shortOfCoins => null,
+    };
+    if (source == null) return;
     _log(AnalyticsEvents.helperUsed, {
-      'helper': result.kind == HelperKind.hint ? 'hint' : 'extra_bottle',
-      'source': ad ? 'ad' : 'coins',
+      'helper': result.kind.item.id,
+      'source': source,
     });
   }
 
