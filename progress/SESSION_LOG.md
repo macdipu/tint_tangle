@@ -226,3 +226,7 @@ Append-only. Newest at the bottom. Written by `bash scripts/session.sh end "summ
 ### 2026-12-05 20:24 · machine: chowdhury · branch: main@2466218
 - **Summary:** Small bottles from L151 (engine, pack via level_gen --small, cork plug, tip)
 - **Next:** Forced-guess check for hidden layers; profile/stats
+
+### 2026-12-05 20:40 · machine: chowdhury · branch: main@7eee35c
+- **Summary:** Forced-guess check for hidden layers (ForcedGuessCheck, pack covers via level_gen --covers)
+- **Next:** M11: bottle skins / profile and stats; or M10 analytics coverage

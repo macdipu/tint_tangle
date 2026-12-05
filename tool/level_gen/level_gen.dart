@@ -17,7 +17,12 @@
 //    `--locks` adds locks to the existing pack without rebuilding it.
 //    From level 151 normal-slot levels shrink one empty bottle to 3 layers
 //    (SmallBottles), the same way; `--small` adds them to the pack.
-// 6. When no seed passes (common from 10 colours), OpeningRepair swaps
+// 6. From level 41, hidden layers must never force a guess
+//    (ForcedGuessCheck, LEVEL_PLAN 5.0.1): when the default covering would,
+//    the entry stores another `"cover": [attempt, count]`, with fewer
+//    layers only when no full covering is fair. `--covers` recomputes them
+//    for the existing pack.
+// 7. When no seed passes (common from 10 colours), OpeningRepair swaps
 //    layers in a generated layout until its opening is safe.
 //
 // Levels are independent, so they are built in parallel isolates; the
@@ -100,11 +105,36 @@ Candidate? smallLevel(int n, LevelState state) {
   return null;
 }
 
+/// Covering spreads tried per layer count before covering fewer layers.
+const coverAttempts = 8;
+
+/// `[attempt, count]` for `HiddenLayers.apply` on [n], so its covered
+/// layers never force a guess (ForcedGuessCheck, LEVEL_PLAN 5.0.1). Null
+/// when the default covering is fair or [n] covers nothing. Tries other
+/// spreads of the full count first and covers fewer layers only when none
+/// is fair; `[0, 0]` covers nothing.
+List<int>? coverFor(int n, LevelState state) {
+  final full = HiddenLayers.countFor(n, state);
+  if (full == 0) return null;
+  const check = ForcedGuessCheck();
+  for (var count = full; count > 0; count = count * 3 ~/ 4) {
+    for (var at = 0; at < coverAttempts; at++) {
+      final covered = HiddenLayers.apply(state, n, attempt: at, count: count);
+      if (check.isFair(covered, seed: n)) {
+        return at == 0 && count == full ? null : [at, count];
+      }
+    }
+  }
+  stderr.writeln('level $n: no fair covering, nothing covered');
+  return const [0, 0];
+}
+
 Future<void> main(List<String> args) async {
   // `--locks` and `--small` add a mechanic to the bundled pack without
   // rebuilding layouts.
   final pass = args.isEmpty ? null : _passes[args.first];
   if (pass != null) return await _augment(pass);
+  if (args.isNotEmpty && args.first == '--covers') return await _covers();
   final count = args.isNotEmpty ? int.parse(args.first) : levelCount;
   final workers = Platform.numberOfProcessors.clamp(1, 8);
   final watch = Stopwatch()..start();
@@ -193,6 +223,46 @@ Future<void> _augment(Pass pass) async {
   );
   stdout.writeln(
     '${pass.name} ${changed.length} of ${todo.length} levels, '
+    '${watch.elapsed.inSeconds}s',
+  );
+}
+
+/// Recomputes every level's `cover` in the bundled pack, keeping layouts.
+Future<void> _covers() async {
+  final watch = Stopwatch()..start();
+  final file = File(_packPath);
+  final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  final entries = [
+    for (final e in json['levels'] as List<dynamic>) e as Map<String, dynamic>,
+  ];
+  final workers = Platform.numberOfProcessors.clamp(1, 8);
+  final parts = await Future.wait([
+    for (var w = 0; w < workers; w++)
+      Isolate.run(() {
+        final out = <int, List<int>?>{};
+        for (var i = w; i < entries.length; i += workers) {
+          final n = entries[i]['n'] as int;
+          out[n] = coverFor(n, _parse(entries[i]));
+        }
+        return out;
+      }),
+  ]);
+  final covers = {for (final p in parts) ...p};
+  for (final e in entries) {
+    final cover = covers[e['n'] as int];
+    if (cover == null) {
+      e.remove('cover');
+    } else {
+      e['cover'] = cover;
+    }
+  }
+  file.writeAsStringSync(
+    const JsonEncoder().convert({'version': 1, 'levels': entries}),
+  );
+  final changed = covers.values.whereType<List<int>>();
+  stdout.writeln(
+    'Covers: ${changed.length} levels changed, '
+    '${changed.where((c) => c[1] == 0).length} uncovered, '
     '${watch.elapsed.inSeconds}s',
   );
 }
@@ -288,4 +358,7 @@ Map<String, Object> _entry(int n, LevelState state, LevelAnalysis a) => {
       for (var i = 0; i < state.bottleCount; i++)
         if (state.bottles[i].capacity < defaultBottleCapacity) i,
     ],
+  // [attempt, count] for HiddenLayers.apply when the default would force
+  // a guess.
+  'cover': ?coverFor(n, state),
 };

@@ -41,12 +41,20 @@ abstract final class HiddenLayers {
 
   /// [state] with [level]'s layers covered. Layers are spread one at a time
   /// over random bottles, never the top layer and at most [maxPerBottle]
-  /// per bottle.
-  static LevelState apply(LevelState state, int level) {
-    var left = countFor(level, state);
+  /// per bottle. [attempt] picks another spread of the same count: the level
+  /// tool stores one when the first spread would force a guess
+  /// (ForcedGuessCheck); 0 keeps the original spread. [count] replaces
+  /// [countFor] for boards where no spread of the full count is fair.
+  static LevelState apply(
+    LevelState state,
+    int level, {
+    int attempt = 0,
+    int? count,
+  }) {
+    var left = count ?? countFor(level, state);
     if (left == 0) return state;
     final counts = List<int>.filled(state.bottleCount, 0);
-    final rng = SeededRng(level * 7919 + 17);
+    final rng = SeededRng(level * 7919 + 17 + attempt * 104729);
     while (left > 0) {
       final open = [
         for (var i = 0; i < state.bottleCount; i++)

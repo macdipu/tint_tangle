@@ -125,6 +125,24 @@ void main() {
       },
     );
 
+    test('covered layers never force a guess', () async {
+      // Levels whose default covering forced a guess before the level tool
+      // stored another one; checking all 260 takes minutes.
+      for (final n in [41, 55, 119, 200, 300]) {
+        final board = (await repo.load(n)).board;
+        expect(
+          board.bottles.any((b) => b.hidden > 0),
+          isTrue,
+          reason: 'level $n covers nothing',
+        );
+        expect(
+          const ForcedGuessCheck().isFair(board, seed: n),
+          isTrue,
+          reason: 'level $n',
+        );
+      }
+    });
+
     test('is deterministic for a given level', () async {
       final a = await repo.load(42);
       final b = await PackLevelRepository(bundle: _FileBundle()).load(42);

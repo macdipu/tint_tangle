@@ -153,7 +153,7 @@ Correctness (P1):
 - [x] Hidden layers from L41 (2026-12-05): `Bottle.hidden` + `HiddenLayers.apply` (engine), dark "?" layers, one-time tip on the first covered board, golden `bottle_covered`. See the "As built" note under the LEVEL_PLAN intro table
 - [x] Locked bottles from L101 (2026-12-05): `Bottle.lock` + derived `LevelState.isLocked`, PourRules refuse locked bottles, `level_gen.dart --locks` added 80 locks to the pack, padlock in the key color (`LockRenderer`), one-time tip, golden `bottle_locked`
 - [x] Small bottles from L151 (2026-12-05): capacity 3 empty bottle, `SmallBottles` + `Bottle.isComplete` (engine), `level_gen.dart --small` added 34 to the pack (`"small": [i]`), cork plug (`PlugRenderer`), one-time tip, golden `bottle_small`
-- [ ] Forced-guess check for hidden layers (LEVEL_PLAN 5.0.1)
+- [x] Forced-guess check for hidden layers (2026-12-05): `ForcedGuessCheck` (engine) looks for a line to every reveal that is safe in up to 6 other colorings; level tool stores `"cover": [attempt, count]` for 143 of 260 covered levels (69 other spread, 74 fewer layers; 81% of covered layers kept); pack test on 5 levels. Levels past 300 unchecked
 - [x] Zen Mode; after-L300 "more soon" screen (2026-12-05): /zen from level 30 (menu Zen card), endless generated calm levels (one color under current, 4-7 colors, 2 empties, safe opening), 3 coins a win, no interstitials, no progress or stars saved; resumable via the `zen` attempt slot. Level 300 Next and menu Play past 300 open /more-soon
 - [ ] Bottle skins, liquid effects; profile, stats (achievements and return-player gift done 2026-12-05)
 - [x] Familiar (from M5, done 2026-12-05 with the Potion Shop)

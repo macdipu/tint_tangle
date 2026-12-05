@@ -80,6 +80,7 @@ class PackLevelRepository implements LevelRepository {
     for (final entry in json['levels'] as List<dynamic>) {
       final map = entry as Map<String, dynamic>;
       final number = map['n'] as int;
+      final cover = _cover(map['cover']);
       result[number] = LevelData(
         number: number,
         board: HiddenLayers.apply(
@@ -92,6 +93,8 @@ class PackLevelRepository implements LevelRepository {
             capacities: _small(map['small']),
           ),
           number,
+          attempt: cover?.$1 ?? 0,
+          count: cover?.$2,
         ),
         par: map['par'] as int,
       );
@@ -104,6 +107,13 @@ class PackLevelRepository implements LevelRepository {
   static Map<int, int> _locks(Object? raw) {
     if (raw is! List || raw.length != 2) return const {};
     return {raw[0] as int: raw[1] as int};
+  }
+
+  /// `"cover": [attempt, count]` from the level tool: the covering to use
+  /// when the default one would force a guess (ForcedGuessCheck).
+  static (int, int)? _cover(Object? raw) {
+    if (raw is! List || raw.length != 2) return null;
+    return (raw[0] as int, raw[1] as int);
   }
 
   /// `"small": [bottle, ...]` from the level tool: bottles one layer short.

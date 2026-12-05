@@ -82,6 +82,21 @@ void main() {
       expect(HiddenLayers.apply(s, 77), HiddenLayers.apply(s, 77));
     });
 
+    test('attempt 0 is the default spread, others move layers', () {
+      final s = board(77);
+      final first = HiddenLayers.apply(s, 77);
+      expect(HiddenLayers.apply(s, 77, attempt: 0), first);
+      final other = HiddenLayers.apply(s, 77, attempt: 3);
+      expect(covered(other), covered(first));
+      expect(other, isNot(first));
+    });
+
+    test('count replaces the level share', () {
+      final s = board(162);
+      expect(covered(HiddenLayers.apply(s, 162, count: 3)), 3);
+      expect(HiddenLayers.apply(s, 162, count: 0), s);
+    });
+
     test('breathers cover less than their neighbours', () {
       expect(HiddenLayers.shareFor(51), lessThan(HiddenLayers.shareFor(52)));
     });
