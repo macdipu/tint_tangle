@@ -14,6 +14,8 @@ class GamePauseScope extends StatefulWidget {
     required this.onMenu,
     required this.builder,
     this.onPausedChanged,
+    this.skipOffer,
+    this.onSkip,
     super.key,
   });
 
@@ -23,6 +25,13 @@ class GamePauseScope extends StatefulWidget {
   /// Told when the sheet opens (true) and closes (false), so the game loop
   /// can stop animating underneath.
   final ValueChanged<bool>? onPausedChanged;
+
+  /// The skip the sheet may offer right now, or null for none. Asked each
+  /// time the sheet opens (coins and the daily cap change).
+  final SkipOffer? Function()? skipOffer;
+
+  /// The player confirmed a skip.
+  final VoidCallback? onSkip;
 
   final Widget Function(BuildContext context, VoidCallback pause) builder;
 
@@ -42,7 +51,7 @@ class _GamePauseScopeState extends State<GamePauseScope> {
     widget.onPausedChanged?.call(true);
     final PauseChoice choice;
     try {
-      choice = await showPauseSheet(context);
+      choice = await showPauseSheet(context, skip: widget.skipOffer?.call());
     } finally {
       _open = false;
       if (mounted) widget.onPausedChanged?.call(false);
@@ -55,6 +64,8 @@ class _GamePauseScopeState extends State<GamePauseScope> {
         bloc.add(const RestartPressed());
       case PauseChoice.menu:
         widget.onMenu();
+      case PauseChoice.skip:
+        widget.onSkip?.call();
     }
   }
 

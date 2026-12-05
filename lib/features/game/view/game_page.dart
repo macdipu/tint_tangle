@@ -15,6 +15,7 @@ import 'package:tint_tangle/features/game/attempt/level_attempt.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/cubit/game_session_cubit.dart';
 import 'package:tint_tangle/features/game/flame/tint_tangle_game.dart';
+import 'package:tint_tangle/features/game/skip_rules.dart';
 import 'package:tint_tangle/features/game/widgets/attempt_keeper.dart';
 import 'package:tint_tangle/features/game/widgets/game_hud.dart';
 import 'package:tint_tangle/features/game/widgets/game_load_error_view.dart';
@@ -23,6 +24,7 @@ import 'package:tint_tangle/features/game/widgets/game_overlay.dart';
 import 'package:tint_tangle/features/game/widgets/game_pause_scope.dart';
 import 'package:tint_tangle/features/game/widgets/game_tips.dart';
 import 'package:tint_tangle/features/game/widgets/helper_bar.dart';
+import 'package:tint_tangle/features/game/widgets/pause_sheet.dart';
 import 'package:tint_tangle/features/game/widgets/report_rect.dart';
 import 'package:tint_tangle/features/level_select/cubit/progress_cubit.dart';
 import 'package:tint_tangle/features/potion_shop/cubit/potion_shop_cubit.dart';
@@ -238,6 +240,37 @@ class _LevelViewState extends State<_LevelView> {
     }
   }
 
+  SkipOffer? _skipOffer() {
+    final level = context.read<LevelBloc>().state.levelNumber;
+    if (!SkipRules.allowed(level, firstClear: _session.state.firstClear)) {
+      return null;
+    }
+    final left = context.read<EngagementCubit>().skipsLeft;
+    return left == 0 ? null : (price: SkipRules.price, left: left);
+  }
+
+  /// Pays for the skip, records the level as cleared with no stars and
+  /// moves on.
+  Future<void> _skip() async {
+    final level = context.read<LevelBloc>().state.levelNumber;
+    final progress = context.read<ProgressCubit>();
+    final router = GoRouter.of(context);
+    if (!await context.read<EngagementCubit>().trySkip()) {
+      if (mounted) {
+        GameToast.show(
+          context,
+          message: 'Not enough coins',
+          icon: GameToastIcon.coin,
+        );
+      }
+      return;
+    }
+    await progress.levelCompleted(level, 0);
+    router.go(
+      level >= LevelPlan.lastLevel ? '/more-soon' : '/play/${level + 1}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
@@ -294,6 +327,8 @@ class _LevelViewState extends State<_LevelView> {
           sounds: _rewardSounds,
           child: GamePauseScope(
             onMenu: () => context.go('/'),
+            skipOffer: _skipOffer,
+            onSkip: () => unawaited(_skip()),
             // Freeze pours and effects under the sheet.
             onPausedChanged: (paused) =>
                 paused ? _game.pauseEngine() : _game.resumeEngine(),

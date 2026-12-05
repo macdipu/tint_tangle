@@ -23,6 +23,8 @@ void main() {
       'undoPackPrice': d.undoPackPrice,
       'calmHourPrice': d.calmHourPrice,
       'calmDayPrice': d.calmDayPrice,
+      'skipLevelPrice': d.skipLevelPrice,
+      'skipsPerDay': d.skipsPerDay,
       'baseLevelReward': d.baseLevelReward,
       'maxLevelReward': d.maxLevelReward,
       'levelRewardStep': d.levelRewardStep,

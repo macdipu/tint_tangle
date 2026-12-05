@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tint_tangle/features/game/bloc/level_bloc.dart';
 import 'package:tint_tangle/features/game/widgets/game_pause_scope.dart';
+import 'package:tint_tangle/features/game/widgets/pause_sheet.dart';
 import 'package:tint_tangle/ui_kit/ui_kit.dart';
 
 import 'game_harness.dart';
@@ -19,7 +20,11 @@ void main() {
 
   tearDown(() => h.dispose());
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    SkipOffer? skip,
+    VoidCallback? onSkip,
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
@@ -28,6 +33,8 @@ void main() {
         GamePauseScope(
           onMenu: () => menus++,
           onPausedChanged: paused.add,
+          skipOffer: () => skip,
+          onSkip: onSkip,
           builder: (context, pause) => Center(
             child: GameButton(label: 'Pause me', onPressed: pause),
           ),
@@ -57,6 +64,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.bloc!.state.moves, 1);
   }
+
+  testWidgets('no skip button unless one is offered', (tester) async {
+    await pump(tester);
+    await openSheet(tester);
+    expect(find.text('Skip level'), findsNothing);
+  });
+
+  testWidgets('Skip level asks first, then skips', (tester) async {
+    var skips = 0;
+    await pump(tester, skip: (price: 500, left: 2), onSkip: () => skips++);
+    await openSheet(tester);
+    await tester.ensureVisible(find.text('Skip level'));
+    await tapButton(tester, 'Skip level');
+    expect(find.textContaining('2 skips left today'), findsOneWidget);
+    await tapButton(tester, 'Keep playing');
+    expect(skips, 0);
+    await tapButton(tester, 'Skip level');
+    await tapButton(tester, 'Skip');
+    expect(skips, 1);
+  });
 
   testWidgets('Resume closes the sheet and tells the game loop', (
     tester,

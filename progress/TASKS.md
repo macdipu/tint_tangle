@@ -168,7 +168,8 @@ Correctness (P1):
 - [x] P4b Fizz Bottle. DONE 2026-12-04: owner asked for a real cola bottle; declined (brand logo and contour shape are trademarks, design §11, and art must be code-generated) and built an original instead: jar.fizz (900, green-tinted glass with 7 moulded ribs, straight body, gentle shoulder, no label so colours stay readable) and cork.crown (350, crimped metal crown cap). JarSpec gained art-only glassTint and ribs (defaults keep old art byte-identical). Verified in the Store on device. Then made more soda-like on request: deeper green glass, sodaGlass details (neck bead, ribs up the shoulder, heavy base) and cork.crown_red (350); body stays straight, no contour waist.
 - [ ] P5 Sources: chests (4 h + milestone), daily missions, win streak, achievement coins, return gift; economy simulation test
 - [x] P6 Calm Day (2026-12-05): 24 h pass for 3000 coins (`no_interstitials_day` entitlement, own 24 h rollback clamp), one pass at a time, no stacking; Store card offers 1 hour or 24 hours
-- [ ] P6 Sinks: skip level (no stars, daily cap), streak freeze, undo pack
+- [x] P6 Skip level (2026-12-05): pause sheet "Skip level" 500 coins, 2/day, counts as cleared with 0 stars; not L1-5, bosses, cleared levels, Daily or Zen; confirm first
+- [ ] P6 Sinks: streak freeze (undo pack done)
 - [ ] P7 Nudges + analytics: affordable nudge on win, Store badge, ledger events
 
 ## Perf: lag after several levels

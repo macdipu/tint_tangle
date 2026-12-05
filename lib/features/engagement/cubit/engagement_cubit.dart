@@ -5,6 +5,7 @@ import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/engagement/cubit/engagement_state.dart';
 import 'package:tint_tangle/features/engagement/engagement_rules.dart';
 import 'package:tint_tangle/features/engagement/engagement_save.dart';
+import 'package:tint_tangle/features/game/skip_rules.dart';
 
 export 'engagement_state.dart';
 
@@ -95,6 +96,32 @@ class EngagementCubit extends Cubit<EngagementState> {
   Future<void> zenSolved() async {
     await load();
     await _write(state.save.copyWith(zenSolved: state.save.zenSolved + 1));
+  }
+
+  /// Skips left today.
+  int get skipsLeft => SkipRules.left(
+    todayKey: DailyRules.dateKey(_clock()),
+    skipDay: state.save.skipDay,
+    skipsThatDay: state.save.skipsThatDay,
+  );
+
+  /// Pays for a level skip and counts it against today's cap. Returns
+  /// whether it was paid; false when none are left or coins are short.
+  Future<bool> trySkip() async {
+    await load();
+    if (skipsLeft == 0) return false;
+    if (!await _ledger.spend(SkipRules.price, LedgerReason.skipLevel)) {
+      return false;
+    }
+    final today = DailyRules.dateKey(_clock());
+    final s = state.save;
+    await _write(
+      s.copyWith(
+        skipDay: today,
+        skipsThatDay: s.skipDay == today ? s.skipsThatDay + 1 : 1,
+      ),
+    );
+    return true;
   }
 
   /// Takes the reward of mission [index]. Returns the coins, or 0.

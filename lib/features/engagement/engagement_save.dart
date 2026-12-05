@@ -80,6 +80,8 @@ class EngagementSave extends Equatable {
     this.lastChestMs = 0,
     this.milestonesClaimed = 0,
     this.zenSolved = 0,
+    this.skipDay = 0,
+    this.skipsThatDay = 0,
   });
 
   factory EngagementSave.fromJson(Map<String, Object?> json) => EngagementSave(
@@ -93,6 +95,8 @@ class EngagementSave extends Equatable {
     lastChestMs: json['lastChestMs'] as int? ?? 0,
     milestonesClaimed: json['milestonesClaimed'] as int? ?? 0,
     zenSolved: json['zenSolved'] as int? ?? 0,
+    skipDay: json['skipDay'] as int? ?? 0,
+    skipsThatDay: json['skipsThatDay'] as int? ?? 0,
   );
 
   static const spec = BlobSpec(key: 'engagement', version: 1);
@@ -115,6 +119,11 @@ class EngagementSave extends Equatable {
   /// bump: older saves have 0.
   final int zenSolved;
 
+  /// yyyymmdd of the last skipped level and how many were skipped that
+  /// day (skips are capped per day).
+  final int skipDay;
+  final int skipsThatDay;
+
   EngagementSave copyWith({
     int? missionDay,
     List<Mission>? missions,
@@ -123,6 +132,8 @@ class EngagementSave extends Equatable {
     int? lastChestMs,
     int? milestonesClaimed,
     int? zenSolved,
+    int? skipDay,
+    int? skipsThatDay,
   }) => EngagementSave(
     missionDay: missionDay ?? this.missionDay,
     missions: missions ?? this.missions,
@@ -131,6 +142,8 @@ class EngagementSave extends Equatable {
     lastChestMs: lastChestMs ?? this.lastChestMs,
     milestonesClaimed: milestonesClaimed ?? this.milestonesClaimed,
     zenSolved: zenSolved ?? this.zenSolved,
+    skipDay: skipDay ?? this.skipDay,
+    skipsThatDay: skipsThatDay ?? this.skipsThatDay,
   );
 
   Map<String, Object?> toJson() => {
@@ -141,6 +154,8 @@ class EngagementSave extends Equatable {
     'lastChestMs': lastChestMs,
     'milestonesClaimed': milestonesClaimed,
     'zenSolved': zenSolved,
+    'skipDay': skipDay,
+    'skipsThatDay': skipsThatDay,
   };
 
   @override
@@ -152,5 +167,7 @@ class EngagementSave extends Equatable {
     lastChestMs,
     milestonesClaimed,
     zenSolved,
+    skipDay,
+    skipsThatDay,
   ];
 }

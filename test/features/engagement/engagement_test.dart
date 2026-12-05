@@ -5,6 +5,7 @@ import 'package:tint_tangle/features/economy/ledger.dart';
 import 'package:tint_tangle/features/engagement/cubit/engagement_cubit.dart';
 import 'package:tint_tangle/features/engagement/engagement_rules.dart';
 import 'package:tint_tangle/features/engagement/engagement_save.dart';
+import 'package:tint_tangle/features/game/skip_rules.dart';
 
 void main() {
   group('rules', () {
@@ -52,6 +53,24 @@ void main() {
         milestonesClaimed: 2,
       );
       expect(EngagementSave.fromJson(save.toJson()), save);
+    });
+  });
+
+  group('skip level', () {
+    test('not in the tutorial, on bosses or on cleared levels', () {
+      expect(SkipRules.allowed(5, firstClear: true), isFalse);
+      expect(SkipRules.allowed(6, firstClear: true), isTrue);
+      expect(SkipRules.allowed(10, firstClear: true), isFalse);
+      expect(SkipRules.allowed(6, firstClear: false), isFalse);
+      expect(SkipRules.allowed(0, firstClear: true), isFalse);
+    });
+
+    test('capped per day, nothing with the clock moved back', () {
+      int left(int today) =>
+          SkipRules.left(todayKey: today, skipDay: 20261205, skipsThatDay: 2);
+      expect(left(20261205), 0);
+      expect(left(20261206), SkipRules.perDay);
+      expect(left(20261201), 0);
     });
   });
 
@@ -105,6 +124,18 @@ void main() {
         15,
       );
       expect(cubit.state.save.bestStreak, 3);
+    });
+
+    test('skips cost coins and stop at the daily cap', () async {
+      ledger = Ledger(FakeEconomyRepository(SkipRules.price * 3));
+      await ledger.load();
+      final cubit = make();
+      expect(await cubit.trySkip(), isTrue);
+      expect(await cubit.trySkip(), isTrue);
+      expect(await cubit.trySkip(), isFalse);
+      expect(ledger.coins, SkipRules.price);
+      now = now.add(const Duration(days: 1));
+      expect(cubit.skipsLeft, SkipRules.perDay);
     });
 
     test('free chest once per 4 h; level chest every 10 levels', () async {

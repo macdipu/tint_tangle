@@ -5,6 +5,8 @@
   "undoPackPrice": 50,
   "calmHourPrice": 400,
   "calmDayPrice": 3000,
+  "skipLevelPrice": 500,
+  "skipsPerDay": 2,
   "baseLevelReward": 8,
   "maxLevelReward": 25,
   "levelRewardStep": 2,
